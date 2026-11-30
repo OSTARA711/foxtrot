@@ -6,7 +6,6 @@ build = "build.rs"
 license = "MPL-2.0"
 edition = "2018"
 
-# Required by cargo-apk to build for Android
 [lib]
 crate-type = ["lib", "cdylib"]
 path = "src/main.rs"
@@ -51,28 +50,8 @@ software = [ "swgl" ]
 dwrote = "0.11"
 mozangle = { version = "0.5.2", features = ["egl"] }
 
-[target.'cfg(target_os = "android")'.dependencies]
-libc = "0.2"
-ndk-glue = "0.5"
-
-[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
+[target.'cfg(unix)'.dependencies]
 font-loader = "0.11"
-
-# Configuration information used when building wrench as an APK.
-[package.metadata.android]
-package = "org.mozilla.wrench"
-build_targets = [ "aarch64-linux-android", "i686-linux-android" ]
-opengles_version_major = 3
-opengles_version_minor = 0
-
-[package.metadata.android.sdk]
-# keep it in sync with android-sdk-version in android-sdk.configure
-target_sdk_version = 36
-min_sdk_version = 18
-
-[package.metadata.android.application]
-label = "Wrench"
-debuggable = true
 
 [build-dependencies]
 cc = "1.0"

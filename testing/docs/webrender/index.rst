@@ -74,15 +74,6 @@ freetype library. This may cause a few tests from the ``reftests/text``
 folder to fail. Usually as long as they fail the same before/after your
 patch it shouldn't be a problem, but doing a try push will confirm that.
 
-Running locally (Android emulator/device)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-To run the wrench reftests locally on an Android platform, you have to
-first build the wrench tool for Android, and then run the mozharness
-script that will control the emulator/device, install the APK, and run
-the reftests. Steps for doing this are documented in more detail in the
-``gfx/wr/wrench/android.txt`` file.
-
 Running on tryserver
 ^^^^^^^^^^^^^^^^^^^^
 

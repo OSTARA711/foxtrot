@@ -351,8 +351,7 @@ fn make_window(
     let wrapper = if let Some(events_loop) = events_loop {
         let context_builder = glutin::ContextBuilder::new()
             .with_gl(gl_request)
-            // Glutin can fail to create a context on Android if vsync is not set
-            .with_vsync(vsync || cfg!(target_os = "android"));
+            .with_vsync(vsync);
 
         let window_builder = winit::window::WindowBuilder::new()
             .with_title("WRench")
@@ -512,16 +511,6 @@ fn reftest<'a>(
     rx: Receiver<NotifierEvent>
 ) -> usize {
     let dim = window.get_inner_size();
-    #[cfg(target_os = "android")]
-    let base_manifest = {
-        let mut list_path = PathBuf::new();
-        list_path.push(ndk_glue::native_activity().internal_data_path().to_str().unwrap());
-        list_path.push("wrench");
-        list_path.push("reftests");
-        list_path.push("reftest.list");
-        list_path
-    };
-    #[cfg(not(target_os = "android"))]
     let base_manifest = Path::new("reftests/reftest.list").to_owned();
 
     let specific_reftest = subargs.value_of("REFTEST").map(Path::new);
@@ -536,53 +525,10 @@ fn reftest<'a>(
     num_failures
 }
 
-#[cfg_attr(target_os = "android", ndk_glue::main)]
 pub fn main() {
     #[cfg(feature = "env_logger")]
     env_logger::init();
 
-    // By default on Android, the ndk_glue crate will redirect stdout and stderr to logcat. Logcat,
-    // however, truncates long lines, meaning our base64 image dumps will be truncated. To avoid
-    // this, copy ndk_glue's code to redirect stdout and stderr to logcat, but additionally write
-    // it to a file which can later be pulled from the device.
-    #[cfg(target_os = "android")]
-    {
-        use std::ffi::{CStr, CString};
-        use std::fs::File;
-        use std::io::{BufRead, BufReader, Write};
-        use std::os::unix::io::{FromRawFd, RawFd};
-        use std::thread;
-
-        let mut out_path = PathBuf::new();
-        out_path.push(ndk_glue::native_activity().internal_data_path().to_str().unwrap());
-        out_path.push("wrench");
-        out_path.push("stdout");
-        let mut out_file = File::create(&out_path).expect("Failed to create stdout file");
-
-        let mut logpipe: [RawFd; 2] = Default::default();
-        unsafe {
-            libc::pipe(logpipe.as_mut_ptr());
-            libc::dup2(logpipe[1], libc::STDOUT_FILENO);
-            libc::dup2(logpipe[1], libc::STDERR_FILENO);
-        }
-
-        thread::spawn(move || {
-            let tag = CStr::from_bytes_with_nul(b"Wrench\0").unwrap();
-            let mut reader = BufReader::new(unsafe { File::from_raw_fd(logpipe[0]) });
-            let mut buffer = String::new();
-            loop {
-                buffer.clear();
-                if let Ok(len) = reader.read_line(&mut buffer) {
-                    if len == 0 {
-                        break;
-                    } else if let Ok(msg) = CString::new(buffer.clone()) {
-                        out_file.write_all(msg.as_bytes()).ok();
-                        ndk_glue::android_log(log::Level::Info, tag, &msg);
-                    }
-                }
-            }
-        });
-    }
 
     #[cfg(target_os = "macos")]
     {
@@ -601,42 +547,6 @@ pub fn main() {
     let clap = clap::Command::from_yaml(args_yaml)
         .arg_required_else_help(true);
 
-    // On android devices, attempt to read command line arguments from a text
-    // file located at <internal_data_dir>/wrench/args.
-    #[cfg(target_os = "android")]
-    let args = {
-        // get full backtraces by default because it's hard to request
-        // externally on android
-        std::env::set_var("RUST_BACKTRACE", "full");
-
-        let mut args = vec!["wrench".to_string()];
-
-        let mut args_path = PathBuf::new();
-        args_path.push(ndk_glue::native_activity().internal_data_path().to_str().unwrap());
-        args_path.push("wrench");
-        args_path.push("args");
-
-        if let Ok(wrench_args) = std::fs::read_to_string(&args_path) {
-            for line in wrench_args.lines() {
-                if let Some(envvar) = line.strip_prefix("env: ") {
-                    if let Some((lhs, rhs)) = envvar.split_once('=') {
-                        std::env::set_var(lhs, rhs);
-                    } else {
-                        std::env::set_var(envvar, "");
-                    }
-
-                    continue;
-                }
-                for arg in line.split_whitespace() {
-                    args.push(arg.to_string());
-                }
-            }
-        }
-
-        clap.get_matches_from(&args)
-    };
-
-    #[cfg(not(target_os = "android"))]
     let args = clap.get_matches();
 
     // handle some global arguments
@@ -676,16 +586,9 @@ pub fn main() {
             glutin::GlRequest::Specific(glutin::Api::OpenGl, opengl_version)
         }
         Some("default") | None => {
-            if cfg!(target_os = "android") {
-                // Some Android devices successfully allow binding the OpenGL API but then fail to
-                // return any available configs, meaning context creation always fails. So just
-                // request GLES by default on Android.
-                glutin::GlRequest::Specific(glutin::Api::OpenGlEs, opengles_version)
-            } else {
-                glutin::GlRequest::GlThenGles {
-                    opengl_version,
-                    opengles_version,
-                }
+            glutin::GlRequest::GlThenGles {
+                opengl_version,
+                opengles_version,
             }
         }
         Some(api) => {
@@ -694,21 +597,6 @@ pub fn main() {
     };
 
     let software = args.is_present("software");
-
-    // On Android we can only create an OpenGL context when we have a
-    // native_window handle, so wait here until we are resumed and have a
-    // handle. If the app gets minimized this will no longer be valid, but
-    // that's okay for wrench's usage.
-    #[cfg(target_os = "android")]
-    {
-        events_loop.as_mut().unwrap().run_return(|event, _elwt, control_flow| {
-            if let winit::event::Event::Resumed = event {
-                if ndk_glue::native_window().is_some() {
-                    *control_flow = winit::event_loop::ControlFlow::Exit;
-                }
-            }
-        });
-    }
 
     let using_compositor = args.is_present("compositor");
 
@@ -850,9 +738,6 @@ pub fn main() {
 
     wrench.renderer.deinit();
 
-    // On android force-exit the process otherwise it stays running forever.
-    #[cfg(target_os = "android")]
-    process::exit(0);
 }
 
 fn render<'a>(
@@ -899,12 +784,6 @@ fn render<'a>(
     let mut debug_flags = DebugFlags::empty();
     debug_flags.set(DebugFlags::DISABLE_BATCHING, no_batch);
 
-    // Default the profile overlay on for android.
-    if cfg!(target_os = "android") {
-        debug_flags.toggle(DebugFlags::PROFILER_DBG);
-        wrench.api.send_debug_cmd(DebugCommand::SetFlags(debug_flags));
-    }
-
     let mut show_help = false;
     let mut do_loop = false;
     let mut cursor_position = WorldPoint::zero();
@@ -912,14 +791,11 @@ fn render<'a>(
     let mut do_frame = false;
 
     events_loop.run_return(|event, _elwt, control_flow| {
-        // By default after each iteration of the event loop we block the thread until the next
-        // events arrive. --no-block can be used to run the event loop as quickly as possible.
-        // On Android, we are generally profiling when running wrench, and don't want to block
-        // on UI events.
-        if !no_block && cfg!(not(target_os = "android")) {
-            *control_flow = winit::event_loop::ControlFlow::Wait;
-        } else {
+        // By default, wait for the next event unless --no-block is used.
+        if no_block {
             *control_flow = winit::event_loop::ControlFlow::Poll;
+        } else {
+            *control_flow = winit::event_loop::ControlFlow::Wait;
         }
 
         match event {
