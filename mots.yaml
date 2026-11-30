@@ -1773,7 +1773,6 @@ modules:
     includes:
       - mobile/android/**/*
       - widget/android/**/*
-      - hal/android/**/*
     excludes:
       - mobile/android/fenix/**/*
       - mobile/android/focus-android/**/*
