@@ -44,13 +44,13 @@ fuzzy(1,10) == flatten-all-flat.yaml flatten-all-flat-ref.yaml
 == strange-w.yaml strange-w-ref.yaml
 == big-axis-aligned-scale.yaml big-axis-aligned-scale-ref.yaml
 # Compare ~8K raster root (>MAX_SURFACE_SIZE) with ~2K raster root. fuzzy due to lerping on edges.
-skip_on(android) fuzzy(59,804) == raster_root_A_8192.yaml raster_root_A_ref.yaml
+fuzzy(59,804) == raster_root_A_8192.yaml raster_root_A_ref.yaml
 # Same as large-raster-root.yaml but resulting in a 10302×100 raster root (= >4096) vs 4000x100 in ref:
-skip_on(android) fuzzy(60,917) == raster_root_B_8192.yaml raster_root_B_ref.yaml
+fuzzy(60,917) == raster_root_B_8192.yaml raster_root_B_ref.yaml
 # Make sure we don't panic
 != raster-root-large-mask.yaml blank.yaml
-skip_on(android) == raster-root-scaling.yaml raster-root-scaling-ref.yaml
-skip_on(android) == raster-root-scaling-2.yaml raster-root-scaling-2-ref.yaml
+== raster-root-scaling.yaml raster-root-scaling-ref.yaml
+== raster-root-scaling-2.yaml raster-root-scaling-2-ref.yaml
 # Make sure we don't panic
 != raster-root-huge-scale.yaml blank.yaml
 != non-inversible-world-rect.yaml blank.yaml

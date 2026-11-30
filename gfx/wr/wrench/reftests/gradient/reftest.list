@@ -19,7 +19,7 @@ platform(linux,mac) fuzzy(1,35000) == linear-stops.yaml linear-stops-ref.png
 == linear-clamp-2.yaml linear-clamp-2-ref.yaml
 
 fuzzy-range(<=1,*4800) == linear-hard-stop.yaml linear-hard-stop-ref.png
-fuzzy-if(env(android,device),15,17000) == linear-hard-stop-repeat-large.yaml linear-hard-stop-repeat-large-ref.yaml # Android device is Samsung Galaxy A51
+== linear-hard-stop-repeat-large.yaml linear-hard-stop-repeat-large-ref.yaml
 
 # dithering requires us to fuzz here
 fuzzy(1,20000) == linear.yaml linear-ref.yaml
@@ -89,7 +89,7 @@ fuzzy(1,300) == conic-simple.yaml conic-simple.png
 fuzzy(255,429) == conic-angle.yaml conic-angle.png
 == conic-center.yaml conic-center.png
 fuzzy(1,2) == conic-angle-wraparound.yaml conic-angle.yaml
-fuzzy-if(env(android,device),255,155) fuzzy-if(not(env(android,device)),1,5) == conic-angle-wraparound-negative.yaml conic-angle.yaml # Android device is Samsung Galaxy A51
+fuzzy(1,5) == conic-angle-wraparound-negative.yaml conic-angle.yaml
 fuzzy(1,1200) == conic-color-wheel.yaml conic-color-wheel.png
 
 # gradient caching tests
@@ -119,7 +119,7 @@ fuzzy-range(<=1,1) == gradient_cache_hardstop_clip.yaml gradient_cache_hardstop_
 # Exercise the cached gradient scaling code path
 fuzzy(2,23000) == linear-large.yaml linear-large-ref.yaml
 == conic-large.yaml conic-large-ref.yaml
-fuzzy-if(env(android,device),255,1) == conic-large-hard-stop.yaml conic-large-hard-stop-ref.yaml # Android device is Samsung Galaxy A51
+== conic-large-hard-stop.yaml conic-large-hard-stop-ref.yaml
 fuzzy(1,80000) == radial-large.yaml radial-large-ref.png
 
 # crash tests
