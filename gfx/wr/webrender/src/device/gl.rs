@@ -12,7 +12,6 @@ use gleam::gl;
 use crate::render_api::MemoryReport;
 use crate::internal_types::{FastHashMap, RenderTargetInfo, Swizzle, SwizzleSettings};
 use crate::util::round_up_to_multiple;
-use crate::profiler;
 use log::Level;
 use smallvec::SmallVec;
 use std::{
@@ -31,7 +30,6 @@ use std::{
     slice,
     sync::Arc,
     thread,
-    time::Duration,
 };
 use webrender_build::shader::{
     ProgramSourceDigest, ShaderKind, ShaderVersion, build_shader_main_string,
@@ -1063,9 +1061,6 @@ const RESERVE_DEPTH_BITS: i32 = 2;
 pub struct Device {
     gl: Rc<dyn gl::Gl>,
 
-    /// If non-None, |gl| points to a profiling wrapper, and this points to the
-    /// underling Gl instance.
-    base_gl: Option<Rc<dyn gl::Gl>>,
 
     // device state
     bound_textures: [gl::GLuint; 16],
@@ -1140,9 +1135,6 @@ pub struct Device {
     /// are null-terminated, to work around driver bugs.
     requires_null_terminated_shader_source: bool,
 
-    /// Whether we must unbind any texture from GL_TEXTURE_EXTERNAL_OES before
-    /// binding to GL_TEXTURE_2D, to work around an android emulator bug.
-    requires_texture_external_unbind: bool,
 
     ///
     is_software_webrender: bool,
@@ -1547,10 +1539,6 @@ impl Device {
         // [3] https://www.khronos.org/registry/OpenGL/extensions/EXT/EXT_texture_storage.txt
         // [4] http://http.download.nvidia.com/developer/Papers/2005/Fast_Texture_Transfers/Fast_Texture_Transfers.pdf
 
-        // On the android emulator glTexImage fails to create textures larger than 3379.
-        // So we must use glTexStorage instead. See bug 1591436.
-        let is_emulator = renderer_name.starts_with("Android Emulator");
-        let avoid_tex_image = is_emulator;
         let mut gl_version = [0; 2];
         unsafe {
             gl.get_integer_v(gl::MAJOR_VERSION, &mut gl_version[0..1]);
@@ -1626,7 +1614,7 @@ impl Device {
             // BGRA is not supported as an internal format with glTexStorage, and we cannot use
             // swizzling either. Therefore prefer BGRA textures over RGBA, but use glTexImage
             // to initialize BGRA textures. glTexStorage can still be used for other formats.
-            gl::GlType::Gles if supports_gles_bgra && !avoid_tex_image => (
+            gl::GlType::Gles if supports_gles_bgra => (
                 TextureFormatPair::from(ImageFormat::BGRA8),
                 TextureFormatPair::from(gl::BGRA_EXT),
                 gl::UNSIGNED_BYTE,
@@ -1716,12 +1704,9 @@ impl Device {
         // On the android emulator, and possibly some Mali devices, glShaderSource
         // can crash if the source strings are not null-terminated.
         // See bug 1591945 and bug 1799722.
-        let requires_null_terminated_shader_source = is_emulator || renderer_name == "Mali-T628"
+        let requires_null_terminated_shader_source = renderer_name == "Mali-T628"
             || renderer_name == "Mali-T720" || renderer_name == "Mali-T760";
 
-        // The android emulator gets confused if you don't explicitly unbind any texture
-        // from GL_TEXTURE_EXTERNAL_OES before binding another to GL_TEXTURE_2D. See bug 1636085.
-        let requires_texture_external_unbind = is_emulator;
 
         let is_macos = cfg!(target_os = "macos");
              //  && renderer_name.starts_with("AMD");
@@ -1784,27 +1769,10 @@ impl Device {
         // As above, this allows bypassing certain alpha-pass variants.
         let uses_native_antialiasing = is_software_webrender;
 
-        // If running on android with a mesa driver (eg intel chromebooks), parse the mesa version.
-        let mut android_mesa_version = None;
-        if cfg!(target_os = "android") && renderer_name.starts_with("Mesa") {
-            if let Some((_, mesa_version)) = version_string.split_once("Mesa ") {
-                if let Some((major_str, _)) = mesa_version.split_once(".") {
-                    if let Ok(major) = major_str.parse::<i32>() {
-                        android_mesa_version = Some(major);
-                    }
-                }
-            }
-        }
-
-        // If the device supports OES_EGL_image_external_essl3 we can use it to render
-        // external images. If not, we must use the ESSL 1.0 OES_EGL_image_external
-        // extension instead.
-        // Mesa versions prior to 20.0 do not implement textureSize(samplerExternalOES),
-        // so we must use the fallback path.
-        let supports_image_external_essl3 = match android_mesa_version {
-            Some(major) if major < 20 => false,
-            _ => supports_extension(&extensions, "GL_OES_EGL_image_external_essl3"),
-        };
+        // gfx/wr/webrender/src/device/gl.rs  If the device supports OES_EGL_image_external_essl3 we can use it
+        // to render external images. If not, we must use the ESSL 1.0 OES_EGL_image_external extension instead.
+        let supports_image_external_essl3 =
+            supports_extension(&extensions, "GL_OES_EGL_image_external_essl3");
 
         let mut requires_batched_texture_uploads = None;
         if is_software_webrender {
@@ -1883,7 +1851,6 @@ impl Device {
 
         Device {
             gl,
-            base_gl: None,
             crash_annotator,
             annotate_draw_call_crashes: false,
             resource_override_path,
@@ -1949,7 +1916,6 @@ impl Device {
             extensions,
             texture_storage_usage,
             requires_null_terminated_shader_source,
-            requires_texture_external_unbind,
             is_software_webrender,
             required_pbo_stride,
             dump_shader_source,
@@ -2159,31 +2125,6 @@ impl Device {
         self.textures_created = 0;
         self.textures_deleted = 0;
 
-        // If our profiler state has changed, apply or remove the profiling
-        // wrapper from our GL context.
-        let being_profiled = profiler::thread_is_being_profiled();
-        let using_wrapper = self.base_gl.is_some();
-
-        // We can usually unwind driver stacks on OSes other than Android, so we don't need to
-        // manually instrument gl calls there. Timestamps can be pretty expensive on Windows (2us
-        // each and perhaps an opportunity to be descheduled?) which makes the profiles gathered
-        // with this turned on less useful so only profile on ARM Android.
-        if cfg!(any(target_arch = "arm", target_arch = "aarch64"))
-            && cfg!(target_os = "android")
-            && being_profiled
-            && !using_wrapper
-        {
-            fn note(name: &str, duration: Duration) {
-                profiler::add_text_marker("OpenGL Calls", name, duration);
-            }
-            let threshold = Duration::from_millis(1);
-            let wrapped = gl::ProfilingGl::wrap(self.gl.clone(), threshold, note);
-            let base = mem::replace(&mut self.gl, wrapped);
-            self.base_gl = Some(base);
-        } else if !being_profiled && using_wrapper {
-            self.gl = self.base_gl.take().unwrap();
-        }
-
         // Retrieve the currently set FBO.
         let mut default_read_fbo = [0];
         unsafe {
@@ -2225,11 +2166,6 @@ impl Device {
 
         if self.bound_textures[slot.0] != id || set_swizzle.is_some() || image_rendering.is_some() {
             self.gl.active_texture(gl::TEXTURE0 + slot.0 as gl::GLuint);
-            // The android emulator gets confused if you don't explicitly unbind any texture
-            // from GL_TEXTURE_EXTERNAL_OES before binding to GL_TEXTURE_2D. See bug 1636085.
-            if target == gl::TEXTURE_2D && self.requires_texture_external_unbind {
-                self.gl.bind_texture(gl::TEXTURE_EXTERNAL_OES, 0);
-            }
             self.gl.bind_texture(target, id);
             if let Some(swizzle) = set_swizzle {
                 if self.capabilities.supports_texture_swizzle {

@@ -199,14 +199,8 @@ pub fn build_shader_prefix_string<F: FnMut(&str)>(
         // if the optimized shader pref is disabled) we want to use the runtime value
         Err(_) => cfg!(target_os = "macos"),
     };
-    let is_android = match std::env::var("CARGO_CFG_TARGET_OS") {
-        Ok(os) => os == "android",
-        Err(_) => cfg!(target_os = "android"),
-    };
     if is_macos {
         output("#define PLATFORM_MACOS\n");
-    } else if is_android {
-        output("#define PLATFORM_ANDROID\n");
     }
 
     // Define a constant for the vertex texture width.
