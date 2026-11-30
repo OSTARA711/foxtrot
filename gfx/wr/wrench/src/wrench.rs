@@ -7,7 +7,7 @@ use crate::blob;
 use crossbeam::sync::chase_lev;
 #[cfg(windows)]
 use dwrote;
-#[cfg(all(unix, not(target_os = "android")))]
+#[cfg(unix)]
 use font_loader::system_fonts;
 use winit::event_loop::EventLoopProxy;
 use std::collections::HashMap;
@@ -97,7 +97,6 @@ impl Notifier {
         }
 
         if let Some(ref _elp) = data.events_loop_proxy {
-            #[cfg(not(target_os = "android"))]
             let _ = _elp.send_event(());
         }
     }
@@ -280,7 +279,6 @@ impl Wrench {
 
         // put an Awakened event into the queue to kick off the first frame
         if let Some(ref _elp) = proxy {
-            #[cfg(not(target_os = "android"))]
             let _ = _elp.send_event(());
         }
 
@@ -441,18 +439,13 @@ impl Wrench {
         )
     }
 
-    #[cfg(all(unix, not(target_os = "android")))]
+    #[cfg(unix)]
     pub fn font_key_from_name(&mut self, font_name: &str) -> FontKey {
         let property = system_fonts::FontPropertyBuilder::new()
             .family(font_name)
             .build();
         let (font, index) = system_fonts::get(&property).unwrap();
         self.font_key_from_bytes(font, index as u32)
-    }
-
-    #[cfg(target_os = "android")]
-    pub fn font_key_from_name(&mut self, _font_name: &str) -> FontKey {
-        unimplemented!()
     }
 
     #[cfg(target_os = "windows")]
@@ -488,7 +481,7 @@ impl Wrench {
         panic!("failed loading font from properties {:?}", desc)
     }
 
-    #[cfg(all(unix, not(target_os = "android")))]
+    #[cfg(unix)]
     pub fn font_key_from_properties(
         &mut self,
         family: &str,
@@ -501,17 +494,6 @@ impl Wrench {
             .build();
         let (font, index) = system_fonts::get(&property).unwrap();
         self.font_key_from_bytes(font, index as u32)
-    }
-
-    #[cfg(target_os = "android")]
-    pub fn font_key_from_properties(
-        &mut self,
-        _family: &str,
-        _weight: u32,
-        _style: u32,
-        _stretch: u32,
-    ) -> FontKey {
-        unimplemented!()
     }
 
     pub fn font_key_from_bytes(&mut self, bytes: Vec<u8>, index: u32) -> FontKey {
