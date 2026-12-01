@@ -37,9 +37,6 @@ class gfxAndroidPlatform final : public gfxPlatform {
   bool FontHintingEnabled() override;
   bool RequiresLinearZoom() override;
 
-  already_AddRefed<mozilla::gfx::VsyncSource> CreateGlobalHardwareVsyncSource()
-      override;
-
   static bool CheckVariationFontSupport();
 
   // From Android 12, Font API doesn't read XML files only. To handle updated

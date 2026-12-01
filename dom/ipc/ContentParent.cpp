@@ -3490,25 +3490,6 @@ ContentParent::AllocPClipboardWriteRequestParent(
   return request.forget();
 }
 
-mozilla::ipc::IPCResult ContentParent::RecvGetIconForExtension(
-    const nsACString& aFileExt, const uint32_t& aIconSize,
-    nsTArray<uint8_t>* bits) {
-#ifdef MOZ_WIDGET_ANDROID
-  NS_ASSERTION(AndroidBridge::Bridge() != nullptr,
-               "AndroidBridge is not available");
-  if (AndroidBridge::Bridge() == nullptr) {
-    // Do not fail - just no icon will be shown
-    return IPC_OK();
-  }
-
-  bits->AppendElements(aIconSize * aIconSize * 4);
-
-  AndroidBridge::Bridge()->GetIconForExtension(aFileExt, aIconSize,
-                                               bits->Elements());
-#endif
-  return IPC_OK();
-}
-
 mozilla::ipc::IPCResult ContentParent::RecvFirstIdle() {
   // When the ContentChild goes idle, it sends us a FirstIdle message
   // which we use as a good time to signal the PreallocatedProcessManager

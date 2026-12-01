@@ -199,35 +199,6 @@ void AndroidBridge::Vibrate(const nsTArray<uint32_t>& aPattern) {
                                -1 /* don't repeat */);
 }
 
-void AndroidBridge::GetIconForExtension(const nsACString& aFileExt,
-                                        uint32_t aIconSize,
-                                        uint8_t* const aBuf) {
-  ALOG_BRIDGE("AndroidBridge::GetIconForExtension");
-  NS_ASSERTION(aBuf != nullptr,
-               "AndroidBridge::GetIconForExtension: aBuf is null!");
-  if (!aBuf) return;
-
-  auto arr = java::GeckoAppShell::GetIconForExtension(
-      NS_ConvertUTF8toUTF16(aFileExt), aIconSize);
-
-  NS_ASSERTION(
-      arr != nullptr,
-      "AndroidBridge::GetIconForExtension: Returned pixels array is null!");
-  if (!arr) return;
-
-  JNIEnv* const env = arr.Env();
-  uint32_t len = static_cast<uint32_t>(env->GetArrayLength(arr.Get()));
-  jbyte* elements = env->GetByteArrayElements(arr.Get(), 0);
-
-  uint32_t bufSize = aIconSize * aIconSize * 4;
-  NS_ASSERTION(
-      len == bufSize,
-      "AndroidBridge::GetIconForExtension: Pixels array is incomplete!");
-  if (len == bufSize) memcpy(aBuf, elements, bufSize);
-
-  env->ReleaseByteArrayElements(arr.Get(), elements, 0);
-}
-
 void AndroidBridge::GetCurrentBatteryInformation(
     hal::BatteryInformation* aBatteryInfo) {
   ALOG_BRIDGE("AndroidBridge::GetCurrentBatteryInformation");

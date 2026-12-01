@@ -996,10 +996,6 @@ class ContentParent final : public PContentParent,
       const nsIClipboard::ClipboardType& aClipboardType,
       const MaybeDiscarded<WindowContext>& aSettingWindowContext);
 
-  mozilla::ipc::IPCResult RecvGetIconForExtension(const nsACString& aFileExt,
-                                                  const uint32_t& aIconSize,
-                                                  nsTArray<uint8_t>* bits);
-
   mozilla::ipc::IPCResult RecvStartVisitedQueries(
       const nsTArray<RefPtr<nsIURI>>&);
 

@@ -18,7 +18,6 @@
 #include "mozilla/Preferences.h"
 #include "mozilla/StaticPrefs_gfx.h"
 #include "mozilla/StaticPrefs_webgl.h"
-#include "mozilla/widget/AndroidVsync.h"
 
 #include "AndroidBuild.h"
 #include "AndroidSystemFontIterator.h"
@@ -360,78 +359,4 @@ bool gfxAndroidPlatform::CheckVariationFontSupport() {
   // because the system freetype version is too old and the parent process may
   // access it during printing (bug 1845174).
   return jni::GetAPIVersion() > 23;
-}
-
-class AndroidVsyncSource final : public VsyncSource,
-                                 public widget::AndroidVsync::Observer {
- public:
-  AndroidVsyncSource() : mAndroidVsync(widget::AndroidVsync::GetInstance()) {}
-
-  bool IsVsyncEnabled() override {
-    MOZ_ASSERT(NS_IsMainThread());
-    return mObservingVsync;
-  }
-
-  void EnableVsync() override {
-    MOZ_ASSERT(NS_IsMainThread());
-
-    if (mObservingVsync) {
-      return;
-    }
-
-    float fps = java::GeckoAppShell::GetScreenRefreshRate();
-    MOZ_ASSERT(fps > 0.0f);
-    mVsyncRate = TimeDuration::FromMilliseconds(1000.0 / fps);
-    mAndroidVsync->RegisterObserver(this, widget::AndroidVsync::RENDER);
-    mObservingVsync = true;
-  }
-
-  void DisableVsync() override {
-    MOZ_ASSERT(NS_IsMainThread());
-
-    if (!mObservingVsync) {
-      return;
-    }
-    mAndroidVsync->UnregisterObserver(this, widget::AndroidVsync::RENDER);
-    mObservingVsync = false;
-  }
-
-  TimeDuration GetVsyncRate() override { return mVsyncRate; }
-
-  void Shutdown() override { DisableVsync(); }
-
-  // Override for the widget::AndroidVsync::Observer method
-  void OnVsync(const TimeStamp& aTimeStamp) override {
-    // Use the timebase from the frame callback as the vsync time, unless it
-    // is in the future.
-    TimeStamp now = TimeStamp::Now();
-    TimeStamp vsyncTime = aTimeStamp < now ? aTimeStamp : now;
-    TimeStamp outputTime = vsyncTime + GetVsyncRate();
-
-    NotifyVsync(vsyncTime, outputTime);
-  }
-
-  void OnMaybeUpdateRefreshRate() override {
-    NS_DispatchToMainThread(
-        NS_NewRunnableFunction(__func__, [self = RefPtr{this}]() {
-          if (!self->mObservingVsync) {
-            return;
-          }
-          self->DisableVsync();
-          self->EnableVsync();
-        }));
-  }
-
- private:
-  virtual ~AndroidVsyncSource() { DisableVsync(); }
-
-  RefPtr<widget::AndroidVsync> mAndroidVsync;
-  TimeDuration mVsyncRate;
-  bool mObservingVsync = false;
-};
-
-already_AddRefed<mozilla::gfx::VsyncSource>
-gfxAndroidPlatform::CreateGlobalHardwareVsyncSource() {
-  RefPtr<AndroidVsyncSource> vsyncSource = new AndroidVsyncSource();
-  return vsyncSource.forget();
 }

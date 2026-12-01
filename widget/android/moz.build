@@ -26,7 +26,6 @@ EXPORTS += [
 
 classes_with_WrapForJNI = [
     "AndroidGamepadManager",
-    "AndroidVsync",
     "Base64Utils",
     "ClientAuthCertificateManager",
     "Clipboard",
@@ -106,7 +105,6 @@ EXPORTS.mozilla.widget += [
     "AndroidCompositorWidget.h",
     "AndroidUiThread.h",
     "AndroidView.h",
-    "AndroidVsync.h",
     "AndroidWidgetUtils.h",
     "CompositorWidgetChild.h",
     "CompositorWidgetParent.h",
@@ -134,7 +132,6 @@ UNIFIED_SOURCES += [
     "AndroidCompositorWidget.cpp",
     "AndroidContentController.cpp",
     "AndroidUiThread.cpp",
-    "AndroidVsync.cpp",
     "AndroidWidgetUtils.cpp",
     "CompositorWidgetChild.cpp",
     "CompositorWidgetParent.cpp",
