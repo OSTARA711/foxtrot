@@ -1057,11 +1057,9 @@ set_config("MOZ_PACKAGER_MINIFY", True, when=enable_minify.properties)
 set_config("MOZ_PACKAGER_MINIFY_JS", True, when=enable_minify.js)
 
 
-@depends(host, build_project)
-def jar_maker_format(host, build_project):
-    # Multilocales for mobile/android use the same mergedirs for all locales,
-    # so we can't use symlinks for those builds.
-    if host.os == "WINNT" or build_project == "mobile/android":
+@depends(host)
+def jar_maker_format(host):
+    if host.os == "WINNT":
         return "flat"
     return "symlink"
 
@@ -3877,13 +3875,7 @@ with only_when(target_has_linux_kernel & compile_environment):
 
 # Smart card support
 # ==============================================================
-@depends(build_project)
-def disable_smart_cards(build_project):
-    return build_project == "mobile/android"
-
-
-set_config("MOZ_NO_SMART_CARDS", True, when=disable_smart_cards)
-set_define("MOZ_NO_SMART_CARDS", True, when=disable_smart_cards)
+set_config("MOZ_NO_SMART_CARDS", False)
 
 # Enable UniFFI fixtures
 # ==============================================================

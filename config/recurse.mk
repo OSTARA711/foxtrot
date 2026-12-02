@@ -156,12 +156,6 @@ recurse:
 
 ifeq (.,$(DEPTH))
 
-# This is required so that the pre-export tier sees the rules in
-# mobile/android
-ifeq ($(MOZ_WIDGET_TOOLKIT),android)
-recurse_pre-export: mobile/android/pre-export
-endif
-
 # CSS2Properties.webidl needs ServoCSSPropList.py from layout/style
 dom/bindings/export: layout/style/ServoCSSPropList.py
 

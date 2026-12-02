@@ -26,13 +26,11 @@ option(
 )
 
 
-@depends("--enable-artifact-build-symbols", moz_automation, target)
-def enable_artifact_build_symbols(value, automation, target):
+@depends("--enable-artifact-build-symbols")
+def enable_artifact_build_symbols(value):
     if len(value):
         return value[0]
     if bool(value):
-        if target.os == "Android" and not automation:
-            return "full"
         return True
     return None
 
@@ -110,15 +108,6 @@ def gtest_has_rtti(value):
 set_define("GTEST_HAS_RTTI", gtest_has_rtti)
 
 
-@depends(target, enable_tests)
-def linux_gtest_defines(target, enable_tests):
-    if enable_tests and target.os == "Android":
-        return namespace(os_linux_android=True, use_own_tr1_tuple=True, has_clone="0")
-
-
-set_define("GTEST_OS_LINUX_ANDROID", linux_gtest_defines.os_linux_android)
-set_define("GTEST_USE_OWN_TR1_TUPLE", linux_gtest_defines.use_own_tr1_tuple)
-set_define("GTEST_HAS_CLONE", linux_gtest_defines.has_clone)
 
 set_define("FMT_API", "MFBT_API")
 set_define("FMT_ENFORCE_COMPILE_STRING", 1)
@@ -851,13 +840,7 @@ def strip_flags(flags, profiling, target):
         # local symbols.
         if target.kernel == "Darwin":
             return ["-S"]
-        elif target.os == "Android":
-            # The tooling we use with Android supports detached symbols, and the
-            # size increase caused by local symbols are too much for mobile. So,
-            # don't restrict the amount of stripping with a flag.
-            return
-        else:
-            return ["--strip-debug"]
+        return ["--strip-debug"]
     # Otherwise strip everything we can, which happens without flags on non-Darwin.
     # On Darwin, it tries to strip things it can't, so we need to limit its scope.
     elif target.kernel == "Darwin":
@@ -891,11 +874,7 @@ check_prog(
 
 @depends(js_standalone, target)
 def system_zlib_default(js_standalone, target):
-    return (
-        js_standalone
-        and target.kernel not in ("WINNT", "Darwin")
-        and target.os != "Android"
-    )
+    return js_standalone and target.kernel not in ("WINNT", "Darwin")
 
 
 option(
