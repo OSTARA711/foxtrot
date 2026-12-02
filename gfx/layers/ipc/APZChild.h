@@ -41,7 +41,6 @@ class APZChild final : public PAPZChild {
       const ScrollableLayerGuid& aGuid, const float& aX, const float& aY,
       const bool& aIsRootContent);
 
-  mozilla::ipc::IPCResult RecvHideDynamicToolbar();
 
   mozilla::ipc::IPCResult RecvNotifyMozMouseScrollEvent(const ViewID& aScrollId,
                                                         const nsString& aEvent);

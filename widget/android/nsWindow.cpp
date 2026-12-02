@@ -1845,14 +1845,6 @@ auto GeckoViewSupport::OnLoadRequest(mozilla::jni::String::Param aUri,
                                aHasUserGesture, aIsTopLevel);
 }
 
-void GeckoViewSupport::OnHideDynamicToolbar() const {
-  GeckoSession::Window::LocalRef window(mGeckoViewWindow);
-  if (!window) {
-    return;
-  }
-
-  window->OnHideDynamicToolbar();
-}
 
 void GeckoViewSupport::OnReady(jni::Object::Param aQueue) {
   GeckoSession::Window::LocalRef window(mGeckoViewWindow);
@@ -2720,14 +2712,6 @@ void nsWindow::UpdateOverscrollOffset(const float aX, const float aY) {
   }
 }
 
-void nsWindow::HideDynamicToolbar() {
-  auto acc(mGeckoViewSupport.Access());
-  if (!acc) {
-    return;
-  }
-
-  acc->OnHideDynamicToolbar();
-}
 
 void* nsWindow::GetNativeData(uint32_t aDataType) {
   switch (aDataType) {

@@ -62,13 +62,6 @@ mozilla::ipc::IPCResult APZChild::RecvUpdateOverscrollOffset(
   return IPC_OK();
 }
 
-mozilla::ipc::IPCResult APZChild::RecvHideDynamicToolbar() {
-  // Only the RemoteContentController implementation uses the
-  // ScrollableLayerGuid parameter. APZChild::mController is never a
-  // RemoteContentController, so it's fine to invent a value here.
-  mController->HideDynamicToolbar(ScrollableLayerGuid{});
-  return IPC_OK();
-}
 
 mozilla::ipc::IPCResult APZChild::RecvNotifyMozMouseScrollEvent(
     const ViewID& aScrollId, const nsString& aEvent) {

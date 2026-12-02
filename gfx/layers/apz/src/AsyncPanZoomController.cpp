@@ -525,30 +525,6 @@ static const double kDefaultEstimatedPaintDurationMs = 50;
 static bool gIsHighMemSystem = false;
 static bool IsHighMemSystem() { return gIsHighMemSystem; }
 
-// An RAII class to hide the dynamic toolbar on Android.
-class MOZ_RAII AutoDynamicToolbarHider final {
- public:
-  explicit AutoDynamicToolbarHider(AsyncPanZoomController* aApzc)
-      : mApzc(aApzc) {
-    MOZ_ASSERT(mApzc);
-  }
-  ~AutoDynamicToolbarHider() {
-    if (mHideDynamicToolbar) {
-      RefPtr<GeckoContentController> controller =
-          mApzc->GetGeckoContentController();
-      controller->HideDynamicToolbar(mApzc->GetGuid());
-    }
-  }
-
-  void Hide() { mHideDynamicToolbar = true; }
-
-  friend class AsyncPanZoomController;
-
- private:
-  AsyncPanZoomController* mApzc;
-  bool mHideDynamicToolbar = false;
-};
-
 AsyncPanZoomAnimation* PlatformSpecificStateBase::CreateFlingAnimation(
     AsyncPanZoomController& aApzc, const FlingHandoffState& aHandoffState,
     float aPLPPI) {
@@ -6268,49 +6244,9 @@ void AsyncPanZoomController::ZoomToRect(const ZoomTarget& aZoomTarget,
     return;
   }
 
-  AutoDynamicToolbarHider dynamicToolbarHider(this);
 
   {
     RecursiveMutexAutoLock lock(mRecursiveMutex);
-
-    // If we are zooming to focus an input element near the bottom of the
-    // scrollable rect, it may be covered up by the dynamic toolbar and we may
-    // not have room to scroll it into view. In such cases, trigger hiding of
-    // the dynamic toolbar to ensure the input element is visible.
-    if (aFlags & ZOOM_TO_FOCUSED_INPUT) {
-      // Long and short viewport heights, corresponding to CSS length values of
-      // 100lvh and 100svh.
-      const CSSCoord lvh = ToCSSPixels(Metrics().GetCompositionBounds().height);
-      const CSSCoord svh = ToCSSPixels(
-          Metrics().GetCompositionSizeWithoutDynamicToolbar().height);
-      const CSSCoord scrollableRectHeight =
-          Metrics().GetScrollableRect().height;
-
-      auto mightNeedToHideToolbar = [&]() -> bool {
-        // While the software keyboard is visible on resizes-visual mode,
-        // if the target rect is underneath of the toolbar, we will have to
-        // hide the toolbar.
-        if (aFlags & ZOOM_TO_FOCUSED_INPUT_ON_RESIZES_VISUAL) {
-          return true;
-        }
-        // FIXME: This condition is too strict even in resizes-content mode,
-        // it's possible for the toolbar to cover up an element at the bottom
-        // of the scrollable rect even if `scrollableRectHeight > lvh`.
-        // We need to either relax the condition, or find a different solution
-        // such as bug 1920019 comment 8.
-        return scrollableRectHeight > svh && scrollableRectHeight < lvh;
-      };
-
-      if (mightNeedToHideToolbar()) {
-        const CSSCoord targetDistanceFromBottom =
-            (Metrics().GetScrollableRect().YMost() -
-             aZoomTarget.targetRect.YMost());
-        const CSSCoord dynamicToolbarHeight = (lvh - svh);
-        if (targetDistanceFromBottom < dynamicToolbarHeight) {
-          dynamicToolbarHider.Hide();
-        }
-      }
-    }
 
     MOZ_ASSERT(Metrics().IsRootContent());
 

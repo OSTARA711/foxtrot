@@ -170,7 +170,6 @@ class GeckoContentController {
   virtual void UpdateOverscrollOffset(const ScrollableLayerGuid& aGuid,
                                       float aX, float aY, bool aIsRootContent) {
   }
-  virtual void HideDynamicToolbar(const ScrollableLayerGuid& aGuid) {}
 
   GeckoContentController() = default;
 
