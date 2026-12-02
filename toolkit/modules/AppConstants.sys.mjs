@@ -212,8 +212,6 @@ export var AppConstants = Object.freeze({
   REMOTE_SETTINGS_DEFAULT_BUCKET:
     "main",
 
-  MOZ_GLEAN_ANDROID: @MOZ_GLEAN_ANDROID_BOOL@,
-
   MOZ_JXL: @MOZ_JXL_BOOL@,
 
 

@@ -2982,13 +2982,6 @@ set_config(
 # ==============================================================
 
 
-@depends(target)
-def glean_android(target):
-    return target.os == "Android"
-
-
-set_config("MOZ_GLEAN_ANDROID", True, when=glean_android)
-set_define("MOZ_GLEAN_ANDROID", True, when=glean_android)
 
 
 # dump_syms

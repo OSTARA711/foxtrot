@@ -161,8 +161,6 @@ export const AppConstants: Readonly<{
   // #ifdef !MOZ_THUNDERBIRD
   REMOTE_SETTINGS_DEFAULT_BUCKET: "main" | "thunderbird";
 
-  MOZ_GLEAN_ANDROID: false;
-
   MOZ_JXL: boolean;
 
   MOZ_SYSTEM_POLICIES: boolean;
