@@ -210,7 +210,7 @@ AudioProcessing::Config AudioInputProcessing::ConfigForPrefs(
                 this, static_cast<int>(mode));
       mode = AudioProcessing::Config::GainController1::kAdaptiveDigital;
     }
-#if defined(WEBRTC_IOS) || defined(ATA) || defined(WEBRTC_ANDROID)
+#if defined(WEBRTC_IOS) || defined(ATA)
     if (mode == AudioProcessing::Config::GainController1::kAdaptiveAnalog) {
       LOG_ERROR(
           "AudioInputProcessing %p Invalid AGC mode kAdaptiveAnalog on "

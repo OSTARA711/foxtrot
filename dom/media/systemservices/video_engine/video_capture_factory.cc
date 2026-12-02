@@ -23,7 +23,7 @@
 namespace mozilla {
 
 VideoCaptureFactory::VideoCaptureFactory() {
-#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)) && !defined(WEBRTC_ANDROID)
+#if defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)
   mVideoCaptureOptions = std::make_unique<webrtc::VideoCaptureOptions>();
   // In case pipewire is enabled, this acts as a fallback and can be always
   // enabled.
@@ -47,7 +47,7 @@ VideoCaptureFactory::CreateDeviceInfo(
     int32_t aId, mozilla::camera::CaptureDeviceType aType) {
   if (aType == mozilla::camera::CaptureDeviceType::Camera) {
     std::shared_ptr<webrtc::VideoCaptureModule::DeviceInfo> deviceInfo;
-#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)) && !defined(WEBRTC_ANDROID)
+#if defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)
 #  if defined(WEBRTC_USE_PIPEWIRE)
     // Special case when PipeWire is not initialized yet and we need to insert
     // a camera device placeholder based on camera device availability we get
@@ -68,8 +68,8 @@ VideoCaptureFactory::CreateDeviceInfo(
     return deviceInfo;
   }
 
-#if defined(WEBRTC_ANDROID) || defined(WEBRTC_IOS)
-  MOZ_ASSERT("CreateDeviceInfo NO DESKTOP CAPTURE IMPL ON ANDROID" == nullptr);
+#if defined(WEBRTC_IOS)
+  MOZ_ASSERT("CreateDeviceInfo NO DESKTOP CAPTURE IMPL ON IOS" == nullptr);
   return nullptr;
 #else
   return webrtc::DesktopCaptureImpl::CreateDeviceInfo(aId, aType);
@@ -82,7 +82,7 @@ VideoCaptureFactory::CreateVideoCapture(
     mozilla::camera::CaptureDeviceType aType) {
   CreateVideoCaptureResult result;
   if (aType == mozilla::camera::CaptureDeviceType::Camera) {
-#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)) && !defined(WEBRTC_ANDROID)
+#if defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)
     result.mCapturer = webrtc::VideoCaptureFactory::Create(
         mVideoCaptureOptions.get(), aUniqueId);
 #else
@@ -91,8 +91,8 @@ VideoCaptureFactory::CreateVideoCapture(
     return result;
   }
 
-#if defined(WEBRTC_ANDROID) || defined(WEBRTC_IOS)
-  MOZ_ASSERT("CreateVideoCapture NO DESKTOP CAPTURE IMPL ON ANDROID" ==
+#if defined(WEBRTC_IOS)
+  MOZ_ASSERT("CreateVideoCapture NO DESKTOP CAPTURE IMPL ON IOS" ==
              nullptr);
 #else
   result.mDesktopImpl =
@@ -108,7 +108,7 @@ auto VideoCaptureFactory::InitCameraBackend()
     -> RefPtr<CameraBackendInitPromise> {
   if (!mPromise) {
     mPromise = mPromiseHolder.Ensure(__func__);
-#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)) && !defined(WEBRTC_ANDROID)
+#if defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)
     MOZ_ASSERT(mVideoCaptureOptions);
     mVideoCaptureOptions->Init(this);
 #  if defined(WEBRTC_USE_PIPEWIRE)

@@ -88,7 +88,7 @@ class VideoCaptureFactory : webrtc::VideoCaptureOptions::Callback {
 
   std::atomic<bool> mCameraBackendInitialized = false;
   CameraAvailability mCameraAvailability = Unknown;
-#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)) && !defined(WEBRTC_ANDROID)
+#if (defined(WEBRTC_LINUX) || defined(WEBRTC_BSD)
   std::unique_ptr<webrtc::VideoCaptureOptions> mVideoCaptureOptions;
 #endif
   MozPromiseHolder<CameraBackendInitPromise> mPromiseHolder;

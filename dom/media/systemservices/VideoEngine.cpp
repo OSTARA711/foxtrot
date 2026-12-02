@@ -195,7 +195,7 @@ VideoEngine::CaptureEntry::CaptureEndedEvent() {
   if (!mDesktopImpl) {
     return nullptr;
   }
-#if !defined(WEBRTC_ANDROID) && !defined(WEBRTC_IOS)
+#if !defined(WEBRTC_IOS)
   return mDesktopImpl->CaptureEndedEvent();
 #else
   return nullptr;
