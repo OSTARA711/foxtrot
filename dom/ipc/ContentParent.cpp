@@ -275,17 +275,7 @@
 #  include "mozilla/Hal.h"
 #endif
 
-#ifdef ANDROID
-#  include "gfxAndroidPlatform.h"
-#endif
-
 #include "mozilla/PermissionManager.h"
-
-#ifdef MOZ_WIDGET_ANDROID
-#  include "AndroidBridge.h"
-#  include "mozilla/java/GeckoProcessManagerWrappers.h"
-#  include "mozilla/java/GeckoProcessTypeWrappers.h"
-#endif
 
 #ifdef MOZ_WIDGET_GTK
 #  include <gdk/gdk.h>
@@ -1873,31 +1863,6 @@ void ContentParent::MarkAsDead() {
 
   // Prevent this process from being re-used.
   PreallocatedProcessManager::Erase(this);
-
-#if defined(MOZ_WIDGET_ANDROID) && !defined(MOZ_PROFILE_GENERATE)
-  if (IsAlive()) {
-    // We're intentionally killing the content process at this point to ensure
-    // that we never have a "dead" content process sitting around and occupying
-    // an Android Service.
-    //
-    // The exception is in MOZ_PROFILE_GENERATE builds where we must allow the
-    // process to shutdown cleanly so that profile data can be dumped. This is
-    // okay as we will not reach our process limit during the profile run.
-    nsCOMPtr<nsIEventTarget> launcherThread(GetIPCLauncher());
-    MOZ_ASSERT(launcherThread);
-
-    auto procType = java::GeckoProcessType::CONTENT();
-    auto selector =
-        java::GeckoProcessManager::Selector::New(procType, OtherPid());
-
-    launcherThread->Dispatch(NS_NewRunnableFunction(
-        "ContentParent::MarkAsDead",
-        [selector =
-             java::GeckoProcessManager::Selector::GlobalRef(selector)]() {
-          java::GeckoProcessManager::ShutdownProcess(selector);
-        }));
-  }
-#endif
 
   mLifecycleState = LifecycleState::DEAD;
 }

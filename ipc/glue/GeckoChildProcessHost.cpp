@@ -102,15 +102,6 @@ using mozilla::MonitorAutoLock;
 using mozilla::Preferences;
 using mozilla::StaticMutexAutoLock;
 
-#ifdef MOZ_WIDGET_ANDROID
-#  include "AndroidBridge.h"
-#  include "mozilla/java/GeckoProcessManagerWrappers.h"
-#  include "mozilla/java/GeckoProcessTypeWrappers.h"
-#  include "mozilla/java/GeckoResultWrappers.h"
-#  include "mozilla/jni/Refs.h"
-#  include "mozilla/jni/Utils.h"
-#endif
-
 #ifdef MOZ_ENABLE_FORKSERVER
 #  include "mozilla/ipc/ForkServiceChild.h"
 #endif
@@ -307,23 +298,6 @@ class MacProcessLauncher : public PosixProcessLauncher {
   friend class PosixProcessLauncher;
 };
 typedef MacProcessLauncher ProcessLauncher;
-#  elif defined(MOZ_WIDGET_ANDROID)
-class AndroidProcessLauncher : public PosixProcessLauncher {
- public:
-  AndroidProcessLauncher(GeckoChildProcessHost* aHost,
-                         geckoargs::ChildProcessArgs&& aExtraOpts)
-      : PosixProcessLauncher(aHost, std::move(aExtraOpts)) {}
-
- protected:
-  virtual RefPtr<ProcessHandlePromise> DoLaunch() override;
-  RefPtr<ProcessHandlePromise> LaunchAndroidService(
-      const GeckoProcessType aType, const geckoargs::ChildProcessArgs& args);
-};
-typedef AndroidProcessLauncher ProcessLauncher;
-// NB: Technically Android is linux (i.e. XP_LINUX is defined), but we want
-// orthogonal IPC machinery there. Conversely, there are tier-3 non-Linux
-// platforms (BSD and Solaris) where we want the "linux" IPC machinery. So
-// we use MOZ_WIDGET_* to choose the platform backend.
 #  elif defined(MOZ_WIDGET_GTK)
 class LinuxProcessLauncher : public PosixProcessLauncher {
  public:
@@ -918,16 +892,12 @@ void BaseProcessLauncher::GetChildLogName(const char* origLogName,
 }
 
 // Windows needs a single dedicated thread for process launching,
-// because of thread-safety restrictions/assertions in the sandbox
-// code.
+// because of thread-safety restrictions/assertions in the sandbox code.
 //
-// Android also needs a single dedicated thread to simplify thread
-// safety in java.
+// Android also needs a single dedicated thread to simplify thread safety in java.
 //
-// Fork server needs a dedicated thread for accessing
-// |ForkServiceChild|.
-#if defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID) || \
-    defined(MOZ_ENABLE_FORKSERVER)
+// Fork server needs a dedicated thread for accessing |ForkServiceChild|
+#if defined(XP_WIN) || defined(MOZ_ENABLE_FORKSERVER)
 
 static mozilla::StaticMutex gIPCLaunchThreadMutex;
 static mozilla::StaticRefPtr<nsIThread> gIPCLaunchThread
@@ -981,8 +951,7 @@ nsCOMPtr<nsIEventTarget> GetIPCLauncher() {
   return thread;
 }
 
-#else  // defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID) ||
-       // defined(MOZ_ENABLE_FORKSERVER)
+#else  // defined(XP_WIN) || defined(MOZ_ENABLE_FORKSERVER)
 
 // Other platforms use an on-demand thread pool.
 
@@ -993,7 +962,7 @@ nsCOMPtr<nsIEventTarget> GetIPCLauncher() {
   return pool;
 }
 
-#endif  // XP_WIN || MOZ_WIDGET_ANDROID || MOZ_ENABLE_FORKSERVER
+#endif  // XP_WIN || MOZ_ENABLE_FORKSERVER
 
 void
 #if defined(XP_WIN)
@@ -1293,21 +1262,13 @@ Result<Ok, LaunchError> PosixProcessLauncher::DoSetup() {
              "wrong number of FDs for the fork server");
 #  endif
 
-#  if !defined(MOZ_WIDGET_ANDROID)
   // Add any files which need to be transferred to fds_to_remap.
   // NOTE: This doesn't transfer ownership of the files out of `mChildArgs`.
   geckoargs::AddToFdsToRemap(mChildArgs, mLaunchOptions->fds_to_remap);
-#  endif
 
   return Ok();
 }
 #endif  // XP_UNIX
-
-#if defined(MOZ_WIDGET_ANDROID)
-RefPtr<ProcessHandlePromise> AndroidProcessLauncher::DoLaunch() {
-  return LaunchAndroidService(mProcessType, mChildArgs);
-}
-#endif  // MOZ_WIDGET_ANDROID
 
 #ifdef XP_UNIX
 RefPtr<ProcessHandlePromise> PosixProcessLauncher::DoLaunch() {
@@ -1591,32 +1552,6 @@ RefPtr<ProcessHandlePromise> GeckoChildProcessHost::WhenProcessHandleReady() {
   MOZ_ASSERT(mHandlePromise != nullptr);
   return mHandlePromise;
 }
-
-#ifdef MOZ_WIDGET_ANDROID
-RefPtr<ProcessHandlePromise> AndroidProcessLauncher::LaunchAndroidService(
-    const GeckoProcessType aType, const geckoargs::ChildProcessArgs& args) {
-  JNIEnv* const env = mozilla::jni::GetEnvForThread();
-  MOZ_ASSERT(env);
-
-  const size_t argvSize = args.mArgs.size();
-  jni::ObjectArray::LocalRef jargs =
-      jni::ObjectArray::New<jni::String>(argvSize);
-  for (size_t ix = 0; ix < argvSize; ix++) {
-    jargs->SetElement(ix, jni::StringParam(args.mArgs[ix].c_str(), env));
-  }
-
-  std::vector<int> fds(args.mFiles.size());
-  for (size_t ix = 0; ix < fds.size(); ix++) {
-    fds[ix] = args.mFiles[ix].get();
-  }
-  jni::IntArray::LocalRef jfds = jni::IntArray::New(fds.data(), fds.size());
-
-  auto type = java::GeckoProcessType::FromInt(aType);
-  auto genericResult = java::GeckoProcessManager::Start(type, jargs, jfds);
-  auto typedResult = java::GeckoResult::LocalRef(std::move(genericResult));
-  return ProcessHandlePromise::FromGeckoResult(typedResult);
-}
-#endif
 
 #if defined(XP_MACOSX) && defined(MOZ_SANDBOX)
 bool GeckoChildProcessHost::AppendMacSandboxParams(StringVector& aArgs) {

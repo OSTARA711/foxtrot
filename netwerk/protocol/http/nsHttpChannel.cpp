@@ -1142,13 +1142,6 @@ nsresult nsHttpChannel::Connect() {
     }
   }
 
-#ifdef MOZ_WIDGET_ANDROID
-  bool val = false;
-  if (nsIOService::ShouldAddAdditionalSearchHeaders(mURI, &val)) {
-    SetRequestHeader("X-Search-Subdivision"_ns, val ? "1"_ns : "0"_ns, false);
-  }
-#endif
-
   bool isTrackingResource = IsThirdPartyTrackingResource();
   LOG(("nsHttpChannel %p tracking resource=%d, cos=%lu, inc=%d", this,
        isTrackingResource, mClassOfService.Flags(),
@@ -4111,14 +4104,10 @@ static bool IsSubRangeRequest(nsHttpRequestHead& aRequestHead) {
   }
 
   if (byteRange.EqualsLiteral("bytes=0-")) {
-#ifndef ANDROID
     glean::network::byte_range_request.Get("cacheable"_ns).Add(1);
-#endif
     return false;
   }
-#ifndef ANDROID
   glean::network::byte_range_request.Get("not_cacheable"_ns).Add(1);
-#endif
   return true;
 }
 
@@ -10813,10 +10802,7 @@ void nsHttpChannel::MaybeRaceCacheWithNetwork() {
   }
 
   if (!(linkType == nsINetworkLinkService::LINK_TYPE_ETHERNET ||
-#ifndef MOZ_WIDGET_ANDROID
-        // On Android we don't assume an unknown link type is unmetered
         linkType == nsINetworkLinkService::LINK_TYPE_UNKNOWN ||
-#endif
         linkType == nsINetworkLinkService::LINK_TYPE_USB ||
         linkType == nsINetworkLinkService::LINK_TYPE_WIFI)) {
     return;

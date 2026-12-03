@@ -72,13 +72,6 @@
 #include "StaticComponents.h"
 #include "SuspendableChannelWrapper.h"
 
-#ifdef MOZ_WIDGET_ANDROID
-#  include <regex>
-#  include "AndroidBridge.h"
-#  include "mozilla/java/GeckoAppShellWrappers.h"
-#  include "mozilla/jni/Utils.h"
-#endif
-
 namespace mozilla {
 namespace net {
 
@@ -392,39 +385,6 @@ nsIOService::~nsIOService() {
     gIOService = nullptr;
   }
 }
-
-#ifdef MOZ_WIDGET_ANDROID
-bool nsIOService::ShouldAddAdditionalSearchHeaders(nsIURI* aURI,
-                                                   bool* aHeaderVal) {
-  if (!(mozilla::AndroidBridge::Bridge())) {
-    return false;
-  }
-
-  if (!aURI->SchemeIs("https")) {
-    return false;
-  }
-
-  // We need to improve below logic for matching google domains
-  // See Bug 1894642
-  // Is URI same as google ^https://www\\.google\\..+
-  nsAutoCString host;
-  aURI->GetHost(host);
-  LOG(("nsIOService::ShouldAddAdditionalSearchHeaders() checking host %s\n",
-       PromiseFlatCString(host).get()));
-
-  std::regex pattern("^www\\.google\\..+");
-  if (std::regex_match(host.get(), pattern)) {
-    LOG(("Google domain detected for host %s\n",
-         PromiseFlatCString(host).get()));
-    static bool ramAboveThreshold =
-        java::GeckoAppShell::IsDeviceRamThresholdOkay();
-    *aHeaderVal = ramAboveThreshold;
-    return true;
-  }
-
-  return false;
-}
-#endif
 
 // static
 void nsIOService::OnTLSPrefChange(const char* aPref, void* aSelf) {
@@ -884,19 +844,15 @@ nsresult nsIOService::AsyncOnChannelRedirect(
     if (oldChan->IsDocument()) {
       Telemetry::AccumulateCategoricalKeyed(
           scheme, Telemetry::LABELS_NETWORK_HTTP_REDIRECT_TO_SCHEME::topLevel);
-#ifndef ANDROID
       mozilla::glean::networking::http_redirect_to_scheme_top_level.Get(scheme)
           .Add(1);
-#endif
     } else {
       Telemetry::AccumulateCategoricalKeyed(
           scheme,
           Telemetry::LABELS_NETWORK_HTTP_REDIRECT_TO_SCHEME::subresource);
-#ifndef ANDROID
       mozilla::glean::networking::http_redirect_to_scheme_subresource
           .Get(scheme)
           .Add(1);
-#endif
     }
   }
   return NS_OK;
