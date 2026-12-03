@@ -22,14 +22,6 @@
 #  include "mozilla/widget/GtkCompositorWidget.h"
 #endif
 
-#ifdef MOZ_WIDGET_ANDROID
-#  include "mozilla/java/GeckoSurfaceTextureWrappers.h"
-#  include "mozilla/layers/AndroidHardwareBuffer.h"
-#  include "mozilla/widget/AndroidCompositorWidget.h"
-#  include <android/native_window.h>
-#  include <android/native_window_jni.h>
-#endif
-
 namespace mozilla::wr {
 
 extern LazyLogModule gRenderThreadLog;
@@ -76,9 +68,6 @@ RenderCompositorEGL::RenderCompositorEGL(
 
 RenderCompositorEGL::~RenderCompositorEGL() {
   LOG("RenderCompositorEGL::~RenderCompositorEGL()");
-#ifdef MOZ_WIDGET_ANDROID
-  java::GeckoSurfaceTexture::DestroyUnused((int64_t)gl());
-#endif
   DestroyEGLSurface();
 }
 
@@ -102,34 +91,11 @@ bool RenderCompositorEGL::BeginFrame() {
     return false;
   }
 
-#ifdef MOZ_WIDGET_ANDROID
-  java::GeckoSurfaceTexture::DestroyUnused((int64_t)gl());
-  gl()->MakeCurrent();  // DestroyUnused can change the current context!
-#endif
-
   return true;
 }
 
 RenderedFrameId RenderCompositorEGL::EndFrame(
     const nsTArray<DeviceIntRect>& aDirtyRects) {
-#ifdef MOZ_WIDGET_ANDROID
-  const auto& gle = gl::GLContextEGL::Cast(gl());
-  const auto& egl = gle->mEgl;
-
-  EGLSync sync = nullptr;
-  if (layers::AndroidHardwareBufferApi::Get()) {
-    sync = egl->fCreateSync(LOCAL_EGL_SYNC_NATIVE_FENCE_ANDROID, nullptr);
-  }
-  if (sync) {
-    int fenceFd = egl->fDupNativeFenceFDANDROID(sync);
-    if (fenceFd >= 0) {
-      mReleaseFence = new layers::FenceFileHandle(UniqueFileHandle(fenceFd));
-    }
-    egl->fDestroySync(sync);
-    sync = nullptr;
-  }
-#endif
-
   RenderedFrameId frameId = GetNextRenderFrameId();
 #ifdef MOZ_WIDGET_GTK
   if (mWidget->IsHidden()) {
@@ -171,42 +137,7 @@ RenderedFrameId RenderCompositorEGL::EndFrame(
 void RenderCompositorEGL::Pause() { DestroyEGLSurface(); }
 
 bool RenderCompositorEGL::Resume() {
-  if (kIsAndroid) {
-    // Destroy EGLSurface if it exists.
-    DestroyEGLSurface();
-
-    auto size = GetBufferSize();
-    GLint maxTextureSize = 0;
-    gl()->fGetIntegerv(LOCAL_GL_MAX_TEXTURE_SIZE, (GLint*)&maxTextureSize);
-
-    // When window size is too big, hardware buffer allocation could fail.
-    if (maxTextureSize < size.width || maxTextureSize < size.height) {
-      gfxCriticalNote << "Too big ANativeWindow size(" << size.width << ", "
-                      << size.height << ") MaxTextureSize " << maxTextureSize;
-      return false;
-    }
-
-    mEGLSurface = CreateEGLSurface();
-    if (mEGLSurface == EGL_NO_SURFACE) {
-      // Often when we fail to create an EGL surface it is because the Java
-      // Surface we have been provided is invalid. Therefore the on the first
-      // occurence we don't raise a WebRenderError and instead just return
-      // failure. This allows the widget a chance to request a new Java
-      // Surface. On subsequent failures, raising the WebRenderError will
-      // result in the compositor being recreated, falling back through
-      // webrender configurations, and eventually crashing if we still do not
-      // succeed.
-      if (!mHandlingNewSurfaceError) {
-        mHandlingNewSurfaceError = true;
-      } else {
-        RenderThread::Get()->HandleWebRenderError(WebRenderError::NEW_SURFACE);
-      }
-      return false;
-    }
-    mHandlingNewSurfaceError = false;
-
-    gl::GLContextEGL::Cast(gl())->SetEGLSurfaceOverride(mEGLSurface);
-  } else if (kIsLinux) {
+  if (kIsLinux) {
     // Destroy EGLSurface if it exists and create a new one. We will set the
     // swap interval after MakeCurrent() has been called.
     DestroyEGLSurface();
@@ -257,15 +188,6 @@ void RenderCompositorEGL::DestroyEGLSurface() {
     gl::GLContextEGL::DestroySurface(*egl, mEGLSurface);
     mEGLSurface = nullptr;
   }
-}
-
-RefPtr<layers::Fence> RenderCompositorEGL::GetAndResetReleaseFence() {
-#ifdef MOZ_WIDGET_ANDROID
-  MOZ_ASSERT(!layers::AndroidHardwareBufferApi::Get() || mReleaseFence);
-  return mReleaseFence.forget();
-#else
-  return nullptr;
-#endif
 }
 
 LayoutDeviceIntSize RenderCompositorEGL::GetBufferSize() {

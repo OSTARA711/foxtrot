@@ -8,11 +8,6 @@
     ((EGLNativeWindowType)aWidget->GetNativeData(NS_NATIVE_EGL_WINDOW))
 #  define GET_NATIVE_WINDOW_FROM_COMPOSITOR_WIDGET(aWidget) \
     (aWidget->AsGTK()->GetEGLNativeWindow())
-#elif defined(MOZ_WIDGET_ANDROID)
-#  define GET_NATIVE_WINDOW_FROM_REAL_WIDGET(aWidget) \
-    ((EGLNativeWindowType)aWidget->GetNativeData(NS_JAVA_SURFACE))
-#  define GET_NATIVE_WINDOW_FROM_COMPOSITOR_WIDGET(aWidget) \
-    (aWidget->AsAndroid()->GetEGLNativeWindow())
 #elif defined(XP_WIN)
 #  define GET_NATIVE_WINDOW_FROM_REAL_WIDGET(aWidget) \
     ((EGLNativeWindowType)aWidget->GetNativeData(NS_NATIVE_WINDOW))
@@ -27,13 +22,6 @@
 #endif
 
 #if defined(XP_UNIX)
-#  ifdef MOZ_WIDGET_ANDROID
-#    include <android/native_window.h>
-#    include <android/native_window_jni.h>
-#    include "mozilla/jni/Utils.h"
-#    include "mozilla/widget/AndroidCompositorWidget.h"
-#  endif
-
 #  define GLES2_LIB "libGLESv2.so"
 #  define GLES2_LIB2 "libGLESv2.so.2"
 
@@ -181,20 +169,7 @@ static EGLSurface CreateSurfaceFromNativeWindow(
   MOZ_ASSERT(window);
   EGLSurface newSurface = EGL_NO_SURFACE;
 
-#ifdef MOZ_WIDGET_ANDROID
-  JNIEnv* const env = jni::GetEnvForThread();
-  ANativeWindow* const nativeWindow =
-      ANativeWindow_fromSurface(env, reinterpret_cast<jobject>(window));
-  if (!nativeWindow) {
-    gfxCriticalNote << "Failed to obtain native window from Surface";
-    return EGL_NO_SURFACE;
-  }
-  const auto& display = egl.mLib->fGetDisplay(EGL_DEFAULT_DISPLAY);
-  newSurface = egl.mLib->fCreateWindowSurface(display, config, nativeWindow, 0);
-  ANativeWindow_release(nativeWindow);
-#else
   newSurface = egl.fCreateWindowSurface(config, window, 0);
-#endif
   if (!newSurface) {
     const auto err = egl.mLib->fGetError();
     gfxCriticalNote << "Failed to create EGLSurface!: " << gfx::hexa(err);
@@ -309,20 +284,14 @@ already_AddRefed<GLContext> GLContextEGLFactory::CreateImpl(
 
 already_AddRefed<GLContext> GLContextEGLFactory::Create(
     EGLNativeWindowType aWindow, bool aHardwareWebRender) {
-  bool preferGles;
-#if defined(MOZ_WIDGET_ANDROID)
-  preferGles = true;
-#else
-  preferGles = StaticPrefs::gfx_egl_prefer_gles_enabled_AtStartup();
-#endif  // defined(MOZ_WIDGET_ANDROID)
+  const bool preferGles =
+      StaticPrefs::gfx_egl_prefer_gles_enabled_AtStartup();
 
   RefPtr<GLContext> glContext =
       CreateImpl(aWindow, aHardwareWebRender, preferGles);
-#if !defined(MOZ_WIDGET_ANDROID)
   if (!glContext) {
     glContext = CreateImpl(aWindow, aHardwareWebRender, !preferGles);
   }
-#endif  // !defined(MOZ_WIDGET_ANDROID)
   return glContext.forget();
 }
 
@@ -418,15 +387,6 @@ bool GLContextEGL::Init() {
       mEgl->HasKHRImageBase() &&
       mEgl->IsExtensionSupported(EGLExtension::KHR_gl_texture_2D_image) &&
       IsExtensionSupported(OES_EGL_image);
-
-#if MOZ_WIDGET_ANDROID
-  // We see crashes in eglTerminate on devices with Xclipse GPUs running
-  // Android 14. Choose to leak the EGLDisplays in order to avoid the crashes.
-  // See bug 1868825 and bug 1903810.
-  if (Renderer() == GLRenderer::SamsungXclipse && jni::GetAPIVersion() >= 34) {
-    mEgl->SetShouldLeakEGLDisplay();
-  }
-#endif
 
   return true;
 }
@@ -984,18 +944,6 @@ static bool CreateConfigScreen(EglDisplay& egl, EGLConfig* const aConfig,
   if (CreateConfig(egl, aConfig, depth, aEnableDepthBuffer, aUseGles)) {
     return true;
   }
-#ifdef MOZ_WIDGET_ANDROID
-  // Bug 736005
-  // Android doesn't always support 16 bit so also try 24 bit
-  if (depth == 16) {
-    return CreateConfig(egl, aConfig, 24, aEnableDepthBuffer, aUseGles);
-  }
-  // Bug 970096
-  // Some devices that have 24 bit screens only support 16 bit OpenGL?
-  if (depth == 24) {
-    return CreateConfig(egl, aConfig, 16, aEnableDepthBuffer, aUseGles);
-  }
-#endif
   return false;
 }
 
@@ -1013,7 +961,7 @@ EGLSurface GLContextEGL::CreateCompatibleSurface(void* aWindow) const {
   MOZ_ASSERT(aWindow);
   MOZ_RELEASE_ASSERT(mSurfaceConfig != EGL_NO_CONFIG);
 
-  // NOTE: aWindow is an ANativeWindow
+  // NOTE: aWindow is an EGL native window
   EGLSurface surface = mEgl->fCreateWindowSurface(
       mSurfaceConfig, reinterpret_cast<EGLNativeWindowType>(aWindow), nullptr);
   if (!surface) {
@@ -1207,18 +1155,12 @@ RefPtr<GLContextEGL> GLContextEGL::CreateWithoutSurface(
     return gl;
   };
 
-  bool preferGles;
-#if defined(MOZ_WIDGET_ANDROID)
-  preferGles = true;
-#else
-  preferGles = StaticPrefs::gfx_egl_prefer_gles_enabled_AtStartup();
-#endif  // defined(MOZ_WIDGET_ANDROID)
+  const bool preferGles =
+      StaticPrefs::gfx_egl_prefer_gles_enabled_AtStartup();
   RefPtr<GLContextEGL> gl = WithUseGles(preferGles);
-#if !defined(MOZ_WIDGET_ANDROID)
   if (!gl) {
     gl = WithUseGles(!preferGles);
   }
-#endif  // !defined(MOZ_WIDGET_ANDROID)
   return gl;
 }
 

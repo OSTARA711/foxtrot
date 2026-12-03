@@ -9,23 +9,12 @@
 #include "RenderCompositorOGLSWGL.h"
 
 #include "GLContext.h"
-#include "GLContextEGL.h"
 #include "mozilla/layers/BuildConstants.h"
 #include "mozilla/layers/CompositorOGL.h"
 #include "mozilla/layers/Effects.h"
 #include "mozilla/layers/TextureHostOGL.h"
 #include "mozilla/widget/CompositorWidget.h"
 #include "OGLShaderProgram.h"
-
-#ifdef MOZ_WIDGET_ANDROID
-#  include "mozilla/java/GeckoSurfaceTextureWrappers.h"
-#  include "mozilla/layers/AndroidHardwareBuffer.h"
-#  include "mozilla/webrender/RenderAndroidHardwareBufferTextureHost.h"
-#  include "mozilla/webrender/RenderAndroidSurfaceTextureHost.h"
-#  include "mozilla/widget/AndroidCompositorWidget.h"
-#  include <android/native_window.h>
-#  include <android/native_window_jni.h>
-#endif
 
 #ifdef MOZ_WIDGET_GTK
 #  include "mozilla/widget/GtkCompositorWidget.h"
@@ -50,31 +39,7 @@ UniquePtr<RenderCompositor> RenderCompositorOGLSWGL::Create(
   }
 
   RefPtr<Compositor> compositor;
-#ifdef MOZ_WIDGET_ANDROID
-  RefPtr<gl::GLContext> context =
-      RenderThread::Get()->SingletonGLForCompositorOGL();
-  if (!context) {
-    gfxCriticalNote << "SingletonGL does not exist for SWGL";
-    return nullptr;
-  }
-  auto programs = RenderThread::Get()->GetProgramsForCompositorOGL();
-  if (!programs) {
-    gfxCriticalNote << "Failed to get Programs for CompositorOGL for SWGL";
-    return nullptr;
-  }
-
-  nsCString log;
-  RefPtr<CompositorOGL> compositorOGL;
-  compositorOGL = new CompositorOGL(aWidget, /* aSurfaceWidth */ -1,
-                                    /* aSurfaceHeight */ -1,
-                                    /* aUseExternalSurfaceSize */ true);
-  if (!compositorOGL->Initialize(context, programs, &log)) {
-    gfxCriticalNote << "Failed to initialize CompositorOGL for SWGL: "
-                    << log.get();
-    return nullptr;
-  }
-  compositor = compositorOGL;
-#elif defined(MOZ_WIDGET_GTK)
+#ifdef MOZ_WIDGET_GTK
   nsCString log;
   RefPtr<CompositorOGL> compositorOGL;
   compositorOGL = new CompositorOGL(aWidget);
@@ -108,10 +73,6 @@ RenderCompositorOGLSWGL::RenderCompositorOGLSWGL(
 
 RenderCompositorOGLSWGL::~RenderCompositorOGLSWGL() {
   LOG("RRenderCompositorOGLSWGL::~RenderCompositorOGLSWGL()");
-#ifdef MOZ_WIDGET_ANDROID
-  java::GeckoSurfaceTexture::DestroyUnused((int64_t)GetGLContext());
-  DestroyEGLSurface();
-#endif
 }
 
 gl::GLContext* RenderCompositorOGLSWGL::GetGLContext() {
@@ -120,65 +81,19 @@ gl::GLContext* RenderCompositorOGLSWGL::GetGLContext() {
 
 bool RenderCompositorOGLSWGL::MakeCurrent() {
   GetGLContext()->MakeCurrent();
-#ifdef MOZ_WIDGET_ANDROID
-  if (GetGLContext()->GetContextType() == gl::GLContextType::EGL) {
-    gl::GLContextEGL::Cast(GetGLContext())->SetEGLSurfaceOverride(mEGLSurface);
-  }
-#endif
   RenderCompositorLayersSWGL::MakeCurrent();
   return true;
-}
-
-EGLSurface RenderCompositorOGLSWGL::CreateEGLSurface() {
-  MOZ_ASSERT(GetGLContext()->GetContextType() == gl::GLContextType::EGL);
-
-  EGLSurface surface = EGL_NO_SURFACE;
-  surface = gl::GLContextEGL::CreateEGLSurfaceForCompositorWidget(
-      mWidget, gl::GLContextEGL::Cast(GetGLContext())->mSurfaceConfig);
-  if (surface == EGL_NO_SURFACE) {
-    const auto* renderThread = RenderThread::Get();
-    gfxCriticalNote << "Failed to create EGLSurface. "
-                    << renderThread->RendererCount() << " renderers, "
-                    << renderThread->ActiveRendererCount() << " active.";
-  }
-
-  // The subsequent render after creating a new surface must be a full render.
-  mFullRender = true;
-
-  return surface;
-}
-
-void RenderCompositorOGLSWGL::DestroyEGLSurface() {
-  MOZ_ASSERT(GetGLContext()->GetContextType() == gl::GLContextType::EGL);
-
-  const auto& gle = gl::GLContextEGL::Cast(GetGLContext());
-  const auto& egl = gle->mEgl;
-
-  // Release EGLSurface of back buffer before calling ResizeBuffers().
-  if (mEGLSurface) {
-    gle->SetEGLSurfaceOverride(EGL_NO_SURFACE);
-    gl::GLContextEGL::DestroySurface(*egl, mEGLSurface);
-    mEGLSurface = EGL_NO_SURFACE;
-  }
 }
 
 bool RenderCompositorOGLSWGL::BeginFrame() {
   MOZ_ASSERT(!mInFrame);
   RenderCompositorLayersSWGL::BeginFrame();
 
-#ifdef MOZ_WIDGET_ANDROID
-  java::GeckoSurfaceTexture::DestroyUnused((int64_t)GetGLContext());
-  GetGLContext()
-      ->MakeCurrent();  // DestroyUnused can change the current context!
-#endif
-
   return true;
 }
 
 RenderedFrameId RenderCompositorOGLSWGL::EndFrame(
     const nsTArray<DeviceIntRect>& aDirtyRects) {
-  mFullRender = false;
-
   return RenderCompositorLayersSWGL::EndFrame(aDirtyRects);
 }
 
@@ -213,55 +128,14 @@ void RenderCompositorOGLSWGL::GetCompositorCapabilities(
   aCaps->max_update_rects = 0;
 }
 
-bool RenderCompositorOGLSWGL::RequestFullRender() { return mFullRender; }
-
 void RenderCompositorOGLSWGL::Pause() {
-#ifdef MOZ_WIDGET_ANDROID
-  DestroyEGLSurface();
-#elif defined(MOZ_WIDGET_GTK)
+#ifdef MOZ_WIDGET_GTK
   mCompositor->Pause();
 #endif
 }
 
 bool RenderCompositorOGLSWGL::Resume() {
-#ifdef MOZ_WIDGET_ANDROID
-  // Destroy EGLSurface if it exists.
-  DestroyEGLSurface();
-
-  auto size = GetBufferSize();
-  GLint maxTextureSize = 0;
-  GetGLContext()->fGetIntegerv(LOCAL_GL_MAX_TEXTURE_SIZE,
-                               (GLint*)&maxTextureSize);
-
-  // When window size is too big, hardware buffer allocation could fail.
-  if (maxTextureSize < size.width || maxTextureSize < size.height) {
-    gfxCriticalNote << "Too big ANativeWindow size(" << size.width << ", "
-                    << size.height << ") MaxTextureSize " << maxTextureSize;
-    return false;
-  }
-
-  mEGLSurface = CreateEGLSurface();
-  if (mEGLSurface == EGL_NO_SURFACE) {
-    // Often when we fail to create an EGL surface it is because the
-    // Java Surface we have been provided is invalid. Therefore the on
-    // the first occurence we don't raise a WebRenderError and instead
-    // just return failure. This allows the widget a chance to request
-    // a new Java Surface. On subsequent failures, raising the
-    // WebRenderError will result in the compositor being recreated,
-    // falling back through webrender configurations, and eventually
-    // crashing if we still do not succeed.
-    if (!mHandlingNewSurfaceError) {
-      mHandlingNewSurfaceError = true;
-    } else {
-      RenderThread::Get()->HandleWebRenderError(WebRenderError::NEW_SURFACE);
-    }
-    return false;
-  }
-  mHandlingNewSurfaceError = false;
-
-  gl::GLContextEGL::Cast(GetGLContext())->SetEGLSurfaceOverride(mEGLSurface);
-  mCompositor->SetDestinationSurfaceSize(size.ToUnknownSize());
-#elif defined(MOZ_WIDGET_GTK)
+#ifdef MOZ_WIDGET_GTK
   bool resumed = mCompositor->Resume();
   if (!resumed) {
     RenderThread::Get()->HandleWebRenderError(WebRenderError::NEW_SURFACE);
@@ -269,13 +143,6 @@ bool RenderCompositorOGLSWGL::Resume() {
   }
 #endif
   return true;
-}
-
-bool RenderCompositorOGLSWGL::IsPaused() {
-#ifdef MOZ_WIDGET_ANDROID
-  return mEGLSurface == EGL_NO_SURFACE;
-#endif
-  return false;
 }
 
 LayoutDeviceIntSize RenderCompositorOGLSWGL::GetBufferSize() {
@@ -293,13 +160,8 @@ RenderCompositorOGLSWGL::DoCreateTile(Surface* aSurface) {
 bool RenderCompositorOGLSWGL::MaybeReadback(
     const gfx::IntSize& aReadbackSize, const wr::ImageFormat& aReadbackFormat,
     const Range<uint8_t>& aReadbackBuffer, bool* aNeedsYFlip) {
-#ifdef MOZ_WIDGET_ANDROID
-  MOZ_ASSERT(aReadbackFormat == wr::ImageFormat::RGBA8);
-  const GLenum format = LOCAL_GL_RGBA;
-#else
   MOZ_ASSERT(aReadbackFormat == wr::ImageFormat::BGRA8);
   const GLenum format = LOCAL_GL_BGRA;
-#endif
 
   GetGLContext()->fReadPixels(0, 0, aReadbackSize.width, aReadbackSize.height,
                               format, LOCAL_GL_UNSIGNED_BYTE,

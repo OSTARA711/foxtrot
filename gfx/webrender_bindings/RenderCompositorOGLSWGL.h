@@ -42,11 +42,9 @@ class RenderCompositorOGLSWGL : public RenderCompositorLayersSWGL {
   // This value is not used by WebRender, since native compositor API is used
   // for sw-wr.
   bool UsePartialPresent() override { return true; }
-  bool RequestFullRender() override;
 
   void Pause() override;
   bool Resume() override;
-  bool IsPaused() override;
 
   LayoutDeviceIntSize GetBufferSize() override;
 
@@ -64,19 +62,6 @@ class RenderCompositorOGLSWGL : public RenderCompositorLayersSWGL {
                            FrameSurface& aFrameSurface) override;
   UniquePtr<RenderCompositorLayersSWGL::Tile> DoCreateTile(
       Surface* aSurface) override;
-
-  EGLSurface CreateEGLSurface();
-  void DestroyEGLSurface();
-
-  EGLSurface mEGLSurface = EGL_NO_SURFACE;
-  bool mFullRender = false;
-
-#ifdef MOZ_WIDGET_ANDROID
-  // Whether we are in the process of handling a NEW_SURFACE error. On Android
-  // this is used to allow the widget an opportunity to recover from the first
-  // instance, before raising a WebRenderError on subsequent occurences.
-  bool mHandlingNewSurfaceError = false;
-#endif
 
   class TileOGL : public RenderCompositorLayersSWGL::Tile {
    public:
