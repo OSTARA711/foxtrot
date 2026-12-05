@@ -4,6 +4,5 @@
 
 DevToolsModules(
     "DetailsLog.js",
-    "IconLabel.js",
     "Message.js",
 )

@@ -15,21 +15,10 @@ const FluentReact = require("resource://devtools/client/shared/vendor/fluent-rea
 const Localized = createFactory(FluentReact.Localized);
 
 const {
-  ICON_LABEL_LEVEL,
   PAGE_TYPES,
   RUNTIMES,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
 const Types = require("resource://devtools/client/aboutdebugging/src/types/index.js");
-loader.lazyRequireGetter(
-  this,
-  "ADB_ADDON_STATES",
-  "resource://devtools/client/shared/remote-debugging/adb/adb-addon.js",
-  true
-);
-
-const IconLabel = createFactory(
-  require("resource://devtools/client/aboutdebugging/src/components/shared/IconLabel.js")
-);
 const SidebarItem = createFactory(
   require("resource://devtools/client/aboutdebugging/src/components/sidebar/SidebarItem.js")
 );
@@ -39,55 +28,21 @@ const SidebarFixedItem = createFactory(
 const SidebarRuntimeItem = createFactory(
   require("resource://devtools/client/aboutdebugging/src/components/sidebar/SidebarRuntimeItem.js")
 );
-const RefreshDevicesButton = createFactory(
-  require("resource://devtools/client/aboutdebugging/src/components/sidebar/RefreshDevicesButton.js")
-);
 const FIREFOX_ICON =
   "chrome://devtools/skin/images/aboutdebugging-firefox-logo.svg";
 const CONNECT_ICON = "chrome://devtools/skin/images/settings.svg";
 const GLOBE_ICON =
   "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg";
-const USB_ICON =
-  "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg";
 
 class Sidebar extends PureComponent {
   static get propTypes() {
     return {
-      adbAddonStatus: Types.adbAddonStatus,
       className: PropTypes.string,
       dispatch: PropTypes.func.isRequired,
-      isAdbReady: PropTypes.bool.isRequired,
-      isScanningUsb: PropTypes.bool.isRequired,
       networkRuntimes: PropTypes.arrayOf(Types.runtime).isRequired,
       selectedPage: Types.page,
       selectedRuntimeId: PropTypes.string,
-      usbRuntimes: PropTypes.arrayOf(Types.runtime).isRequired,
     };
-  }
-
-  renderAdbStatus() {
-    const isUsbEnabled =
-      this.props.isAdbReady &&
-      this.props.adbAddonStatus === ADB_ADDON_STATES.INSTALLED;
-    const localizationId = isUsbEnabled
-      ? "about-debugging-sidebar-usb-enabled"
-      : "about-debugging-sidebar-usb-disabled";
-    return IconLabel(
-      {
-        level: isUsbEnabled ? ICON_LABEL_LEVEL.OK : ICON_LABEL_LEVEL.INFO,
-      },
-      Localized(
-        {
-          id: localizationId,
-        },
-        dom.span(
-          {
-            className: "qa-sidebar-usb-status",
-          },
-          localizationId
-        )
-      )
-    );
   }
 
   renderDevicesEmpty() {
@@ -108,16 +63,15 @@ class Sidebar extends PureComponent {
   }
 
   renderDevices() {
-    const { networkRuntimes, usbRuntimes } = this.props;
+    const { networkRuntimes } = this.props;
 
     // render a "no devices" messages when the lists are empty
-    if (!networkRuntimes.length && !usbRuntimes.length) {
+    if (!networkRuntimes.length) {
       return this.renderDevicesEmpty();
     }
     // render all devices otherwise
     return [
       ...this.renderRuntimeItems(GLOBE_ICON, networkRuntimes),
-      ...this.renderRuntimeItems(USB_ICON, usbRuntimes),
     ];
   }
 
@@ -130,14 +84,7 @@ class Sidebar extends PureComponent {
       const isSelected =
         selectedPage === PAGE_TYPES.RUNTIME && runtime.id === selectedRuntimeId;
 
-      let name = runtime.name;
-      if (runtime.type === RUNTIMES.USB && runtimeHasDetails) {
-        // Update the name to be same to the runtime page.
-        name = runtime.runtimeDetails.info.name;
-      }
-
       return SidebarRuntimeItem({
-        deviceName: runtime.extra.deviceName,
         dispatch,
         icon,
         key: keyId,
@@ -147,9 +94,7 @@ class Sidebar extends PureComponent {
         isConnectionNotResponding: runtime.isConnectionNotResponding,
         isConnectionTimeout: runtime.isConnectionTimeout,
         isSelected,
-        isUnavailable: runtime.isUnavailable,
-        isUnplugged: runtime.isUnplugged,
-        name,
+        name: runtime.name,
         runtimeId: runtime.id,
       });
     });
@@ -200,8 +145,7 @@ class Sidebar extends PureComponent {
   }
 
   render() {
-    const { dispatch, selectedPage, selectedRuntimeId, isScanningUsb } =
-      this.props;
+    const { dispatch, selectedPage, selectedRuntimeId } = this.props;
 
     return dom.aside(
       {
@@ -232,24 +176,7 @@ class Sidebar extends PureComponent {
             to: `/runtime/${RUNTIMES.THIS_FIREFOX}`,
           })
         ),
-        SidebarItem(
-          {
-            className: "sidebar__adb-status",
-          },
-          dom.hr({ className: "separator separator--breathe" }),
-          this.renderAdbStatus()
-        ),
         this.renderDevices(),
-        SidebarItem(
-          {
-            className: "sidebar-item--breathe sidebar__refresh-usb",
-            key: "refresh-devices",
-          },
-          RefreshDevicesButton({
-            dispatch,
-            isScanning: isScanningUsb,
-          })
-        )
       ),
       this.renderFooter()
     );

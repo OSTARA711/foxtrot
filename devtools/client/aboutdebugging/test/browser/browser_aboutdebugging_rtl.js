@@ -17,12 +17,12 @@ add_task(async function test_direction_is_rtl_for_bidi_pseudolocale() {
 
 async function testAboutDebuggingDocsDirection(expectedDir) {
   const mocks = new Mocks();
-  const { document, usbClient } = await setupTestForMockUSBRuntime(mocks);
+  const { document, networkClient } = await setupTestForMockNetworkRuntime(mocks);
 
   is(document.dir, expectedDir, "document dir is " + expectedDir);
 
   info("Open the profiler dialog");
-  await openProfilerDialog(usbClient, document);
+  await openProfilerDialog(networkClient, document);
 
   const profilerDialogFrame = document.querySelector(
     ".qa-profiler-dialog iframe"
@@ -32,31 +32,24 @@ async function testAboutDebuggingDocsDirection(expectedDir) {
   const profilerDoc = profilerDialogFrame.contentWindow.document;
   is(profilerDoc.dir, expectedDir, "Profiler document dir is " + expectedDir);
 
-  await teardownTestForMockUSBRuntime(mocks, document);
+  mocks.removeRuntime("localhost:6080");
+  await waitUntil(
+    () => !findSidebarItemByText("localhost:6080", document)
+  );
 }
 
-async function setupTestForMockUSBRuntime(mocks) {
-  info("Setup mock USB runtime");
+async function setupTestForMockNetworkRuntime(mocks) {
+  info("Setup mock network runtime");
 
-  const usbClient = mocks.createUSBRuntime("runtimeId", {
-    deviceName: "deviceName",
+  const networkClient = mocks.createNetworkRuntime("localhost:6080", {
     name: "runtimeName",
   });
 
-  info("Open about:debugging and select runtime page for mock USB runtime");
+  info("Open about:debugging and select runtime page for mock network runtime");
   const { document } = await openAboutDebugging();
 
-  mocks.emitUSBUpdate();
-  await connectToRuntime("deviceName", document);
-  await selectRuntime("deviceName", "runtimeName", document);
+  await connectToRuntime("localhost:6080", document);
+  await selectRuntime("localhost:6080", "runtimeName", document);
 
-  return { document, usbClient };
-}
-
-async function teardownTestForMockUSBRuntime(mocks, doc) {
-  info("Remove mock USB runtime");
-
-  mocks.removeUSBRuntime("runtimeId");
-  mocks.emitUSBUpdate();
-  await waitUntilUsbDeviceIsUnplugged("deviceName", doc);
+  return { document, networkClient };
 }

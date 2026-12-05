@@ -1,7 +1,7 @@
 # about:debugging-new
 
 ## What is about:debugging-new
-The purpose of about:debugging is to be a debugging hub to start inspecting your addons, processes, tabs and workers. This new version of about:debugging will also allow you to debug remote devices (Firefox for Android on a smartphone). The user should be able to connect either via USB or WiFi.
+The purpose of about:debugging is to be a debugging hub to inspect addons, processes, tabs, and workers in this Firefox instance or in a runtime configured through a network location.
 
 To try out about:debugging, type `about:debugging` in the Firefox URL bar.
 
@@ -13,7 +13,7 @@ The about:debugging-new UI is built using React and Redux. The various React/Red
 - devtools/client/aboutdebugging/src/middleware
 - devtools/client/aboutdebugging/src/reducers
 
-The folder `devtools/client/aboutdebugging/src/modules` contains various helpers and classes that are not related to React/Redux. For instance modules/usb-runtimes.js provides an abstraction layer to enable USB runtimes scanning, to list USB runtimes etc...
+The folder `devtools/client/aboutdebugging/src/modules` contains various helpers and classes that are not related to React/Redux, including runtime and network connection helpers.
 
 ### Firefox Component Registration
 about:debugging-new is an "about" page registered via a component manifest that is located in `/devtools/startup/aboutdebugging.manifest`. The component registration code is at `/devtools/startup/aboutdebugging-registration.js`.

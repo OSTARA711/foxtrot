@@ -6,9 +6,6 @@
 
 const PropTypes = require("resource://devtools/client/shared/vendor/react-prop-types.mjs");
 const {
-  ADB_ADDON_STATES,
-} = require("resource://devtools/client/shared/remote-debugging/adb/adb-addon.js");
-const {
   DEBUG_TARGET_PANE,
   PAGE_TYPES,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
@@ -75,7 +72,6 @@ const location = makeLocationType(false);
 location.isRequired = makeLocationType(true);
 
 module.exports = {
-  adbAddonStatus: PropTypes.oneOf(Object.values(ADB_ADDON_STATES)),
   // a Map<DEBUG_TARGET_PANE, bool>, to flag collapsed/expanded status of the
   // debug target panes
   collapsibilities,

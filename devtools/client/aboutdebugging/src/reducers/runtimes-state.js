@@ -30,7 +30,6 @@ const {
 const TYPE_TO_RUNTIMES_KEY = {
   [RUNTIMES.THIS_FIREFOX]: "thisFirefoxRuntimes",
   [RUNTIMES.NETWORK]: "networkRuntimes",
-  [RUNTIMES.USB]: "usbRuntimes",
 };
 
 function RuntimesState() {
@@ -41,7 +40,6 @@ function RuntimesState() {
     // runtime. This runtime will be added after initializing the application via
     // THIS_FIREFOX_RUNTIME_CREATED.
     thisFirefoxRuntimes: [],
-    usbRuntimes: [],
   };
 }
 

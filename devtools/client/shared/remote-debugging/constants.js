@@ -8,7 +8,6 @@ const CONNECTION_TYPES = {
   NETWORK: "network",
   THIS_FIREFOX: "this-firefox",
   UNKNOWN: "unknown",
-  USB: "usb",
 };
 
 const DEBUG_TARGET_TYPES = {

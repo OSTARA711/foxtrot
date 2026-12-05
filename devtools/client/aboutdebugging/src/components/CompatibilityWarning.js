@@ -26,9 +26,6 @@ const {
 
 const TROUBLESHOOTING_URL =
   "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/";
-const FENNEC_TROUBLESHOOTING_URL =
-  "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/index.html#connection-to-firefox-for-android-68";
-
 const Types = require("resource://devtools/client/aboutdebugging/src/types/index.js");
 
 class CompatibilityWarning extends PureComponent {
@@ -62,21 +59,10 @@ class CompatibilityWarning extends PureComponent {
         statusClassName = "qa-compatibility-warning-too-recent";
         localizationId = "about-debugging-browser-version-too-recent";
         break;
-      case COMPATIBILITY_STATUS.TOO_OLD_FENNEC:
-        statusClassName = "qa-compatibility-warning-too-old-fennec";
-        localizationId = "about-debugging-browser-version-too-old-fennec";
-        break;
     }
 
-    const troubleshootingUrl =
-      status === COMPATIBILITY_STATUS.TOO_OLD_FENNEC
-        ? FENNEC_TROUBLESHOOTING_URL
-        : TROUBLESHOOTING_URL;
-
-    const messageLevel =
-      status === COMPATIBILITY_STATUS.TOO_OLD_FENNEC
-        ? MESSAGE_LEVEL.ERROR
-        : MESSAGE_LEVEL.WARNING;
+    const troubleshootingUrl = TROUBLESHOOTING_URL;
+    const messageLevel = MESSAGE_LEVEL.WARNING;
 
     return Message(
       {

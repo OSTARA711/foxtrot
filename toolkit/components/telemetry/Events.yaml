@@ -1743,36 +1743,6 @@ devtools.main:
       host: "Toolbox host (positioning): bottom, side, window or other."
       width: Toolbox width rounded up to the nearest 50px.
       session_id: The start time of the session in milliseconds since epoch (Unix Timestamp) e.g. 1396381378123.
-  device_added:
-    objects: ["aboutdebugging"]
-    bug_numbers: [1521507]
-    notification_emails: ["dev-developer-tools@lists.mozilla.org"]
-    products:
-      - "firefox"
-      - "fennec"
-    record_in_processes: ["main"]
-    description: A new device was detected in about:debugging
-    release_channel_collection: opt-out
-    expiry_version: never
-    extra_keys:
-      connection_type: Connection type
-      device_name: Device name
-      session_id: The start time of the session in milliseconds since epoch (Unix Timestamp) e.g. 1396381378123.
-  device_removed:
-    objects: ["aboutdebugging"]
-    bug_numbers: [1521507]
-    notification_emails: ["dev-developer-tools@lists.mozilla.org"]
-    products:
-      - "firefox"
-      - "fennec"
-    record_in_processes: ["main"]
-    description: A previously listed device was removed in about:debugging
-    release_channel_collection: opt-out
-    expiry_version: never
-    extra_keys:
-      connection_type: Connection type
-      device_name: Device name
-      session_id: The start time of the session in milliseconds since epoch (Unix Timestamp) e.g. 1396381378123.
   edit_html:
     objects: ["inspector"]
     bug_numbers: [1463080]

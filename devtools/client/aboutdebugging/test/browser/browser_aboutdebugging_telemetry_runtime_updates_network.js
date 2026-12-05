@@ -19,7 +19,6 @@ const NETWORK_RUNTIME = {
  * Test runtime update events for network runtimes.
  */
 add_task(async function testNetworkRuntimeUpdates() {
-  // enable USB devices mocks
   const mocks = new Mocks();
   setupTelemetryTest();
 
@@ -49,7 +48,7 @@ add_task(async function testNetworkRuntimeUpdates() {
   );
 
   // For network runtimes, we don't have any device information, so we shouldn't have any
-  // device_added event.
+  // device-specific event.
   checkTelemetryEvents(
     [{ method: "runtime_added", extras: networkRuntimeExtras }],
     sessionId

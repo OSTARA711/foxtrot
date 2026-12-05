@@ -19,7 +19,6 @@ const {
   CONNECT_RUNTIME_SUCCESS,
   DISCONNECT_RUNTIME_SUCCESS,
   REMOTE_RUNTIMES_UPDATED,
-  RUNTIMES,
   SELECT_PAGE_SUCCESS,
   SHOW_PROFILER_DIALOG,
   TELEMETRY_RECORD,
@@ -64,17 +63,14 @@ function getCurrentRuntimeIdForTelemetry(store) {
 }
 
 function getRuntimeEventExtras(runtime) {
-  const { extra, runtimeDetails } = runtime;
+  const { runtimeDetails } = runtime;
 
-  // deviceName can be undefined for non-usb devices, but we should not log "undefined".
-  const deviceName = extra?.deviceName || "";
-  const runtimeShortName = runtime.type === RUNTIMES.USB ? runtime.name : "";
   const runtimeName = runtimeDetails?.info.name || "";
   return {
     connection_type: runtime.type,
-    device_name: deviceName,
+    device_name: "",
     runtime_id: getTelemetryRuntimeId(runtime.id),
-    runtime_name: runtimeName || runtimeShortName,
+    runtime_name: runtimeName || runtime.name || "",
   };
 }
 
@@ -110,8 +106,7 @@ function onDisconnectRuntimeSuccess(action, store) {
 }
 
 function onRemoteRuntimesUpdated(action, store) {
-  // Compare new runtimes with the existing runtimes to detect if runtimes, devices
-  // have been added or removed.
+  // Compare new runtimes with the existing runtimes to detect additions and removals.
   const newRuntimes = action.runtimes;
   const allRuntimes = getAllRuntimes(store.getState().runtimes);
   const oldRuntimes = allRuntimes.filter(r => r.type === action.runtimeType);
@@ -120,26 +115,8 @@ function onRemoteRuntimesUpdated(action, store) {
   // array.
   for (const oldRuntime of oldRuntimes) {
     const runtimeRemoved = newRuntimes.every(r => r.id !== oldRuntime.id);
-    if (runtimeRemoved && !oldRuntime.isUnplugged) {
+    if (runtimeRemoved) {
       recordEvent("runtime_removed", getRuntimeEventExtras(oldRuntime));
-    }
-  }
-
-  // Using device names as unique IDs is inaccurate. See Bug 1544582.
-  const oldDeviceNames = new Set(oldRuntimes.map(r => r.extra.deviceName));
-  for (const oldDeviceName of oldDeviceNames) {
-    const newRuntime = newRuntimes.find(
-      r => r.extra.deviceName === oldDeviceName
-    );
-    const oldRuntime = oldRuntimes.find(
-      r => r.extra.deviceName === oldDeviceName
-    );
-    const isUnplugged = newRuntime?.isUnplugged && !oldRuntime.isUnplugged;
-    if (oldDeviceName && (!newRuntime || isUnplugged)) {
-      recordEvent("device_removed", {
-        connection_type: action.runtimeType,
-        device_name: oldDeviceName,
-      });
     }
   }
 
@@ -147,27 +124,8 @@ function onRemoteRuntimesUpdated(action, store) {
   // array.
   for (const newRuntime of newRuntimes) {
     const runtimeAdded = oldRuntimes.every(r => r.id !== newRuntime.id);
-    if (runtimeAdded && !newRuntime.isUnplugged) {
+    if (runtimeAdded) {
       recordEvent("runtime_added", getRuntimeEventExtras(newRuntime));
-    }
-  }
-
-  // Using device names as unique IDs is inaccurate. See Bug 1544582.
-  const newDeviceNames = new Set(newRuntimes.map(r => r.extra.deviceName));
-  for (const newDeviceName of newDeviceNames) {
-    const newRuntime = newRuntimes.find(
-      r => r.extra.deviceName === newDeviceName
-    );
-    const oldRuntime = oldRuntimes.find(
-      r => r.extra.deviceName === newDeviceName
-    );
-    const isPlugged = oldRuntime?.isUnplugged && !newRuntime.isUnplugged;
-
-    if (newDeviceName && (!oldRuntime || isPlugged)) {
-      recordEvent("device_added", {
-        connection_type: action.runtimeType,
-        device_name: newDeviceName,
-      });
     }
   }
 }

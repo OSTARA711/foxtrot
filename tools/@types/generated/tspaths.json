@@ -68,6 +68,9 @@
       "chrome://browser/content/firefoxview/syncedtabs-tab-list.mjs": [
         "browser/components/firefoxview/syncedtabs-tab-list.mjs"
       ],
+      "chrome://browser/content/genai/content/link-preview-card-onboarding.mjs": [
+        "browser/components/genai/content/link-preview-card-onboarding.mjs"
+      ],
       "chrome://browser/content/genai/content/link-preview-card.mjs": [
         "browser/components/genai/content/link-preview-card.mjs"
       ],
@@ -707,6 +710,9 @@
       "chrome://remote/content/shared/WindowManager.sys.mjs": [
         "remote/shared/WindowManager.sys.mjs"
       ],
+      "chrome://remote/content/shared/js-process-actors/WebDriverDocumentInsertedActor.sys.mjs": [
+        "remote/shared/js-process-actors/WebDriverDocumentInsertedActor.sys.mjs"
+      ],
       "chrome://remote/content/shared/js-window-actors/WebProgressListenerActor.sys.mjs": [
         "remote/shared/js-window-actors/WebProgressListenerActor.sys.mjs"
       ],
@@ -953,6 +959,9 @@
       "resource:///actors/LinkHandlerParent.sys.mjs": [
         "browser/actors/LinkHandlerParent.sys.mjs"
       ],
+      "resource:///actors/LinkPreviewChild.sys.mjs": [
+        "browser/components/genai/LinkPreviewChild.sys.mjs"
+      ],
       "resource:///actors/PluginParent.sys.mjs": [
         "browser/actors/PluginParent.sys.mjs"
       ],
@@ -1099,9 +1108,6 @@
       ],
       "resource:///modules/FilterAdult.sys.mjs": [
         "browser/modules/FilterAdult.sys.mjs"
-      ],
-      "resource:///modules/FirefoxBridgeExtensionUtils.sys.mjs": [
-        "browser/modules/FirefoxBridgeExtensionUtils.sys.mjs"
       ],
       "resource:///modules/FirefoxProfileMigrator.sys.mjs": [
         "browser/components/migration/FirefoxProfileMigrator.sys.mjs"
@@ -1721,9 +1727,6 @@
       "resource://devtools/client/aboutdebugging/src/components/connect/ConnectSection.js": [
         "devtools/client/aboutdebugging/src/components/connect/ConnectSection.js"
       ],
-      "resource://devtools/client/aboutdebugging/src/components/connect/ConnectSteps.js": [
-        "devtools/client/aboutdebugging/src/components/connect/ConnectSteps.js"
-      ],
       "resource://devtools/client/aboutdebugging/src/components/connect/NetworkLocationsForm.js": [
         "devtools/client/aboutdebugging/src/components/connect/NetworkLocationsForm.js"
       ],
@@ -1781,14 +1784,8 @@
       "resource://devtools/client/aboutdebugging/src/components/shared/DetailsLog.js": [
         "devtools/client/aboutdebugging/src/components/shared/DetailsLog.js"
       ],
-      "resource://devtools/client/aboutdebugging/src/components/shared/IconLabel.js": [
-        "devtools/client/aboutdebugging/src/components/shared/IconLabel.js"
-      ],
       "resource://devtools/client/aboutdebugging/src/components/shared/Message.js": [
         "devtools/client/aboutdebugging/src/components/shared/Message.js"
-      ],
-      "resource://devtools/client/aboutdebugging/src/components/sidebar/RefreshDevicesButton.js": [
-        "devtools/client/aboutdebugging/src/components/sidebar/RefreshDevicesButton.js"
       ],
       "resource://devtools/client/aboutdebugging/src/components/sidebar/Sidebar.js": [
         "devtools/client/aboutdebugging/src/components/sidebar/Sidebar.js"
@@ -1855,9 +1852,6 @@
       ],
       "resource://devtools/client/aboutdebugging/src/modules/runtimes-state-helper.js": [
         "devtools/client/aboutdebugging/src/modules/runtimes-state-helper.js"
-      ],
-      "resource://devtools/client/aboutdebugging/src/modules/usb-runtimes.js": [
-        "devtools/client/aboutdebugging/src/modules/usb-runtimes.js"
       ],
       "resource://devtools/client/aboutdebugging/src/reducers/debug-targets-state.js": [
         "devtools/client/aboutdebugging/src/reducers/debug-targets-state.js"
@@ -4072,48 +4066,6 @@
       ],
       "resource://devtools/client/shared/redux/visibilityHandlerStore.js": [
         "devtools/client/shared/redux/visibilityHandlerStore.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-addon.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-addon.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-binary.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-binary.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-client.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-client.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-device.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-device.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-process.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-process.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-running-checker.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-running-checker.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-runtime.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-runtime.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/adb-socket.js": [
-        "devtools/client/shared/remote-debugging/adb/adb-socket.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/index.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/index.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/list-devices.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/list-devices.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/prepare-tcp-connection.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/prepare-tcp-connection.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/run-command.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/run-command.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/shell.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/shell.js"
-      ],
-      "resource://devtools/client/shared/remote-debugging/adb/commands/track-devices.js": [
-        "devtools/client/shared/remote-debugging/adb/commands/track-devices.js"
       ],
       "resource://devtools/client/shared/remote-debugging/constants.js": [
         "devtools/client/shared/remote-debugging/constants.js"
@@ -6785,6 +6737,9 @@
       "resource://newtab/lib/InferredPersonalizationFeed.sys.mjs": [
         "browser/extensions/newtab/lib/InferredPersonalizationFeed.sys.mjs"
       ],
+      "resource://newtab/lib/NewTabContentPing.sys.mjs": [
+        "browser/extensions/newtab/lib/NewTabContentPing.sys.mjs"
+      ],
       "resource://newtab/lib/NewTabGleanUtils.sys.mjs": [
         "browser/extensions/newtab/lib/NewTabGleanUtils.sys.mjs"
       ],
@@ -7009,6 +6964,9 @@
       ],
       "resource://pdf.js/PdfStreamConverter.sys.mjs": [
         "toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs"
+      ],
+      "resource://pdf.js/PdfjsParent.sys.mjs": [
+        "toolkit/components/pdfjs/content/PdfjsParent.sys.mjs"
       ],
       "resource://pdf.js/build/pdf.sandbox.external.sys.mjs": [
         "toolkit/components/pdfjs/content/build/pdf.sandbox.external.sys.mjs"

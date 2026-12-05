@@ -3,7 +3,7 @@
 
 "use strict";
 
-// Test that the expected supported categories are displayed for USB runtimes.
+// Test that the expected supported categories are displayed for remote runtimes.
 add_task(async function () {
   const targetTab = await addTab("about:home");
 

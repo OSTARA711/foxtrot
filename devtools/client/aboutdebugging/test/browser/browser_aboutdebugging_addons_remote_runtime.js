@@ -5,32 +5,13 @@
 
 const NETWORK_RUNTIME_HOST = "localhost:6080";
 const NETWORK_RUNTIME_APP_NAME = "TestNetworkApp";
-const USB_RUNTIME_ID = "test-runtime-id";
-const USB_RUNTIME_DEVICE_NAME = "test device name";
-const USB_RUNTIME_APP_NAME = "TestUsbApp";
 
-// Test that addons are displayed and updated for USB runtimes when expected.
+// Test that addons are displayed and updated for network runtimes when expected.
 add_task(async function () {
   const mocks = new Mocks();
 
   const { document, tab, window } = await openAboutDebugging();
   await selectThisFirefoxPage(document, window.AboutDebugging.store);
-
-  info("Prepare USB client mock");
-  const usbClient = mocks.createUSBRuntime(USB_RUNTIME_ID, {
-    deviceName: USB_RUNTIME_DEVICE_NAME,
-    name: USB_RUNTIME_APP_NAME,
-  });
-  mocks.emitUSBUpdate();
-
-  info("Test addons in runtime page for USB client");
-  await connectToRuntime(USB_RUNTIME_DEVICE_NAME, document);
-  await selectRuntime(USB_RUNTIME_DEVICE_NAME, USB_RUNTIME_APP_NAME, document);
-  await testAddonsOnMockedRemoteClient(
-    usbClient,
-    mocks.thisFirefoxClient,
-    document
-  );
 
   info("Prepare Network client mock");
   const networkClient = mocks.createNetworkRuntime(NETWORK_RUNTIME_HOST, {
@@ -50,7 +31,7 @@ add_task(async function () {
 });
 
 /**
- * Check that addons are visible in the runtime page for a remote client (USB or network).
+ * Check that addons are visible in the runtime page for a network client.
  */
 async function testAddonsOnMockedRemoteClient(
   remoteClient,

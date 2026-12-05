@@ -3,19 +3,16 @@
 
 "use strict";
 
-const USB_RUNTIME_ID = "1337id";
-const USB_DEVICE_NAME = "Fancy Phone";
-const USB_APP_NAME = "Lorem ipsum";
+const NETWORK_RUNTIME_HOST = "localhost:6080";
+const NETWORK_RUNTIME_APP_NAME = "Lorem ipsum";
 
 /**
  * Test that remote runtimes show action buttons that are hidden for 'This Firefox'.
  */
 add_task(async function () {
-  // enable USB devices mocks
   const mocks = new Mocks();
-  mocks.createUSBRuntime(USB_RUNTIME_ID, {
-    deviceName: USB_DEVICE_NAME,
-    name: USB_APP_NAME,
+  mocks.createNetworkRuntime(NETWORK_RUNTIME_HOST, {
+    name: NETWORK_RUNTIME_APP_NAME,
   });
 
   const { document, tab, window } = await openAboutDebugging();
@@ -35,10 +32,9 @@ add_task(async function () {
     "This Firefox does not contain the disconnect button"
   );
 
-  info("Checking a USB runtime");
-  mocks.emitUSBUpdate();
-  await connectToRuntime(USB_DEVICE_NAME, document);
-  await selectRuntime(USB_DEVICE_NAME, USB_APP_NAME, document);
+  info("Checking a network runtime");
+  await connectToRuntime(NETWORK_RUNTIME_HOST, document);
+  await selectRuntime(NETWORK_RUNTIME_HOST, NETWORK_RUNTIME_APP_NAME, document);
   ok(
     !!document.querySelector(".qa-connection-prompt-toggle-button"),
     "Runtime contains the connection prompt button"

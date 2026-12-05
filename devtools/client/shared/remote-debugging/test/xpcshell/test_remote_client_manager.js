@@ -116,7 +116,7 @@ add_task(async function testRemoteClientManager() {
 
   const otherRemoteId = remoteClientManager.getRemoteId(
     "clientId",
-    CONNECTION_TYPES.USB
+    CONNECTION_TYPES.NETWORK
   );
   equal(
     remoteClientManager.getClientByRemoteId(otherRemoteId),

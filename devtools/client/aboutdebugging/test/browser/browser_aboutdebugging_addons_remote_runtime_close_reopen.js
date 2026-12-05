@@ -6,9 +6,8 @@
 /* import-globals-from helper-addons.js */
 Services.scriptloader.loadSubScript(CHROME_URL_ROOT + "helper-addons.js", this);
 
-const RUNTIME_ID = "test-runtime-id";
-const DEVICE_NAME = "test device name";
-const RUNTIME_NAME = "TestUsbApp";
+const RUNTIME_HOST = "localhost:6080";
+const RUNTIME_NAME = "TestNetworkApp";
 
 const ADDON_ID = "test-devtools-webextension@mozilla.org";
 const ADDON_NAME = "test-devtools-webextension";
@@ -17,17 +16,13 @@ const ADDON_NAME = "test-devtools-webextension";
  * Test opening and closing the remote addon toolbox twice.
  */
 add_task(async function () {
-  const { disconnect, mocks } = await connectToLocalFirefox({
-    runtimeId: RUNTIME_ID,
+  const { disconnect } = await connectToNetworkRuntime({
+    runtimeHost: RUNTIME_HOST,
     runtimeName: RUNTIME_NAME,
-    deviceName: DEVICE_NAME,
   });
   const { document, tab, window } = await openAboutDebugging();
 
-  // Note: here we can't use installTemporaryExtensionFromXPI because we are
-  // using the local client as a fake USB client.
-  // We stay on this-firefox to trigger the installation of the temporary
-  // extension, and then move to the USB device where we should be able to
+  // Install the extension locally, then inspect it through the network runtime.
   // debug it.
   await selectThisFirefoxPage(document, window.AboutDebugging.store);
   const xpiData = {
@@ -40,9 +35,8 @@ add_task(async function () {
   const xpiFile = createTemporaryXPI(xpiData);
   await installTemporaryExtension(xpiFile, xpiData.name, document);
 
-  mocks.emitUSBUpdate();
-  await connectToRuntime(DEVICE_NAME, document);
-  await selectRuntime(DEVICE_NAME, RUNTIME_NAME, document);
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
 
   info("Wait until the addon debug target appears");
   await waitUntil(() => findDebugTargetByText(xpiData.name, document));

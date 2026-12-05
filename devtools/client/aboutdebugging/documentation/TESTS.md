@@ -18,13 +18,6 @@ To run tests, you can use `./mach test {path}`. The path argument can be:
 A few examples below:
 
 ```
-# Run browser_aboutdebugging_addons_manifest_url.js only
-
-./mach test devtools/client/aboutdebugging/test/browser/browser_aboutdebugging_addons_manifest_url.js
-
-# or
-
-./mach test browser_aboutdebugging_addons_manifest_url.js
 ```
 
 ```
@@ -45,16 +38,6 @@ Having consistent names for our tests can be very helpful to quickly run subset 
 ```
 
 ## Troubleshooting
-
-### Fix the error "ADB process is already running"
-
-Some tests for about:debugging rely on starting and stopping the ADB (android debug bridge) process. However if the process is already running on your machine, the tests have no way to proceed and will fail with the message:
-
-```
-Error: The ADB process is already running on this machine, it should be stopped before running this test
-```
-
-In this case try to kill the process named `adb` in your process manager. If the adb process keeps coming back up, there must be an application that spawns the process. It might be a Firefox instance. Stop all your Firefox instances, then kill the `adb` process again and restart Firefox. (Note that in theory we should always stop adb correctly, but it seems there are still scenarios where this doesn't happen).
 
 ### Pause a test
 

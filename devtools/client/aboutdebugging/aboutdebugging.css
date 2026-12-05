@@ -18,7 +18,6 @@
 @import "chrome://devtools/content/aboutdebugging/src/components/RuntimeInfo.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/connect/ConnectPage.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/connect/ConnectSection.css";
-@import "chrome://devtools/content/aboutdebugging/src/components/connect/ConnectSteps.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/connect/NetworkLocationsForm.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/connect/NetworkLocationsList.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/debugtarget/DebugTargetItem.css";
@@ -28,7 +27,6 @@
 @import "chrome://devtools/content/aboutdebugging/src/components/debugtarget/FieldPair.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/debugtarget/ServiceWorkerAction.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/debugtarget/TemporaryExtensionInstallSection.css";
-@import "chrome://devtools/content/aboutdebugging/src/components/shared/IconLabel.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/shared/Message.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/sidebar/Sidebar.css";
 @import "chrome://devtools/content/aboutdebugging/src/components/sidebar/SidebarFixedItem.css";

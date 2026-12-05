@@ -20,24 +20,10 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-// Make sure the ADB addon is removed and ADB is stopped when the test ends.
 registerCleanupFunction(async function () {
   // Reset the selected tool in case we opened about:devtools-toolbox to
   // avoid side effects between tests.
   Services.prefs.clearUserPref("devtools.toolbox.selectedTool");
-
-  try {
-    const {
-      adbAddon,
-    } = require("resource://devtools/client/shared/remote-debugging/adb/adb-addon.js");
-    await adbAddon.uninstall();
-  } catch (e) {
-    // Will throw if the addon is already uninstalled, ignore exceptions here.
-  }
-  const {
-    adbProcess,
-  } = require("resource://devtools/client/shared/remote-debugging/adb/adb-process.js");
-  await adbProcess.kill();
 
   const {
     remoteClientManager,
@@ -72,7 +58,6 @@ async function openAboutDebugging({
 
   return { tab, document, window };
 }
-
 async function openAboutDevtoolsToolbox(
   doc,
   tab,
@@ -418,17 +403,6 @@ function getThisFirefoxString(aboutDebuggingWindow) {
   return l10n.getString("about-debugging-this-firefox-runtime-name");
 }
 
-function waitUntilUsbDeviceIsUnplugged(deviceName, aboutDebuggingDocument) {
-  info("Wait until the USB sidebar item appears as unplugged");
-  return waitUntil(() => {
-    const sidebarItem = findSidebarItemByText(
-      deviceName,
-      aboutDebuggingDocument
-    );
-    return !!sidebarItem.querySelector(".qa-runtime-item-unplugged");
-  });
-}
-
 /**
  * Changing the selected tab in the current browser will trigger a tablist
  * update.
@@ -541,40 +515,22 @@ function createAddonData({
   };
 }
 
-async function connectToLocalFirefox({ runtimeId, runtimeName, deviceName }) {
-  // This is a client to the current Firefox.
+async function connectToNetworkRuntime({ runtimeHost, runtimeName }) {
   const clientWrapper = await createLocalClientWrapper();
-
-  // enable USB devices mocks
   const mocks = new Mocks();
-  const usbClient = mocks.createUSBRuntime(runtimeId, {
-    deviceName,
+  mocks.createNetworkRuntime(runtimeHost, { name: runtimeName });
+  mocks._clients.network[runtimeHost] = clientWrapper;
+  clientWrapper.getDeviceDescription = () => ({
     name: runtimeName,
-    clientWrapper,
+    channel: "nightly",
+    version: "1.0",
   });
 
-  // Wrap a disconnect helper for convenience for the caller.
-  const disconnect = doc =>
-    disconnectFromLocalFirefox({
-      doc,
-      runtimeId,
-      deviceName,
-      mocks,
-    });
+  const disconnect = async doc => {
+    mocks.removeRuntime(runtimeHost);
+    await waitUntil(() => !findSidebarItemByText(runtimeHost, doc));
+  };
 
-  return { disconnect, mocks, usbClient };
+  return { disconnect, mocks, clientWrapper };
 }
-/* exported connectToLocalFirefox */
-
-async function disconnectFromLocalFirefox({
-  doc,
-  mocks,
-  runtimeId,
-  deviceName,
-}) {
-  info("Remove USB runtime");
-  mocks.removeUSBRuntime(runtimeId);
-  mocks.emitUSBUpdate();
-  await waitUntilUsbDeviceIsUnplugged(deviceName, doc);
-}
-/* exported disconnectFromLocalFirefox */
+/* exported connectToNetworkRuntime */

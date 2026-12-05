@@ -5,18 +5,15 @@ prefs = ["devtools.aboutdebugging.showHiddenAddons=false"] # showHiddenAddons ha
 support-files = [
   "empty.html",
   "head.js",
-  "helper-adb.js",
   "helper-addons.js",
   "helper-collapsibilities.js",
   "helper-mocks.js",
-  "helper-real-usb.js",
   "helper-serviceworker.js",
   "helper-telemetry.js",
   "mocks/*",
   "resources/bad-extensions/*",
   "resources/packaged-extension/*",
   "resources/service-workers/*",
-  "resources/test-adb-extension/*",
   "resources/test-temporary-extension/*",
   "resources/doc_aboutdebugging_devtoolstoolbox_breakpoint.html",
   "resources/script_aboutdebugging_devtoolstoolbox_breakpoint.js",
@@ -54,19 +51,22 @@ tags = "webextensions"
 ["browser_aboutdebugging_addons_debug_toolbox.js"]
 tags = "webextensions"
 
+["browser_aboutdebugging_addons_manifest_url.js"]
+tags = "webextensions"
+
+["browser_aboutdebugging_addons_remote_runtime.js"]
+
+["browser_aboutdebugging_addons_remote_runtime_close_reopen.js"]
+
+["browser_aboutdebugging_connection_prompt_setting.js"]
+
 ["browser_aboutdebugging_addons_eventpage_actions_and_status.js"]
 tags = "webextensions"
 
 ["browser_aboutdebugging_addons_eventpage_terminate_on_idle.js"]
 tags = "webextensions"
 
-["browser_aboutdebugging_addons_manifest_url.js"]
-
 ["browser_aboutdebugging_addons_popup_picker.js"]
-
-["browser_aboutdebugging_addons_remote_runtime.js"]
-
-["browser_aboutdebugging_addons_remote_runtime_close_reopen.js"]
 
 ["browser_aboutdebugging_addons_temporary_addon_buttons.js"]
 
@@ -82,10 +82,6 @@ tags = "webextensions"
 
 ["browser_aboutdebugging_connect_networklocations.js"]
 
-["browser_aboutdebugging_connect_toggle_usb_devices.js"]
-
-["browser_aboutdebugging_connection_prompt_setting.js"]
-
 ["browser_aboutdebugging_debug-target-pane_collapsibilities_interaction.js"]
 fail-if = ["a11y_checks"] # Bug 1849028 clicked element may not be focusable and/or labeled
 
@@ -94,17 +90,17 @@ fail-if = ["a11y_checks"] # Bug 1849028 clicked element may not be focusable and
 
 ["browser_aboutdebugging_debug-target-pane_empty.js"]
 
-["browser_aboutdebugging_debug-target-pane_usb_runtime.js"]
+["browser_aboutdebugging_debug-target-pane_network_runtime.js"]
 
 ["browser_aboutdebugging_devtools.js"]
 
 ["browser_aboutdebugging_devtoolstoolbox_breakpoint.js"]
 
-["browser_aboutdebugging_devtoolstoolbox_concurrent.js"]
-
 ["browser_aboutdebugging_devtoolstoolbox_contextmenu.js"]
 
 ["browser_aboutdebugging_devtoolstoolbox_contextmenu_markupview.js"]
+
+["browser_aboutdebugging_devtoolstoolbox_concurrent.js"]
 
 ["browser_aboutdebugging_devtoolstoolbox_focus.js"]
 
@@ -132,35 +128,23 @@ fail-if = ["a11y_checks"] # Bug 1849028 clicked element may not be focusable and
 
 ["browser_aboutdebugging_devtoolstoolbox_zoom.js"]
 
-["browser_aboutdebugging_fenix_runtime_display.js"]
-
-["browser_aboutdebugging_fenix_runtime_node_picker.js"]
-
 ["browser_aboutdebugging_hidden_addons.js"]
 
 ["browser_aboutdebugging_message_close.js"]
 
 ["browser_aboutdebugging_navigate.js"]
 
-["browser_aboutdebugging_persist_connection.js"]
+["browser_aboutdebugging_process_main_local.js"]
 
 ["browser_aboutdebugging_process_category.js"]
 
 ["browser_aboutdebugging_process_main.js"]
 
-["browser_aboutdebugging_process_main_local.js"]
+["browser_aboutdebugging_persist_connection.js"]
 
 ["browser_aboutdebugging_profiler_dialog.js"]
 support-files = ["!/devtools/client/performance-new/test/browser/helpers.js"]
 fail-if = ["a11y_checks"] # Bug 1849028 clicked element may not be focusable and/or labeled
-
-["browser_aboutdebugging_real_usb_runtime_page_runtime_info.js"]
-
-["browser_aboutdebugging_real_usb_sidebar.js"]
-
-["browser_aboutdebugging_routes.js"]
-
-["browser_aboutdebugging_rtl.js"]
 
 ["browser_aboutdebugging_runtime_compatibility_warning.js"]
 
@@ -168,7 +152,11 @@ fail-if = ["a11y_checks"] # Bug 1849028 clicked element may not be focusable and
 
 ["browser_aboutdebugging_runtime_remote_runtime_buttons.js"]
 
-["browser_aboutdebugging_runtime_usbclient_closed.js"]
+["browser_aboutdebugging_routes.js"]
+
+["browser_aboutdebugging_rtl.js"]
+
+["browser_aboutdebugging_sidebar_connection_state.js"]
 
 ["browser_aboutdebugging_select_network_runtime.js"]
 
@@ -200,23 +188,7 @@ skip-if = [
 
 ["browser_aboutdebugging_serviceworker_unregister.js"]
 
-["browser_aboutdebugging_sidebar_connection_state.js"]
-
 ["browser_aboutdebugging_sidebar_network_runtimes.js"]
-
-["browser_aboutdebugging_sidebar_usb_runtime.js"]
-
-["browser_aboutdebugging_sidebar_usb_runtime_connect.js"]
-
-["browser_aboutdebugging_sidebar_usb_runtime_refresh.js"]
-
-["browser_aboutdebugging_sidebar_usb_runtime_select.js"]
-
-["browser_aboutdebugging_sidebar_usb_status.js"]
-
-["browser_aboutdebugging_sidebar_usb_unavailable_runtime.js"]
-
-["browser_aboutdebugging_sidebar_usb_unplugged_device.js"]
 
 ["browser_aboutdebugging_tab_favicons.js"]
 
@@ -237,10 +209,6 @@ skip-if = [
 ["browser_aboutdebugging_telemetry_runtime_actions.js"]
 
 ["browser_aboutdebugging_telemetry_runtime_connected_details.js"]
-
-["browser_aboutdebugging_telemetry_runtime_updates.js"]
-
-["browser_aboutdebugging_telemetry_runtime_updates_multi.js"]
 
 ["browser_aboutdebugging_telemetry_runtime_updates_network.js"]
 

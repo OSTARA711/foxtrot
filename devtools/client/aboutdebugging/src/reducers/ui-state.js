@@ -5,8 +5,6 @@
 "use strict";
 
 const {
-  ADB_ADDON_STATUS_UPDATED,
-  ADB_READY_UPDATED,
   DEBUG_TARGET_COLLAPSIBILITY_UPDATED,
   HIDE_PROFILER_DIALOG,
   NETWORK_LOCATIONS_UPDATE_SUCCESS,
@@ -16,8 +14,6 @@ const {
   SWITCH_PROFILER_CONTEXT,
   TEMPORARY_EXTENSION_INSTALL_FAILURE,
   TEMPORARY_EXTENSION_INSTALL_SUCCESS,
-  USB_RUNTIMES_SCAN_START,
-  USB_RUNTIMES_SCAN_SUCCESS,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
 
 function UiState(
@@ -26,10 +22,7 @@ function UiState(
   showHiddenAddons = false
 ) {
   return {
-    adbAddonStatus: null,
     debugTargetCollapsibilities,
-    isAdbReady: false,
-    isScanningUsb: false,
     networkLocations: locations,
     profilerContext: PROFILER_PAGE_CONTEXT.DEVTOOLS_REMOTE,
     selectedPage: null,
@@ -41,16 +34,6 @@ function UiState(
 
 function uiReducer(state = UiState(), action) {
   switch (action.type) {
-    case ADB_ADDON_STATUS_UPDATED: {
-      const { adbAddonStatus } = action;
-      return Object.assign({}, state, { adbAddonStatus });
-    }
-
-    case ADB_READY_UPDATED: {
-      const { isAdbReady } = action;
-      return Object.assign({}, state, { isAdbReady });
-    }
-
     case DEBUG_TARGET_COLLAPSIBILITY_UPDATED: {
       const { isCollapsed, key } = action;
       const debugTargetCollapsibilities = new Map(
@@ -85,14 +68,6 @@ function uiReducer(state = UiState(), action) {
     case SWITCH_PROFILER_CONTEXT: {
       const { profilerContext } = action;
       return Object.assign({}, state, { profilerContext });
-    }
-
-    case USB_RUNTIMES_SCAN_START: {
-      return Object.assign({}, state, { isScanningUsb: true });
-    }
-
-    case USB_RUNTIMES_SCAN_SUCCESS: {
-      return Object.assign({}, state, { isScanningUsb: false });
     }
 
     case TEMPORARY_EXTENSION_INSTALL_SUCCESS: {

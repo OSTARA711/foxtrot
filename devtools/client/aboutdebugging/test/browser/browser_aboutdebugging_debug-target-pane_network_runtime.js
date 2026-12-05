@@ -9,11 +9,10 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const RUNTIME_ID = "test-runtime-id";
-const RUNTIME_DEVICE_NAME = "test device name";
+const RUNTIME_HOST = "localhost:6080";
 const RUNTIME_APP_NAME = "TestApp";
 
-// Test that the expected supported categories are displayed for USB runtimes.
+// Test that the expected supported categories are displayed for network runtimes.
 add_task(async function () {
   const mocks = new Mocks();
   await checkTargetPanes({ enableLocalTabs: false }, mocks);
@@ -31,14 +30,9 @@ async function checkTargetPanes({ enableLocalTabs }, mocks) {
   });
   await selectThisFirefoxPage(document, window.AboutDebugging.store);
 
-  mocks.createUSBRuntime(RUNTIME_ID, {
-    deviceName: RUNTIME_DEVICE_NAME,
-    name: RUNTIME_APP_NAME,
-  });
-  mocks.emitUSBUpdate();
-
-  await connectToRuntime(RUNTIME_DEVICE_NAME, document);
-  await selectRuntime(RUNTIME_DEVICE_NAME, RUNTIME_APP_NAME, document);
+  mocks.createNetworkRuntime(RUNTIME_HOST, { name: RUNTIME_APP_NAME });
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_APP_NAME, document);
 
   const SUPPORTED_TARGET_PANES = [
     "Temporary Extensions",
@@ -58,15 +52,12 @@ async function checkTargetPanes({ enableLocalTabs }, mocks) {
     }
   }
 
-  const installButton = document.querySelector(
-    ".qa-temporary-extension-install-button"
+  ok(
+    !document.querySelector(".qa-temporary-extension-install-button"),
+    "Temporary Extensions install button is hidden"
   );
-  ok(!installButton, "Temporary Extensions install button is hidden");
 
-  info("Remove USB runtime");
-  mocks.removeUSBRuntime(RUNTIME_ID);
-  mocks.emitUSBUpdate();
-  await waitUntilUsbDeviceIsUnplugged(RUNTIME_DEVICE_NAME, document);
-
+  mocks.removeRuntime(RUNTIME_HOST);
+  await waitUntil(() => !findSidebarItemByText(RUNTIME_HOST, document));
   await removeTab(tab);
 }

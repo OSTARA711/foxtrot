@@ -13,7 +13,6 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const COMPATIBILITY_STATUS = {
   COMPATIBLE: "compatible",
   TOO_OLD: "too-old",
-  TOO_OLD_FENNEC: "too-old-fennec",
   TOO_RECENT: "too-recent",
 };
 exports.COMPATIBILITY_STATUS = COMPATIBILITY_STATUS;
@@ -123,11 +122,7 @@ function _compareVersionCompatibility(localDescription, deviceDescription) {
 
   let status;
   if (isTooOld) {
-    if (runtimeMajorVersion === 68 && deviceDescription.os === "Android") {
-      status = COMPATIBILITY_STATUS.TOO_OLD_FENNEC;
-    } else {
-      status = COMPATIBILITY_STATUS.TOO_OLD;
-    }
+    status = COMPATIBILITY_STATUS.TOO_OLD;
   } else if (isTooRecent) {
     status = COMPATIBILITY_STATUS.TOO_RECENT;
   } else if (isSameMajorVersion && runtimeDate - localDate > 7 * MS_PER_DAY) {

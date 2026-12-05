@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`DebugTargetInfo component Connection info renders the expected snapshot for USB Release target 1`] = `
+exports[`DebugTargetInfo component Connection info renders the expected snapshot for network Release target 1`] = `
 <header
   className="debug-target-info qa-debug-target-info"
 >
@@ -8,10 +8,10 @@ exports[`DebugTargetInfo component Connection info renders the expected snapshot
     className="iconized-label qa-connection-info"
   >
     <img
-      alt="usb icon"
-      src="chrome://devtools/skin/images/aboutdebugging-usb-icon.svg"
+      alt="network icon"
+      src="chrome://devtools/skin/images/aboutdebugging-globe-icon.svg"
     />
-    toolbox.debugTargetInfo.connection.usb
+    toolbox.debugTargetInfo.connection.network
   </span>
   <span
     className="iconized-label qa-runtime-info"
@@ -23,12 +23,12 @@ exports[`DebugTargetInfo component Connection info renders the expected snapshot
     <b
       className="devtools-ellipsis-text"
     >
-      toolbox.debugTargetInfo.runtimeLabel-usbRuntimeBrandName-1.0.0
+      toolbox.debugTargetInfo.runtimeLabel-networkRuntimeBrandName-1.0.0
     </b>
     <span
       className="devtools-ellipsis-text"
     >
-      usbDeviceName
+      networkDeviceName
     </span>
   </span>
   <span
@@ -41,7 +41,7 @@ exports[`DebugTargetInfo component Connection info renders the expected snapshot
     <b
       className="devtools-ellipsis-text qa-descriptor-title"
     >
-      Usb debugging context
+      Network debugging context
     </b>
   </span>
   <div
@@ -104,10 +104,10 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     className="iconized-label qa-connection-info"
   >
     <img
-      alt="usb icon"
-      src="chrome://devtools/skin/images/aboutdebugging-usb-icon.svg"
+      alt="network icon"
+      src="chrome://devtools/skin/images/aboutdebugging-globe-icon.svg"
     />
-    toolbox.debugTargetInfo.connection.usb
+    toolbox.debugTargetInfo.connection.network
   </span>
   <span
     className="iconized-label qa-runtime-info"
@@ -119,12 +119,12 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text"
     >
-      toolbox.debugTargetInfo.runtimeLabel-usbRuntimeBrandName-1.0.0
+      toolbox.debugTargetInfo.runtimeLabel-networkRuntimeBrandName-1.0.0
     </b>
     <span
       className="devtools-ellipsis-text"
     >
-      usbDeviceName
+      networkDeviceName
     </span>
   </span>
   <span
@@ -137,7 +137,7 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text qa-descriptor-title"
     >
-      Usb debugging context
+      Network debugging context
     </b>
   </span>
   <span
@@ -160,10 +160,10 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     className="iconized-label qa-connection-info"
   >
     <img
-      alt="usb icon"
-      src="chrome://devtools/skin/images/aboutdebugging-usb-icon.svg"
+      alt="network icon"
+      src="chrome://devtools/skin/images/aboutdebugging-globe-icon.svg"
     />
-    toolbox.debugTargetInfo.connection.usb
+    toolbox.debugTargetInfo.connection.network
   </span>
   <span
     className="iconized-label qa-runtime-info"
@@ -175,12 +175,12 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text"
     >
-      toolbox.debugTargetInfo.runtimeLabel-usbRuntimeBrandName-1.0.0
+      toolbox.debugTargetInfo.runtimeLabel-networkRuntimeBrandName-1.0.0
     </b>
     <span
       className="devtools-ellipsis-text"
     >
-      usbDeviceName
+      networkDeviceName
     </span>
   </span>
   <span
@@ -193,7 +193,7 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text qa-descriptor-title"
     >
-      Usb debugging context
+      Network debugging context
     </b>
   </span>
   <div
@@ -256,10 +256,10 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     className="iconized-label qa-connection-info"
   >
     <img
-      alt="usb icon"
-      src="chrome://devtools/skin/images/aboutdebugging-usb-icon.svg"
+      alt="network icon"
+      src="chrome://devtools/skin/images/aboutdebugging-globe-icon.svg"
     />
-    toolbox.debugTargetInfo.connection.usb
+    toolbox.debugTargetInfo.connection.network
   </span>
   <span
     className="iconized-label qa-runtime-info"
@@ -271,12 +271,12 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text"
     >
-      toolbox.debugTargetInfo.runtimeLabel-usbRuntimeBrandName-1.0.0
+      toolbox.debugTargetInfo.runtimeLabel-networkRuntimeBrandName-1.0.0
     </b>
     <span
       className="devtools-ellipsis-text"
     >
-      usbDeviceName
+      networkDeviceName
     </span>
   </span>
   <span
@@ -289,7 +289,7 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text qa-descriptor-title"
     >
-      Usb debugging context
+      Network debugging context
     </b>
   </span>
   <span
@@ -312,10 +312,10 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     className="iconized-label qa-connection-info"
   >
     <img
-      alt="usb icon"
-      src="chrome://devtools/skin/images/aboutdebugging-usb-icon.svg"
+      alt="network icon"
+      src="chrome://devtools/skin/images/aboutdebugging-globe-icon.svg"
     />
-    toolbox.debugTargetInfo.connection.usb
+    toolbox.debugTargetInfo.connection.network
   </span>
   <span
     className="iconized-label qa-runtime-info"
@@ -327,12 +327,12 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text"
     >
-      toolbox.debugTargetInfo.runtimeLabel-usbRuntimeBrandName-1.0.0
+      toolbox.debugTargetInfo.runtimeLabel-networkRuntimeBrandName-1.0.0
     </b>
     <span
       className="devtools-ellipsis-text"
     >
-      usbDeviceName
+      networkDeviceName
     </span>
   </span>
   <span
@@ -345,7 +345,7 @@ exports[`DebugTargetInfo component Target icon renders the expected snapshot for
     <b
       className="devtools-ellipsis-text qa-descriptor-title"
     >
-      Usb debugging context
+      Network debugging context
     </b>
   </span>
   <div

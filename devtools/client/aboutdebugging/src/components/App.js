@@ -47,20 +47,16 @@ const Sidebar = createFactory(
 class App extends PureComponent {
   static get propTypes() {
     return {
-      adbAddonStatus: Types.adbAddonStatus,
       // The "dispatch" helper is forwarded to the App component via connect.
       // From that point, components are responsible for forwarding the dispatch
       // property to all components who need to dispatch actions.
       dispatch: PropTypes.func.isRequired,
       // getString prop is injected by the withLocalization wrapper
       getString: PropTypes.func.isRequired,
-      isAdbReady: PropTypes.bool.isRequired,
-      isScanningUsb: PropTypes.bool.isRequired,
       networkLocations: PropTypes.arrayOf(Types.location).isRequired,
       networkRuntimes: PropTypes.arrayOf(Types.runtime).isRequired,
       selectedPage: Types.page,
       selectedRuntimeId: PropTypes.string,
-      usbRuntimes: PropTypes.arrayOf(Types.runtime).isRequired,
     };
   }
 
@@ -82,10 +78,9 @@ class App extends PureComponent {
   }
 
   renderConnect() {
-    const { adbAddonStatus, dispatch, networkLocations } = this.props;
+    const { dispatch, networkLocations } = this.props;
 
     return ConnectPage({
-      adbAddonStatus,
       dispatch,
       networkLocations,
     });
@@ -97,10 +92,7 @@ class App extends PureComponent {
   // https://github.com/ReactTraining/react-router/blob/master/packages/react-router/docs/api/match.md
   renderRuntime({ match }) {
     const isRuntimeAvailable = id => {
-      const runtimes = [
-        ...this.props.networkRuntimes,
-        ...this.props.usbRuntimes,
-      ];
+      const runtimes = this.props.networkRuntimes;
       const runtime = runtimes.find(x => x.id === id);
       return runtime?.runtimeDetails;
     };
@@ -160,14 +152,10 @@ class App extends PureComponent {
 
   render() {
     const {
-      adbAddonStatus,
       dispatch,
-      isAdbReady,
-      isScanningUsb,
       networkRuntimes,
       selectedPage,
       selectedRuntimeId,
-      usbRuntimes,
     } = this.props;
 
     return Localized(
@@ -175,15 +163,11 @@ class App extends PureComponent {
       dom.div(
         { className: "app" },
         Sidebar({
-          adbAddonStatus,
           className: "app__sidebar",
           dispatch,
-          isAdbReady,
-          isScanningUsb,
           networkRuntimes,
           selectedPage,
           selectedRuntimeId,
-          usbRuntimes,
         }),
         dom.main({ className: "app__content" }, this.renderRoutes())
       )
@@ -193,14 +177,10 @@ class App extends PureComponent {
 
 const mapStateToProps = state => {
   return {
-    adbAddonStatus: state.ui.adbAddonStatus,
-    isAdbReady: state.ui.isAdbReady,
-    isScanningUsb: state.ui.isScanningUsb,
     networkLocations: state.ui.networkLocations,
     networkRuntimes: state.runtimes.networkRuntimes,
     selectedPage: state.ui.selectedPage,
     selectedRuntimeId: state.runtimes.selectedRuntimeId,
-    usbRuntimes: state.runtimes.usbRuntimes,
   };
 };
 

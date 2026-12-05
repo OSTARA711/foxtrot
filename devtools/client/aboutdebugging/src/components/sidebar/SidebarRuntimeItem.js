@@ -31,7 +31,6 @@ const {
 class SidebarRuntimeItem extends PureComponent {
   static get propTypes() {
     return {
-      deviceName: PropTypes.string,
       dispatch: PropTypes.func.isRequired,
       // Provided by wrapping the component with FluentReact.withLocalization.
       getString: PropTypes.func.isRequired,
@@ -42,8 +41,6 @@ class SidebarRuntimeItem extends PureComponent {
       isConnectionNotResponding: PropTypes.bool.isRequired,
       isConnectionTimeout: PropTypes.bool.isRequired,
       isSelected: PropTypes.bool.isRequired,
-      isUnavailable: PropTypes.bool.isRequired,
-      isUnplugged: PropTypes.bool.isRequired,
       name: PropTypes.string.isRequired,
       runtimeId: PropTypes.string.isRequired,
     };
@@ -93,64 +90,19 @@ class SidebarRuntimeItem extends PureComponent {
   }
 
   renderName() {
-    const { deviceName, getString, isUnavailable, isUnplugged, name } =
-      this.props;
-
-    let displayName, qaClassName;
-    if (isUnplugged) {
-      displayName = getString("about-debugging-sidebar-runtime-item-unplugged");
-      qaClassName = "qa-runtime-item-unplugged";
-    } else if (isUnavailable) {
-      displayName = getString(
-        "about-debugging-sidebar-runtime-item-waiting-for-browser"
-      );
-      qaClassName = "qa-runtime-item-waiting-for-browser";
-    } else {
-      displayName = name;
-      qaClassName = "qa-runtime-item-standard";
-    }
-
-    const localizationId = deviceName
-      ? "about-debugging-sidebar-runtime-item-name"
-      : "about-debugging-sidebar-runtime-item-name-no-device";
-
-    const className = "ellipsis-text sidebar-runtime-item__runtime";
-
-    function renderWithDevice() {
-      return dom.span(
-        {
-          className,
-          title: localizationId,
-        },
-        deviceName,
-        dom.br({}),
-        dom.span(
-          {
-            className: `sidebar-runtime-item__runtime__details ${qaClassName}`,
-          },
-          displayName
-        )
-      );
-    }
-
-    function renderNoDevice() {
-      return dom.span(
-        {
-          className,
-          title: localizationId,
-        },
-        displayName
-      );
-    }
-
+    const { name } = this.props;
     return Localized(
       {
-        id: localizationId,
+        id: "about-debugging-sidebar-runtime-item-name-no-device",
         attrs: { title: true },
-        $deviceName: deviceName,
-        $displayName: displayName,
+        $displayName: name,
       },
-      deviceName ? renderWithDevice() : renderNoDevice()
+      dom.span(
+        {
+          className: "ellipsis-text sidebar-runtime-item__runtime",
+        },
+        name
+      )
     );
   }
 
@@ -163,7 +115,6 @@ class SidebarRuntimeItem extends PureComponent {
       isConnectionTimeout,
       isConnectionNotResponding,
       isSelected,
-      isUnavailable,
       runtimeId,
     } = this.props;
 
@@ -189,7 +140,7 @@ class SidebarRuntimeItem extends PureComponent {
           title: connectionStatus,
         }),
         this.renderName(),
-        !isUnavailable && !isConnected ? this.renderConnectButton() : null
+        !isConnected ? this.renderConnectButton() : null
       ),
       this.renderMessage(
         isConnectionFailed,

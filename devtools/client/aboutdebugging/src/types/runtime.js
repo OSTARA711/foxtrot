@@ -26,7 +26,7 @@ const runtimeInfo = {
   // operating system on which the runtime runs such as "Android", "Linux"
   os: PropTypes.string.isRequired,
 
-  // runtime type, for instance "network", "usb" ...
+  // runtime type, for instance "network" ...
   type: PropTypes.string.isRequired,
 
   // version of runtime
@@ -87,28 +87,12 @@ const networkRuntimeConnectionParameter = {
   port: PropTypes.number.isRequired,
 };
 
-const usbRuntimeConnectionParameter = {
-  // device id
-  deviceId: PropTypes.string.isRequired,
-  // socket path to connect devtools server
-  socketPath: PropTypes.string.isRequired,
-};
-
 const runtimeExtra = {
   // parameter to connect to devtools server
-  // unavailable on unavailable/unplugged runtimes
+  // unavailable on network-location runtimes
   connectionParameters: PropTypes.oneOfType([
     PropTypes.shape(networkRuntimeConnectionParameter),
-    PropTypes.shape(usbRuntimeConnectionParameter),
   ]),
-
-  // device name
-  // unavailable on this-firefox and network-location runtimes
-  deviceName: PropTypes.string,
-
-  // version of the application coming from ADB, only available via USB. Useful for Fenix
-  // runtimes, because the version can't be retrieved from Service.appInfo.
-  adbPackageVersion: PropTypes.string,
 };
 
 const runtime = {
@@ -133,20 +117,6 @@ const runtime = {
   // this flag will be true when the connection was timeout.
   isConnectionTimeout: PropTypes.bool.isRequired,
 
-  // this flag will be true when the detected runtime is Fenix (Firefox Preview).
-  // Fenix need specific logic to get their display name, version and logos.
-  // Discussion ongoing in https://github.com/mozilla-mobile/fenix/issues/2016
-  isFenix: PropTypes.bool.isRequired,
-
-  // unavailable runtimes are placeholders for devices where the runtime has not been
-  // started yet. For instance an ADB device connected without a compatible runtime
-  // running.
-  isUnavailable: PropTypes.bool.isRequired,
-
-  // unplugged runtimes are placeholders for devices that are no longer available. For
-  // instance a USB device that was unplugged from the computer.
-  isUnplugged: PropTypes.bool.isRequired,
-
   // display name of the runtime
   name: PropTypes.string.isRequired,
 
@@ -154,7 +124,7 @@ const runtime = {
   // unavailable on disconnected runtimes
   runtimeDetails: PropTypes.shape(runtimeDetails),
 
-  // runtime type, for instance "network", "usb" ...
+  // runtime type, for instance "network" ...
   type: PropTypes.string.isRequired,
 };
 

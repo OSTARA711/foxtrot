@@ -13,7 +13,6 @@ Services.scriptloader.loadSubScript(
  * about:debugging pages.
  */
 add_task(async function () {
-  // enable USB devices mocks
   const mocks = new Mocks();
 
   setupTelemetryTest();
@@ -29,10 +28,15 @@ add_task(async function () {
   await waitUntil(() => document.querySelector(".qa-connect-page"));
   checkSelectPageEvent("connect", sessionId);
 
-  info("Navigate to 'USB device runtime' page");
-  await navigateToUSBRuntime(mocks, document);
+  info("Navigate to 'network runtime' page");
+  const runtimeHost = "localhost:6080";
+  mocks.createNetworkRuntime(runtimeHost, { name: "Lorem ipsum" });
+  await connectToRuntime(runtimeHost, document);
+  document.location.hash = `#/runtime/${encodeURIComponent(runtimeHost)}`;
+  await waitUntil(() => document.querySelector(".qa-runtime-page"));
   checkSelectPageEvent("runtime", sessionId);
   await waitForAboutDebuggingRequests(window.AboutDebugging.store);
+  mocks.removeRuntime(runtimeHost);
 
   await removeTab(tab);
 });
@@ -52,16 +56,4 @@ function checkSelectPageEvent(expectedType, expectedSessionId) {
     expectedSessionId,
     "Select page event has the expected session"
   );
-}
-
-async function navigateToUSBRuntime(mocks, doc) {
-  mocks.createUSBRuntime("1337id", {
-    deviceName: "Fancy Phone",
-    name: "Lorem ipsum",
-  });
-  mocks.emitUSBUpdate();
-  await connectToRuntime("Fancy Phone", doc);
-  // navigate to it via URL
-  doc.location.hash = "#/runtime/1337id";
-  await waitUntil(() => doc.querySelector(".qa-runtime-page"));
 }

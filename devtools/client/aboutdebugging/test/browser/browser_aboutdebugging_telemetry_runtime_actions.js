@@ -9,16 +9,14 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const RUNTIME_ID = "test-runtime-id";
+const RUNTIME_HOST = "localhost:6080";
 const RUNTIME_NAME = "Test Runtime";
-const RUNTIME_DEVICE_NAME = "Test Device";
 
 /**
  * Test that runtime specific actions are logged as telemetry events with the expected
  * runtime id and action type.
  */
-add_task(async function testUsbRuntimeUpdates() {
-  // enable USB devices mocks
+add_task(async function testNetworkRuntimeActions() {
   const mocks = new Mocks();
   setupTelemetryTest();
 
@@ -27,17 +25,14 @@ add_task(async function testUsbRuntimeUpdates() {
   const sessionId = getOpenEventSessionId();
   ok(!isNaN(sessionId), "Open event has a valid session id");
 
-  const usbClient = mocks.createUSBRuntime(RUNTIME_ID, {
-    deviceName: RUNTIME_DEVICE_NAME,
+  const networkClient = mocks.createNetworkRuntime(RUNTIME_HOST, {
     name: RUNTIME_NAME,
-    shortName: RUNTIME_NAME,
   });
-  mocks.emitUSBUpdate();
 
   info("Wait for the runtime to appear in the sidebar");
-  await waitUntil(() => findSidebarItemByText(RUNTIME_NAME, document));
-  await connectToRuntime(RUNTIME_DEVICE_NAME, document);
-  await selectRuntime(RUNTIME_DEVICE_NAME, RUNTIME_NAME, document);
+  await waitUntil(() => findSidebarItemByText(RUNTIME_HOST, document));
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
 
   info("Read telemetry events to flush unrelated events");
   const evts = readAboutDebuggingEvents();
@@ -76,7 +71,7 @@ add_task(async function testUsbRuntimeUpdates() {
   );
 
   info("Open the profiler dialog");
-  await openProfilerDialog(usbClient, document);
+  await openProfilerDialog(networkClient, document);
 
   checkTelemetryEvents(
     [
@@ -89,9 +84,8 @@ add_task(async function testUsbRuntimeUpdates() {
   );
 
   info("Remove runtime");
-  mocks.removeRuntime(RUNTIME_ID);
-  mocks.emitUSBUpdate();
-  await waitUntil(() => !findSidebarItemByText(RUNTIME_NAME, document));
+  mocks.removeRuntime(RUNTIME_HOST);
+  await waitUntil(() => !findSidebarItemByText(RUNTIME_HOST, document));
 
   await removeTab(tab);
 });

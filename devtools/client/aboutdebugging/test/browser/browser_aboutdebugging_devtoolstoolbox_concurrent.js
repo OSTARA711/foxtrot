@@ -21,8 +21,7 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const RUNTIME_ID = "1337id";
-const DEVICE_NAME = "Fancy Phone";
+const RUNTIME_HOST = "localhost:6080";
 const RUNTIME_NAME = "Lorem ipsum";
 
 /**
@@ -35,19 +34,15 @@ add_task(async function () {
   info("Force all debug target panes to be expanded");
   prepareCollapsibilitiesTest();
 
-  const { disconnect, mocks } = await connectToLocalFirefox({
-    runtimeId: RUNTIME_ID,
+  const { disconnect } = await connectToNetworkRuntime({
+    runtimeHost: RUNTIME_HOST,
     runtimeName: RUNTIME_NAME,
-    deviceName: DEVICE_NAME,
   });
 
   const { document, tab, window } = await openAboutDebugging();
 
-  mocks.emitUSBUpdate();
-  await connectToRuntime(DEVICE_NAME, document);
-  await selectRuntime(DEVICE_NAME, RUNTIME_NAME, document);
-
-  //await selectThisFirefoxPage(document, window.AboutDebugging.store);
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
 
   info("Open a first remote toolbox on the debugger for the first tab");
   const { devtoolsTab: devtoolsTab1, devtoolsWindow: devtoolsWindow1 } =

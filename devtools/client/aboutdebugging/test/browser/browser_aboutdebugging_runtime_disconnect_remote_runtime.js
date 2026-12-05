@@ -3,9 +3,8 @@
 
 "use strict";
 
-const USB_RUNTIME_ID = "1337id";
-const USB_DEVICE_NAME = "Fancy Phone";
-const USB_APP_NAME = "Lorem ipsum";
+const NETWORK_RUNTIME_HOST = "localhost:6080";
+const NETWORK_RUNTIME_APP_NAME = "Lorem ipsum";
 
 const DEFAULT_PAGE = "#/runtime/this-firefox";
 
@@ -14,26 +13,21 @@ const DEFAULT_PAGE = "#/runtime/this-firefox";
  * and redirects to the default page.
  */
 add_task(async function () {
-  // Create a real local client and use it as the remote USB client for this
+  // Create a real local client and use it as the remote network client for this
   // test.
   const clientWrapper = await createLocalClientWrapper();
-
-  // enable USB devices mocks
   const mocks = new Mocks();
-  mocks.createUSBRuntime(USB_RUNTIME_ID, {
-    clientWrapper,
-    deviceName: USB_DEVICE_NAME,
-    name: USB_APP_NAME,
+  mocks.createNetworkRuntime(NETWORK_RUNTIME_HOST, {
+    name: NETWORK_RUNTIME_APP_NAME,
   });
+  mocks._clients.network[NETWORK_RUNTIME_HOST] = clientWrapper;
 
   const { document, tab, window } = await openAboutDebugging();
   await selectThisFirefoxPage(document, window.AboutDebugging.store);
 
-  mocks.emitUSBUpdate();
-
   const onRequestSuccess = waitForRequestsSuccess(window.AboutDebugging.store);
-  await connectToRuntime(USB_DEVICE_NAME, document);
-  await selectRuntime(USB_DEVICE_NAME, USB_APP_NAME, document);
+  await connectToRuntime(NETWORK_RUNTIME_HOST, document);
+  await selectRuntime(NETWORK_RUNTIME_HOST, NETWORK_RUNTIME_APP_NAME, document);
   await onRequestSuccess;
 
   const disconnectRemoteRuntimeButton = document.querySelector(

@@ -4,7 +4,7 @@ about:debugging
 
 The ``about:debugging`` page provides a single place from which you can attach the Firefox Developer Tools to a number of debugging targets. At the moment it supports three main sorts of targets: restartless add-ons, tabs, and workers.
 
-This is also the main entry point to remotely debug Firefox, in particular Firefox for Android.
+This is the main entry point for local debugging and remote debugging through a network location.
 
 Opening the about:debugging page
 ********************************
@@ -19,7 +19,7 @@ When about:debugging opens, on the left-hand side, you'll see a sidebar with two
 
 
 Setup
-  Use the Setup tab to configure the connection to your remote device.
+  Use the Setup tab to configure a remote network connection.
 This Firefox
   Provides information about temporary extensions you have loaded for debugging, extensions that are installed in Firefox, the tabs that you currently have open, and service workers running on Firefox.
 
@@ -33,121 +33,8 @@ If your ``about:debugging`` page is different from the one displayed here, go to
 Setup tab
 *********
 
-.. _about-colon-debugging-connecting-to-a-remote-device:
-
-Connecting to a remote device
------------------------------
-
-Firefox supports debugging over USB with Android devices, using the about:debugging page.
-
-Before you connect:
-
-0. Ensure clicking once on "Enable USB Devices" in about:debugging homepage.
-
-.. image:: about_debugging_home.png
-  :class: border
-
-1. Enable Developer settings on your Android device.
-   Press 7 times on "Build Number" from your "About your phone" in the device settings app.
-2. Enable "USB debugging" in the Android Developer settings.
-   `Detailed guide for 1. and 2. <https://developer.android.com/studio/debug/dev-options>`_
-
-.. image:: android_usb_debugging.png
-  :class: border
-
-3. Enable **Remote Debugging via USB** in the Advanced Settings in Firefox on the Android device.
-
-.. image:: android_firefox_debugging_option.png
-  :class: border
-
-4. Connect the Android device to your computer using a USB cable.
-   If a USB cable is not available, :ref:`connect to Android over Wi-Fi <about-colon-debugging-connecting-to-android-over-wi-fi>`.
-
-
-If your device doesn't appear in the lefthand side of the about:debugging page, try clicking the **Refresh devices** button.
-
-**If it still doesn't appear**, it may be because the link between your Android device and your computer is not authorized yet. First make sure you have installed `Android Debug Bridge <https://developer.android.com/studio/command-line/adb.html>`_ from Android Tools on your computer in order for it to be able to connect to your device. Next, disable every debugging setting already activated and repeat the steps described before. Your device should show a popup to authorize your computer to connect to it — accept this and then click the **Refresh devices** button again. The device should appear.
-
-.. note::
-
-  You do not need to install the full Android Studio SDK. Only adb is needed.
-
-
-To start a debugging session, first open the page that you wish to debug and then click **Connect** next to the device name to open a connection to it. If the connection was successful, you can now click the name of the device to switch to a tab with information about the device.
-
-.. image:: device_information.png
-  :alt: Screenshot of the debugging page for an Android device
-  :class: border
-
-
-The information on this page is the same as the information on the **This Firefox** tab, but instead of displaying information for your computer, it displays the information for the remote device with the addition of a **Tabs** section with an entry for each of the tabs open on the remote device.
-
-Note: If the version of Firefox on your remote device is more than one major version older than the version running on your computer, you may see a message like the following:
-
-.. image:: version_warning.png
-  :alt: The connected browser has an old version (68.2.0). The minimum supported version (69.0a1). This is an unsupported setup and may cause DevTools to fail. Please update the connected browser.
-  :class: center
-
-
-In Firefox 76 and above, the message can look like the following:
-
-.. image:: fxand-68-error.png
-  :alt: This version of Firefox cannot debug Firefox for Android (68). We recommend installing Firefox for Android Nightly on your phone for testing. More details
-  :class: center
-
-See Connection for Firefox for Android 68 for more information.
-
-In the image above, there are three tabs open: **Network or cache Recipe**, **Nightly Home**, and **About Nightly**. To debug the contents of one of these tabs, click the **Inspect** button next to its title. When you do, the Developer Tools open in a new tab.
-
-
-.. image:: remote-debugger-w-url-buttons.png
-  :class: border
-  :alt: Screenshot showing the remote debugging window, with the editable URL bar
-
-
-Above the usual list of tools, you can see information about the device you are connected to, including the fact that you are connected (in this example) via USB, to Firefox Preview, on a Pixel 2, as well as the title of the page that you are debugging, and the address of the page.
-
-Starting in Firefox 78, the URL bar is editable, so that you can change the URL used by the browser on the remote device, by typing in Firefox for Desktop. You can also reload the page by clicking the **Reload** button next to the URL bar, and (starting 79), navigate backward or forward in the browsing history with the **Back** and **Forward** buttons.
-
-
-.. _about-colon-debugging-connecting-to-android-over-wi-fi:
-
-Connecting to Android over Wi-Fi
---------------------------------
-
-Firefox can debug Firefox for Android through `adb` and the `"Wireless debugging" feature <https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi>`_ of Android 11+, without requiring any USB cable.
-
-Prerequisites:
-
-- Device must run Android 11 or later.
-- The `adb <https://developer.android.com/tools/adb>`_ program is available. You do not need Android Studio nor the full Android SDK.
-- The Android device and the computer with ``about:debugging`` are in the same network.
-
-Steps to connect wirelessly with the Android device:
-
-1. Determine the IP address of your Android device on your local network. For example by locating the Internet/Wi-Fi setting and viewing details of the current (Wi-Fi) network.
-2. `Enable Developer options <https://developer.android.com/studio/debug/dev-options#enable>`_ on your Android device.
-3. Enable Wireless debugging by tapping on the toggle at the "Wireless debugging" bar at the Developer options, then tap on the "Wireless debugging" bar (before the toggle) to open the "Wireless debugging" screen.
-
-   1. An alternative to the previous step is to open "Quick settings developer tiles" at Developer options, and enabling the "Wireless debugging" tile. After this, you can long-press the "Wireless debugging" tile from the Quick Settings panel to launch the "Wireless debugging" screen.
-
-4. Tap on "Pair device with pairing code" in the "Wireless debugging" screen. This displays a six-digit code and an IP address and port. The port is unique to the pairing setup.
-5. From the terminal, run ``adb pair [ip address from step 1]:[port from step 4]`` and enter the six-digit code from step 4.
-6. To finally connect wirelessly, look up the (random) port at the "IP address & Port" section of the "Wireless debugging" screen. The port is distinct from step 4. Run ``adb connect [ip address from step 1]:[port from step 6]`` to connect.
-
-Now, the adb server on your computer is connected with the adb daemon on the Android device. All Firefox apps with the "Remote Debugging via USB" setting enabled will now appear in ``about:debugging``.
-
-If you do not see any Firefox for Android debugging target:
-
-- Confirm that adb is connected by running ``adb devices``.
-- Confirm that the Firefox app is running and that the "Remote Debugging via USB" setting is checked.
-
-
 Connecting over the Network
 ---------------------------
-
-.. note::
-   The steps below do not work for Android. Follow the instructions at :ref:`Connecting to Android over Wi-Fi <about-colon-debugging-connecting-to-android-over-wi-fi>` instead.
 
 
 You can connect to a Firefox Debug server on your network, or on your debugging machine using the **Network Location** settings of the about:debugging page.
@@ -155,8 +42,7 @@ You can connect to a Firefox Debug server on your network, or on your debugging 
 .. image:: network_location.png
   :class: center
 
-
-Enter the location and port on which the debugger server is running. When you do, it is added to the Network locations list along with the devices, as shown below:
+Enter the location and port on which the debugger server is running. The runtime is added to the Network locations list, as shown below:
 
 .. image:: connect_network_location.png
   :class: center
@@ -360,20 +246,3 @@ Never remember history:
 
 .. image:: never_remember_history.png
   :class: center
-
-
-Connection to Firefox for Android 68
-************************************
-
-Releases of Firefox for Android that are based on version 68 cannot be debugged from desktop Firefox versions 69 or later, because of the difference in release versions. Until such time as Firefox for Android is updated to a newer major release, in synch with desktop Firefox, you should use one of the following Firefox for Android versions:
-
-
-- `Firefox Preview <https://play.google.com/store/apps/details?id=org.mozilla.fenix>`_, if your desktop Firefox is the main release or Developer Edition
-- `Firefox for Android Nightly <https://play.google.com/store/apps/details?id=org.mozilla.fenix>`_
-
-
-If you prefer to test with the main release of Firefox for Android (i.e., based on release 68), you can do so with the desktop `Firefox Extended Support Release (ESR) <https://support.mozilla.org/en-US/kb/switch-to-firefox-extended-support-release-esr>`_, which is also based on version 68.
-
-Note that ``about:debugging`` is not enabled by default in Firefox ESR. To enable it, open the `Configuration Editor <https://support.mozilla.org/en-US/kb/about-config-editor-firefox>`_ (``about:config``) and set ``devtools.aboutdebugging.new-enabled`` to **true**.
-
-If you used a higher version of Firefox prior to installing Firefox ESR, you will be prompted to create a new user profile, in order to protect your user data. For more information, see `What happens to my profile if I downgrade to a previous version of Firefox? <https://support.mozilla.org/en-US/kb/dedicated-profiles-firefox-installation#w_what-happens-to-my-profile-if-i-downgrade-to-a-previous-version-of-firefox>`_

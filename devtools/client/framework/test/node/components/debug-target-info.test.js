@@ -68,10 +68,10 @@ const TEST_TOOLBOX_NO_NAME = {
   doc: {},
 };
 
-const USB_DEVICE_DESCRIPTION = {
-  deviceName: "usbDeviceName",
+const NETWORK_DEVICE_DESCRIPTION = {
+  deviceName: "networkDeviceName",
   icon: "chrome://devtools/skin/images/aboutdebugging-firefox-release.svg",
-  name: "usbRuntimeBrandName",
+  name: "networkRuntimeBrandName",
   version: "1.0.0",
 };
 
@@ -81,12 +81,12 @@ const THIS_FIREFOX_DEVICE_DESCRIPTION = {
   name: "thisFirefoxRuntimeBrandName",
 };
 
-const USB_TARGET_INFO = {
+const NETWORK_TARGET_INFO = {
   debugTargetData: {
-    connectionType: CONNECTION_TYPES.USB,
-    runtimeInfo: USB_DEVICE_DESCRIPTION,
+    connectionType: CONNECTION_TYPES.NETWORK,
+    runtimeInfo: NETWORK_DEVICE_DESCRIPTION,
     descriptorType: DESCRIPTOR_TYPES.TAB,
-    descriptorName: "Usb debugging context",
+    descriptorName: "Network debugging context",
   },
   toolbox: TEST_TOOLBOX,
   L10N: stubL10N,
@@ -116,15 +116,15 @@ const THIS_FIREFOX_NO_NAME_TARGET_INFO = {
 
 describe("DebugTargetInfo component", () => {
   describe("Connection info", () => {
-    it("displays connection info for USB Release target", () => {
-      const component = renderer.create(DebugTargetInfo(USB_TARGET_INFO));
+    it("displays connection info for network Release target", () => {
+      const component = renderer.create(DebugTargetInfo(NETWORK_TARGET_INFO));
       expect(
         findByClassName(component.root, "qa-connection-info").length
       ).toEqual(1);
     });
 
-    it("renders the expected snapshot for USB Release target", () => {
-      const component = renderer.create(DebugTargetInfo(USB_TARGET_INFO));
+    it("renders the expected snapshot for network Release target", () => {
+      const component = renderer.create(DebugTargetInfo(NETWORK_TARGET_INFO));
       expect(component.toJSON()).toMatchSnapshot();
     });
 
@@ -174,7 +174,7 @@ describe("DebugTargetInfo component", () => {
 
   describe("Target icon", () => {
     it("renders the expected snapshot for a tab target", () => {
-      const props = buildProps(USB_TARGET_INFO, {
+      const props = buildProps(NETWORK_TARGET_INFO, {
         descriptorType: DESCRIPTOR_TYPES.TAB,
       });
       const component = renderer.create(DebugTargetInfo(props));
@@ -182,7 +182,7 @@ describe("DebugTargetInfo component", () => {
     });
 
     it("renders the expected snapshot for a worker target", () => {
-      const props = buildProps(USB_TARGET_INFO, {
+      const props = buildProps(NETWORK_TARGET_INFO, {
         descriptorType: DESCRIPTOR_TYPES.WORKER,
       });
       const component = renderer.create(DebugTargetInfo(props));
@@ -190,7 +190,7 @@ describe("DebugTargetInfo component", () => {
     });
 
     it("renders the expected snapshot for an extension target", () => {
-      const props = buildProps(USB_TARGET_INFO, {
+      const props = buildProps(NETWORK_TARGET_INFO, {
         descriptorType: DESCRIPTOR_TYPES.EXTENSION,
       });
       const component = renderer.create(DebugTargetInfo(props));
@@ -206,7 +206,7 @@ describe("DebugTargetInfo component", () => {
     });
 
     it("renders the expected snapshot for a process target", () => {
-      const props = buildProps(USB_TARGET_INFO, {
+      const props = buildProps(NETWORK_TARGET_INFO, {
         descriptorType: DESCRIPTOR_TYPES.PROCESS,
       });
       const component = renderer.create(DebugTargetInfo(props));
@@ -231,7 +231,7 @@ describe("DebugTargetInfo component", () => {
     it(`does not display "Always on top" button for remote webextension toolbox`, () => {
       const component = renderer.create(
         DebugTargetInfo(
-          buildProps(USB_TARGET_INFO, {
+          buildProps(NETWORK_TARGET_INFO, {
             descriptorType: DESCRIPTOR_TYPES.EXTENSION,
           })
         )
@@ -257,7 +257,7 @@ describe("DebugTargetInfo component", () => {
     it(`does not display "Always on top" button for remote tab toolbox`, () => {
       const component = renderer.create(
         DebugTargetInfo(
-          buildProps(USB_TARGET_INFO, {
+          buildProps(NETWORK_TARGET_INFO, {
             descriptorType: DESCRIPTOR_TYPES.TAB,
           })
         )
@@ -283,7 +283,7 @@ describe("DebugTargetInfo component", () => {
     it(`does not display "Always on top" button for remote worker toolbox`, () => {
       const component = renderer.create(
         DebugTargetInfo(
-          buildProps(USB_TARGET_INFO, {
+          buildProps(NETWORK_TARGET_INFO, {
             descriptorType: DESCRIPTOR_TYPES.WORKER,
           })
         )
@@ -309,7 +309,7 @@ describe("DebugTargetInfo component", () => {
     it(`does not display "Always on top" button for remote process toolbox`, () => {
       const component = renderer.create(
         DebugTargetInfo(
-          buildProps(USB_TARGET_INFO, {
+          buildProps(NETWORK_TARGET_INFO, {
             descriptorType: DESCRIPTOR_TYPES.PROCESS,
           })
         )

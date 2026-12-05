@@ -3,10 +3,8 @@
 
 "use strict";
 
-const RUNTIME_ID = "test-runtime-id";
+const RUNTIME_HOST = "localhost:6080";
 const RUNTIME_NAME = "test runtime name";
-const RUNTIME_DEVICE_NAME = "test device name";
-const RUNTIME_SHORT_NAME = "test short name";
 
 const CONNECTION_TIMING_OUT_DELAY = 1000;
 const CONNECTION_CANCEL_DELAY = 2000;
@@ -22,21 +20,18 @@ add_task(async function () {
 
   const { document, tab } = await openAboutDebugging();
 
-  mocks.createUSBRuntime(RUNTIME_ID, {
+  mocks.createNetworkRuntime(RUNTIME_HOST, {
     name: RUNTIME_NAME,
-    deviceName: RUNTIME_DEVICE_NAME,
-    shortName: RUNTIME_SHORT_NAME,
   });
-  mocks.emitUSBUpdate();
 
-  info("Wait until the USB sidebar item appears");
-  await waitUntil(() => findSidebarItemByText(RUNTIME_DEVICE_NAME, document));
-  const usbRuntimeSidebarItem = findSidebarItemByText(
-    RUNTIME_DEVICE_NAME,
+  info("Wait until the network sidebar item appears");
+  await waitUntil(() => findSidebarItemByText(RUNTIME_HOST, document));
+  const networkRuntimeSidebarItem = findSidebarItemByText(
+    RUNTIME_HOST,
     document
   );
   const connectButton =
-    usbRuntimeSidebarItem.querySelector(".qa-connect-button");
+    networkRuntimeSidebarItem.querySelector(".qa-connect-button");
 
   info("Simulate to happen connection error");
   mocks.runtimeClientFactoryMock.createClientForRuntime = async () => {
@@ -85,7 +80,7 @@ add_task(async function () {
   );
   resumeConnection();
   await waitUntil(
-    () => !usbRuntimeSidebarItem.querySelector(".qa-connect-button")
+    () => !networkRuntimeSidebarItem.querySelector(".qa-connect-button")
   );
   ok(!document.querySelector(".qa-connection-error"), "Error disappears");
   ok(
@@ -93,10 +88,9 @@ add_task(async function () {
     "Warning disappears"
   );
 
-  info("Remove a USB runtime");
-  mocks.removeUSBRuntime(RUNTIME_ID);
-  mocks.emitUSBUpdate();
-  await waitUntilUsbDeviceIsUnplugged(RUNTIME_DEVICE_NAME, document);
+  info("Remove the network runtime");
+  mocks.removeRuntime(RUNTIME_HOST);
+  await waitUntil(() => !findSidebarItemByText(RUNTIME_HOST, document));
 
   await removeTab(tab);
 });
@@ -110,21 +104,18 @@ add_task(async function () {
 
   const { document, tab } = await openAboutDebugging();
 
-  mocks.createUSBRuntime(RUNTIME_ID, {
+  mocks.createNetworkRuntime(RUNTIME_HOST, {
     name: RUNTIME_NAME,
-    deviceName: RUNTIME_DEVICE_NAME,
-    shortName: RUNTIME_SHORT_NAME,
   });
-  mocks.emitUSBUpdate();
 
-  info("Wait until the USB sidebar item appears");
-  await waitUntil(() => findSidebarItemByText(RUNTIME_DEVICE_NAME, document));
-  const usbRuntimeSidebarItem = findSidebarItemByText(
-    RUNTIME_DEVICE_NAME,
+  info("Wait until the network sidebar item appears");
+  await waitUntil(() => findSidebarItemByText(RUNTIME_HOST, document));
+  const networkRuntimeSidebarItem = findSidebarItemByText(
+    RUNTIME_HOST,
     document
   );
   const connectButton =
-    usbRuntimeSidebarItem.querySelector(".qa-connect-button");
+    networkRuntimeSidebarItem.querySelector(".qa-connect-button");
 
   let resumeConnection;
   const resumeConnectionPromise = new Promise(r => {
@@ -163,12 +154,9 @@ add_task(async function () {
   resumeConnection();
   await waitUntil(() => !document.querySelector(".qa-connection-timeout"));
 
-  info("Remove a USB runtime");
-  mocks.removeUSBRuntime(RUNTIME_ID);
-  mocks.emitUSBUpdate();
-
-  info("Wait until the USB sidebar item disappears");
-  await waitUntilUsbDeviceIsUnplugged(RUNTIME_DEVICE_NAME, document);
+  info("Remove the network runtime");
+  mocks.removeRuntime(RUNTIME_HOST);
+  await waitUntil(() => !findSidebarItemByText(RUNTIME_HOST, document));
 
   await removeTab(tab);
 });

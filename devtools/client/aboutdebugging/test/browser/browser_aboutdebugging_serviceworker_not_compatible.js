@@ -49,13 +49,8 @@ add_task(async function testLocalRuntime() {
     await pushPref("browser.privatebrowsing.autostart", privateBrowsingEnabled);
 
     const { document, tab, window } = await openAboutDebugging({
-      // Even though this is a service worker test, we are not adding/removing
-      // workers here. Since the test is really fast it can create intermittent
-      // failures due to pending requests to update the worker list
-      // We are updating the worker list whenever the list of processes changes
-      // and this can happen very frequently, and it's hard to control from
-      // DevTools.
-      // Set enableWorkerUpdates to false to avoid intermittent failures.
+      // Avoid intermittent updates while checking this warning; this test does not
+      // add or remove service workers.
       enableWorkerUpdates: false,
     });
     await selectThisFirefoxPage(document, window.AboutDebugging.store);
@@ -64,57 +59,8 @@ add_task(async function testLocalRuntime() {
   }
 });
 
-add_task(async function testRemoteRuntime() {
-  const {
-    remoteClientManager,
-  } = require("resource://devtools/client/shared/remote-debugging/remote-client-manager.js");
-
-  // enable USB devices mocks
-  const mocks = new Mocks();
-  const client = mocks.createUSBRuntime("1337id", {
-    deviceName: "Fancy Phone",
-    name: "Lorem ipsum",
-  });
-
-  for (const testData of TEST_DATA) {
-    const { serviceWorkersEnabled, privateBrowsingEnabled, expectedMessage } =
-      testData;
-
-    info(
-      `Test warning message on mocked USB runtime ` +
-        `with serviceWorkersEnabled: ${serviceWorkersEnabled} ` +
-        `and with privateBrowsingEnabled: ${privateBrowsingEnabled}`
-    );
-
-    client.setPreference("dom.serviceWorkers.enabled", serviceWorkersEnabled);
-    client.setPreference(
-      "browser.privatebrowsing.autostart",
-      privateBrowsingEnabled
-    );
-
-    const { document, tab, window } = await openAboutDebugging({
-      enableWorkerUpdates: false,
-    });
-    await selectThisFirefoxPage(document, window.AboutDebugging.store);
-
-    info("Checking a USB runtime");
-    mocks.emitUSBUpdate();
-    await connectToRuntime("Fancy Phone", document);
-    await selectRuntime("Fancy Phone", "Lorem ipsum", document);
-
-    assertWarningMessage(document, expectedMessage);
-
-    // We remove all clients in order to be able to simply connect to the runtime at
-    // every iteration of the loop without checking of the runtime is already connected.
-    info("Remove all remote clients");
-    await remoteClientManager.removeAllClients();
-
-    await removeTab(tab);
-  }
-});
-
-function assertWarningMessage(doc, expectedMessage) {
-  const hasMessage = !!doc.querySelector(".qa-service-workers-warning");
+function assertWarningMessage(document, expectedMessage) {
+  const hasMessage = !!document.querySelector(".qa-service-workers-warning");
   Assert.strictEqual(
     hasMessage,
     expectedMessage,

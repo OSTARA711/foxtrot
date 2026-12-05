@@ -38,31 +38,6 @@ const {
   getNetworkLocations,
   removeNetworkLocationsObserver,
 } = require("resource://devtools/client/aboutdebugging/src/modules/network-locations.js");
-const {
-  addUSBRuntimesObserver,
-  getUSBRuntimes,
-  removeUSBRuntimesObserver,
-} = require("resource://devtools/client/aboutdebugging/src/modules/usb-runtimes.js");
-
-loader.lazyRequireGetter(
-  this,
-  "adb",
-  "resource://devtools/client/shared/remote-debugging/adb/adb.js",
-  true
-);
-loader.lazyRequireGetter(
-  this,
-  "adbAddon",
-  "resource://devtools/client/shared/remote-debugging/adb/adb-addon.js",
-  true
-);
-loader.lazyRequireGetter(
-  this,
-  "adbProcess",
-  "resource://devtools/client/shared/remote-debugging/adb/adb-process.js",
-  true
-);
-
 const Router = createFactory(
   require("resource://devtools/client/shared/vendor/react-router-dom.js")
     .HashRouter
@@ -76,10 +51,7 @@ const AboutDebugging = {
     const direction = Services.locale.isAppLocaleRTL ? "rtl" : "ltr";
     document.documentElement.setAttribute("dir", direction);
 
-    this.onAdbAddonUpdated = this.onAdbAddonUpdated.bind(this);
-    this.onAdbProcessReady = this.onAdbProcessReady.bind(this);
     this.onNetworkLocationsUpdated = this.onNetworkLocationsUpdated.bind(this);
-    this.onUSBRuntimesUpdated = this.onUSBRuntimesUpdated.bind(this);
 
     this.store = configureStore();
     this.actions = bindActionCreators(actions, this.store.dispatch);
@@ -98,19 +70,6 @@ const AboutDebugging = {
     addNetworkLocationsObserver(this.onNetworkLocationsUpdated);
     await this.onNetworkLocationsUpdated();
 
-    // Listen to USB runtime updates and retrieve the initial list of runtimes.
-
-    // If ADB is already started, wait for the initial runtime list to be able to restore
-    // already connected runtimes.
-    const isProcessStarted = await adb.isProcessStarted();
-    const onAdbRuntimesReady = isProcessStarted
-      ? adb.once("runtime-list-ready")
-      : null;
-    addUSBRuntimesObserver(this.onUSBRuntimesUpdated);
-    await onAdbRuntimesReady;
-
-    await this.onUSBRuntimesUpdated();
-
     render(
       Provider(
         {
@@ -124,28 +83,10 @@ const AboutDebugging = {
       this.mount
     );
 
-    adbAddon.on("update", this.onAdbAddonUpdated);
-    this.onAdbAddonUpdated();
-    adbProcess.on("adb-ready", this.onAdbProcessReady);
-    // get the initial status of adb process, in case it's already started
-    this.onAdbProcessReady();
-  },
-
-  onAdbAddonUpdated() {
-    this.actions.updateAdbAddonStatus(adbAddon.status);
-  },
-
-  onAdbProcessReady() {
-    this.actions.updateAdbReady(adbProcess.ready);
   },
 
   onNetworkLocationsUpdated() {
     return this.actions.updateNetworkLocations(getNetworkLocations());
-  },
-
-  async onUSBRuntimesUpdated() {
-    const runtimes = await getUSBRuntimes();
-    return this.actions.updateUSBRuntimes(runtimes);
   },
 
   async destroy() {
@@ -162,9 +103,6 @@ const AboutDebugging = {
     this.actions.removeRuntimeListeners();
 
     removeNetworkLocationsObserver(this.onNetworkLocationsUpdated);
-    removeUSBRuntimesObserver(this.onUSBRuntimesUpdated);
-    adbAddon.off("update", this.onAdbAddonUpdated);
-    adbProcess.off("adb-ready", this.onAdbProcessReady);
     setDebugTargetCollapsibilities(state.ui.debugTargetCollapsibilities);
     unmountComponentAtNode(this.mount);
   },

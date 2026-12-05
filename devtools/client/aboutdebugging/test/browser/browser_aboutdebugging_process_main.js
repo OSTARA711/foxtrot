@@ -13,8 +13,7 @@ const MULTIPROCESS_TOOLBOX_NAME = "Multiprocess Toolbox";
 const MULTIPROCESS_TOOLBOX_DESCRIPTION =
   "Main Process and Content Processes for the target browser";
 
-const RUNTIME_ID = "test-runtime-id";
-const RUNTIME_DEVICE_NAME = "test device name";
+const NETWORK_RUNTIME_HOST = "localhost:6080";
 const RUNTIME_APP_NAME = "TestApp";
 
 // Test for main process.
@@ -24,26 +23,23 @@ add_task(async function () {
 
   const { document, tab, window } = await openAboutDebugging();
 
-  const usbRuntime = mocks.createUSBRuntime(RUNTIME_ID, {
-    deviceName: RUNTIME_DEVICE_NAME,
+  const networkRuntime = mocks.createNetworkRuntime(NETWORK_RUNTIME_HOST, {
     name: RUNTIME_APP_NAME,
   });
 
   // Note: about:debugging assumes that the main process has the id 0 and will
   // rely on it to create the about:devtools-toolbox URL.
   // Only check that about:debugging doesn't create a target unnecessarily.
-  usbRuntime.getMainProcess = () => {
+  networkRuntime.getMainProcess = () => {
     return {
       getTarget: () => {
         ok(false, "about:debugging should not create the main process target");
       },
     };
   };
-  mocks.emitUSBUpdate();
-
-  info("Select USB runtime");
-  await connectToRuntime(RUNTIME_DEVICE_NAME, document);
-  await selectRuntime(RUNTIME_DEVICE_NAME, RUNTIME_APP_NAME, document);
+  info("Select network runtime");
+  await connectToRuntime(NETWORK_RUNTIME_HOST, document);
+  await selectRuntime(NETWORK_RUNTIME_HOST, RUNTIME_APP_NAME, document);
 
   info("Check debug target item of the main process");
   await waitUntil(() =>
@@ -72,12 +68,11 @@ add_task(async function () {
   const type = url.searchParams.get("type");
   is(type, "process", "Correct type argument");
   const remoteID = url.searchParams.get("remoteId");
-  is(remoteID, `${RUNTIME_ID}-usb`, "Correct remote runtime id");
-
-  info("Remove USB runtime");
-  mocks.removeUSBRuntime(RUNTIME_ID);
-  mocks.emitUSBUpdate();
-  await waitUntilUsbDeviceIsUnplugged(RUNTIME_DEVICE_NAME, document);
+  is(
+    remoteID,
+    encodeURIComponent(`${NETWORK_RUNTIME_HOST}-network`),
+    "Correct remote runtime id"
+  );
 
   // Note that we can't use `closeAboutDevtoolsToolbox` because the toolbox init
   // is expected to fail, and we are redirected to the error page.

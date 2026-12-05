@@ -15,24 +15,21 @@ registerCleanupFunction(() => {
   revertRecordingSettings();
 });
 
-const RUNTIME_ID = "1337id";
-const DEVICE_NAME = "Fancy Phone";
+const RUNTIME_HOST = "localhost:6080";
 const RUNTIME_NAME = "Lorem ipsum";
 
 /**
  * Test opening and closing the profiler dialog.
  */
 add_task(async function test_opening_profiler_dialog() {
-  const { disconnect, mocks } = await connectToLocalFirefox({
-    runtimeId: RUNTIME_ID,
+  const { disconnect } = await connectToNetworkRuntime({
+    runtimeHost: RUNTIME_HOST,
     runtimeName: RUNTIME_NAME,
-    deviceName: DEVICE_NAME,
   });
   const { document, tab, window } = await openAboutDebugging();
 
-  mocks.emitUSBUpdate();
-  await connectToRuntime(DEVICE_NAME, document);
-  await selectRuntime(DEVICE_NAME, RUNTIME_NAME, document);
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
 
   info("Open the profiler dialog");
   await openProfilerDialogWithRealClient(document);
@@ -64,7 +61,7 @@ add_task(async function test_opening_profiler_dialog() {
   assertDialogHidden(document);
 
   info("Select the remote runtime again, check the dialog is still hidden");
-  await selectRuntime(DEVICE_NAME, RUNTIME_NAME, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
   assertDialogHidden(document);
 
   await disconnect(document);
@@ -72,16 +69,14 @@ add_task(async function test_opening_profiler_dialog() {
 });
 
 add_task(async function test_set_profiler_settings() {
-  const { disconnect, mocks } = await connectToLocalFirefox({
-    runtimeId: RUNTIME_ID,
+  const { disconnect } = await connectToNetworkRuntime({
+    runtimeHost: RUNTIME_HOST,
     runtimeName: RUNTIME_NAME,
-    deviceName: DEVICE_NAME,
   });
   const { document, tab } = await openAboutDebugging();
 
-  mocks.emitUSBUpdate();
-  await connectToRuntime(DEVICE_NAME, document);
-  await selectRuntime(DEVICE_NAME, RUNTIME_NAME, document);
+  await connectToRuntime(RUNTIME_HOST, document);
+  await selectRuntime(RUNTIME_HOST, RUNTIME_NAME, document);
 
   info("Open the profiler dialog");
   await openProfilerDialogWithRealClient(document);

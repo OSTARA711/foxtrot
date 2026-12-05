@@ -12,10 +12,6 @@ loader.lazyGetter(this, "HighlightersBundle", () => {
   return new Localization(["devtools/shared/highlighters.ftl"], true);
 });
 
-loader.lazyGetter(this, "isAndroid", () => {
-  return Services.appinfo.OS === "Android";
-});
-
 /**
  * The RemoteNodePickerNotice is a class that displays a notice in a remote debugged page.
  * This is used to signal to users they can click/tap an element to select it in the
@@ -69,14 +65,12 @@ class RemoteNodePickerNotice {
       parent: toolbar,
       attributes: {
         id: "node-picker-notice-icon",
-        class: isAndroid ? "touch" : "",
+        class: "",
       },
     });
 
     const actionStr = HighlightersBundle.formatValueSync(
-      isAndroid
-        ? "remote-node-picker-notice-action-touch"
-        : "remote-node-picker-notice-action-desktop"
+      "remote-node-picker-notice-action-desktop"
     );
 
     this.markup.createNode({

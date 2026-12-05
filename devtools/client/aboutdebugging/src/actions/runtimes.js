@@ -59,18 +59,7 @@ const {
 const CONNECTION_TIMING_OUT_DELAY = 3000;
 const CONNECTION_CANCEL_DELAY = 13000;
 
-async function getRuntimeIcon(runtime, channel) {
-  if (runtime.isFenix) {
-    switch (channel) {
-      case "release":
-      case "beta":
-        return "chrome://devtools/skin/images/aboutdebugging-fenix.svg";
-      case "aurora":
-      default:
-        return "chrome://devtools/skin/images/aboutdebugging-fenix-nightly.svg";
-    }
-  }
-
+function getRuntimeIcon(channel) {
   return channel === "release" || channel === "beta" || channel === "aurora"
     ? `chrome://devtools/skin/images/aboutdebugging-firefox-${channel}.svg`
     : "chrome://devtools/skin/images/aboutdebugging-firefox-nightly.svg";
@@ -78,7 +67,6 @@ async function getRuntimeIcon(runtime, channel) {
 
 function onRemoteDevToolsClientClosed() {
   window.AboutDebugging.onNetworkLocationsUpdated();
-  window.AboutDebugging.onUSBRuntimesUpdated();
 }
 
 function connectRuntime(id) {
@@ -123,7 +111,7 @@ function connectRuntime(id) {
       const deviceDescription = await clientWrapper.getDeviceDescription();
       const compatibilityReport =
         await clientWrapper.checkVersionCompatibility();
-      const icon = await getRuntimeIcon(runtime, deviceDescription.channel);
+      const icon = getRuntimeIcon(deviceDescription.channel);
 
       const {
         CONNECTION_PROMPT,
@@ -144,22 +132,6 @@ function connectRuntime(id) {
       );
       const serviceWorkersAvailable = serviceWorkersEnabled && !privateBrowsing;
 
-      // Fenix specific workarounds are needed until we can get proper server side APIs
-      // to detect Fenix and get the proper application names and versions.
-      // See https://github.com/mozilla-mobile/fenix/issues/2016.
-
-      // For Fenix runtimes, the ADB runtime name is more accurate than the one returned
-      // by the Device actor.
-      const runtimeName = runtime.isFenix
-        ? runtime.name
-        : deviceDescription.name;
-
-      // For Fenix runtimes, the version we should display is the application version
-      // retrieved from ADB, and not the Gecko version returned by the Device actor.
-      const version = runtime.isFenix
-        ? runtime.extra.adbPackageVersion
-        : deviceDescription.version;
-
       const runtimeDetails = {
         canDebugServiceWorkers: deviceDescription.canDebugServiceWorkers,
         clientWrapper,
@@ -168,11 +140,10 @@ function connectRuntime(id) {
         info: {
           deviceName: deviceDescription.deviceName,
           icon,
-          isFenix: runtime.isFenix,
-          name: runtimeName,
+          name: deviceDescription.name,
           os: deviceDescription.os,
           type: runtime.type,
-          version,
+          version: deviceDescription.version,
         },
         serviceWorkersAvailable,
       };
@@ -209,8 +180,6 @@ function createThisFirefoxRuntime() {
       isConnectionFailed: false,
       isConnectionNotResponding: false,
       isConnectionTimeout: false,
-      isUnavailable: false,
-      isUnplugged: false,
       name: l10n.getString("about-debugging-this-firefox-runtime-name"),
       type: RUNTIMES.THIS_FIREFOX,
     };
@@ -344,42 +313,11 @@ function updateNetworkRuntimes(locations) {
       isConnectionFailed: false,
       isConnectionNotResponding: false,
       isConnectionTimeout: false,
-      isFenix: false,
-      isUnavailable: false,
-      isUnplugged: false,
-      isUnknown: false,
       name: location,
       type: RUNTIMES.NETWORK,
     };
   });
   return updateRemoteRuntimes(runtimes, RUNTIMES.NETWORK);
-}
-
-function updateUSBRuntimes(adbRuntimes) {
-  const runtimes = adbRuntimes.map(adbRuntime => {
-    // Set connectionParameters only for known runtimes.
-    const socketPath = adbRuntime.socketPath;
-    const deviceId = adbRuntime.deviceId;
-    const connectionParameters = socketPath ? { deviceId, socketPath } : null;
-    return {
-      id: adbRuntime.id,
-      extra: {
-        connectionParameters,
-        deviceName: adbRuntime.deviceName,
-        adbPackageVersion: adbRuntime.versionName,
-      },
-      isConnecting: false,
-      isConnectionFailed: false,
-      isConnectionNotResponding: false,
-      isConnectionTimeout: false,
-      isFenix: adbRuntime.isFenix,
-      isUnavailable: adbRuntime.isUnavailable,
-      isUnplugged: adbRuntime.isUnplugged,
-      name: adbRuntime.shortName,
-      type: RUNTIMES.USB,
-    };
-  });
-  return updateRemoteRuntimes(runtimes, RUNTIMES.USB);
 }
 
 /**
@@ -408,8 +346,6 @@ function updateRemoteRuntimes(runtimes, type) {
     ) {
       // Since current remote runtime is invalid, move to this firefox page.
       // This case is considered as followings and so on:
-      // * Remove ADB addon
-      // * (Physically) Disconnect USB runtime
       //
       // The reason we call selectPage before REMOTE_RUNTIMES_UPDATED is fired is below.
       // Current runtime can not be retrieved after REMOTE_RUNTIMES_UPDATED action, since
@@ -510,6 +446,5 @@ module.exports = {
   unwatchRuntime,
   updateConnectionPromptSetting,
   updateNetworkRuntimes,
-  updateUSBRuntimes,
   watchRuntime,
 };

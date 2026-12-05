@@ -495,10 +495,6 @@
   background-image: url("chrome://devtools/skin/images/command-pick-accessibility.svg");
 }
 
-#command-button-pick.remote-fenix::before {
-  background-image: url("resource://devtools-shared-images/command-pick-remote-touch.svg");
-}
-
 /* Command button images */
 
 #command-button-screenshot::before {

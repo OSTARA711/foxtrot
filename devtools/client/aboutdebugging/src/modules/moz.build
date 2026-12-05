@@ -12,5 +12,4 @@ DevToolsModules(
     "runtime-client-factory.js",
     "runtime-default-preferences.js",
     "runtimes-state-helper.js",
-    "usb-runtimes.js",
 )

@@ -5,9 +5,6 @@
 "use strict";
 
 const {
-  prepareTCPConnection,
-} = require("resource://devtools/client/shared/remote-debugging/adb/commands/index.js");
-const {
   DevToolsClient,
 } = require("resource://devtools/client/devtools-client.js");
 const {
@@ -41,11 +38,6 @@ async function createNetworkClient(host, port) {
   return new ClientWrapper(client);
 }
 
-async function createUSBClient(deviceId, socketPath) {
-  const port = await prepareTCPConnection(deviceId, socketPath);
-  return createNetworkClient("localhost", port);
-}
-
 async function createClientForRuntime(runtime) {
   const { extra, id, type } = runtime;
 
@@ -57,9 +49,6 @@ async function createClientForRuntime(runtime) {
   } else if (type === RUNTIMES.NETWORK) {
     const { host, port } = extra.connectionParameters;
     return createNetworkClient(host, port);
-  } else if (type === RUNTIMES.USB) {
-    const { deviceId, socketPath } = extra.connectionParameters;
-    return createUSBClient(deviceId, socketPath);
   }
 
   return null;

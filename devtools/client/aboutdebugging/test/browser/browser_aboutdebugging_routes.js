@@ -18,7 +18,6 @@ add_task(async function () {
  * Test that the routes in about:debugging show the proper views and document.title
  */
 add_task(async function () {
-  // enable USB devices mocks
   const mocks = new Mocks();
 
   const { document, tab } = await openAboutDebugging();
@@ -42,22 +41,20 @@ add_task(async function () {
   ok(true, "Setup page has been shown");
   is(document.title, "Debugging - Setup", "Checking title for 'setup' page");
 
-  info("Check 'USB device runtime' page");
-  // connect to a mocked USB runtime
-  mocks.createUSBRuntime("1337id", {
-    deviceName: "Fancy Phone",
+  info("Check 'network runtime' page");
+  const runtimeHost = "localhost:6080";
+  mocks.createNetworkRuntime(runtimeHost, {
     name: "Lorem ipsum",
   });
-  mocks.emitUSBUpdate();
-  await connectToRuntime("Fancy Phone", document);
+  await connectToRuntime(runtimeHost, document);
   // navigate to it via URL
-  document.location.hash = "#/runtime/1337id";
+  document.location.hash = `#/runtime/${encodeURIComponent(runtimeHost)}`;
   await waitUntil(() => document.querySelector(".qa-runtime-page"));
   const runtimeLabel = document.querySelector(".qa-runtime-name").textContent;
   is(
     document.title,
-    "Debugging - Runtime / 1337id",
-    "Checking title for 'runtime' page with USB device"
+    `Debugging - Runtime / ${runtimeHost}`,
+    "Checking title for 'runtime' page with network runtime"
   );
   ok(
     runtimeLabel.includes("Lorem ipsum"),

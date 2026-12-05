@@ -108,11 +108,6 @@ class DebugTargetInfo extends PureComponent {
     const { connectionType } = this.props.debugTargetData;
 
     switch (connectionType) {
-      case CONNECTION_TYPES.USB:
-        return {
-          image: "chrome://devtools/skin/images/aboutdebugging-usb-icon.svg",
-          l10nId: "toolbox.debugTargetInfo.connection.usb",
-        };
       case CONNECTION_TYPES.NETWORK:
         return {
           image: "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg",
@@ -195,7 +190,7 @@ class DebugTargetInfo extends PureComponent {
 
   shallRenderConnection() {
     const { connectionType } = this.props.debugTargetData;
-    const renderableTypes = [CONNECTION_TYPES.USB, CONNECTION_TYPES.NETWORK];
+    const renderableTypes = [CONNECTION_TYPES.NETWORK];
 
     return renderableTypes.includes(connectionType);
   }

@@ -25,7 +25,6 @@ function getAllRuntimes(runtimesState) {
   return [
     ...runtimesState.networkRuntimes,
     ...runtimesState.thisFirefoxRuntimes,
-    ...runtimesState.usbRuntimes,
   ];
 }
 exports.getAllRuntimes = getAllRuntimes;

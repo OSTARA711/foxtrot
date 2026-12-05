@@ -30,20 +30,13 @@ about-debugging-sidebar-this-firefox =
 about-debugging-sidebar-setup =
   .name = Setup
 
-# Text displayed in the about:debugging sidebar when USB devices discovery is enabled.
-about-debugging-sidebar-usb-enabled = USB enabled
-
-# Text displayed in the about:debugging sidebar when USB devices discovery is disabled
-# (for instance because the mandatory ADB extension is not installed).
-about-debugging-sidebar-usb-disabled = USB disabled
-
 # Connection status (connected) for runtime items in the sidebar
 aboutdebugging-sidebar-runtime-connection-status-connected = Connected
 # Connection status (disconnected) for runtime items in the sidebar
 aboutdebugging-sidebar-runtime-connection-status-disconnected = Disconnected
 
-# Text displayed in the about:debugging sidebar when no device was found.
-about-debugging-sidebar-no-devices = No devices discovered
+# Text displayed in the about:debugging sidebar when no network runtime was found.
+about-debugging-sidebar-no-devices = No network runtimes configured
 
 # Text displayed in buttons found in sidebar items representing remote runtimes.
 # Clicking on the button will attempt to connect to the runtime.
@@ -62,21 +55,6 @@ about-debugging-sidebar-item-connect-button-connection-not-responding = Connecti
 # Text displayed as connection error in sidebar item when the connection has timed out.
 about-debugging-sidebar-item-connect-button-connection-timeout = Connection timed out
 
-# Text displayed in sidebar items for remote devices where a compatible browser (eg
-# Firefox) has not been detected yet. Typically, Android phones connected via USB with
-# USB debugging enabled, but where Firefox is not started.
-about-debugging-sidebar-runtime-item-waiting-for-browser = Waiting for browser…
-
-# Text displayed in sidebar items for remote devices that have been disconnected from the
-# computer.
-about-debugging-sidebar-runtime-item-unplugged = Unplugged
-
-# Title for runtime sidebar items that are related to a specific device (USB, WiFi).
-# Variables:
-#   $displayName (string) - Displayed name
-#   $deviceName (string) - Name of the device
-about-debugging-sidebar-runtime-item-name =
-  .title = { $displayName } ({ $deviceName })
 # Title for runtime sidebar items where we cannot get device information (network
 # locations).
 # Variables:
@@ -93,64 +71,19 @@ about-debugging-sidebar-support = Debugging Support
 about-debugging-sidebar-support-icon =
   .alt = Help icon
 
-# Text displayed in a sidebar button to refresh the list of USB devices. Clicking on it
-# will attempt to update the list of devices displayed in the sidebar.
-about-debugging-refresh-usb-devices-button = Refresh devices
-
 # Setup Page strings
 
 # Title of the Setup page.
 about-debugging-setup-title = Setup
 
 # Introduction text in the Setup page to explain how to configure remote debugging.
-about-debugging-setup-intro = Configure the connection method you wish to remotely debug your device with.
+about-debugging-setup-intro = Add a network location to remotely debug a runtime.
 
 # Explanatory text in the Setup page about what the 'This Firefox' page is for
 about-debugging-setup-this-firefox2 = Use <a>{ about-debugging-this-firefox-runtime-name }</a> to debug extensions and service workers on this version of { -brand-shorter-name }.
 
 # Title of the heading Connect section of the Setup page.
-about-debugging-setup-connect-heading = Connect a Device
-
-# USB section of the Setup page
-about-debugging-setup-usb-title = USB
-
-# Explanatory text displayed in the Setup page when USB debugging is disabled
-about-debugging-setup-usb-disabled = Enabling this will download and add the required Android USB debugging components to { -brand-shorter-name }.
-
-# Text of the button displayed in the USB section of the setup page when USB debugging is disabled.
-# Clicking on it will download components needed to debug USB Devices remotely.
-about-debugging-setup-usb-enable-button = Enable USB Devices
-
-# Text of the button displayed in the USB section of the setup page when USB debugging is enabled.
-about-debugging-setup-usb-disable-button = Disable USB Devices
-
-# Text of the button displayed in the USB section of the setup page while USB debugging
-# components are downloaded and installed.
-about-debugging-setup-usb-updating-button = Updating…
-
-# USB section of the Setup page (USB status)
-about-debugging-setup-usb-status-enabled = Enabled
-about-debugging-setup-usb-status-disabled = Disabled
-about-debugging-setup-usb-status-updating = Updating…
-
-# USB section step by step guide
-about-debugging-setup-usb-step-enable-dev-menu2 = Enable Developer menu on your Android device.
-
-# USB section step by step guide
-about-debugging-setup-usb-step-enable-debug2 = Enable USB Debugging in the Android Developer Menu.
-
-# USB section step by step guide
-about-debugging-setup-usb-step-enable-file-transfer = Enable file transfer and ensure that your device is not in charging-only mode.
-
-# USB section step by step guide
-about-debugging-setup-usb-step-enable-debug-firefox2 = Enable USB Debugging in Firefox on the Android device.
-
-# USB section step by step guide
-about-debugging-setup-usb-step-plug-device = Connect the Android device to your computer.
-
-# Text shown in the USB section of the setup page with a link to troubleshoot connection errors.
-# The link goes to https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/index.html#connecting-to-a-remote-device
-about-debugging-setup-usb-troubleshoot = Problems connecting to the USB device? <a>Troubleshoot</a>
+about-debugging-setup-connect-heading = Connect a Runtime
 
 # Network section of the Setup page
 about-debugging-setup-network =
@@ -230,10 +163,6 @@ about-debugging-runtime-service-workers-not-compatible = Your browser configurat
 # { $runtimeVersion } is the version of the remote browser (for instance "67.0a1")
 # { $minVersion } is the minimum version that is compatible with the current Firefox instance (same format)
 about-debugging-browser-version-too-old = The connected browser has an old version ({ $runtimeVersion }). The minimum supported version is ({ $minVersion }). This is an unsupported setup and may cause DevTools to fail. Please update the connected browser. <a>Troubleshooting</a>
-
-# Dedicated message for a backward compatibility issue that occurs when connecting:
-# from Fx 70+ to the old Firefox for Android (aka Fennec) which uses Fx 68.
-about-debugging-browser-version-too-old-fennec = This version of Firefox cannot debug Firefox for Android (68). We recommend installing Firefox for Android Nightly on your phone for testing. <a>More details</a>
 
 # This string is displayed in the runtime page if the remote browser version is too recent.
 # "Troubleshooting" link points to https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/

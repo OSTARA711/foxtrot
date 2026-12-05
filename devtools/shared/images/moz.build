@@ -6,7 +6,6 @@
 
 DevToolsModules(
     "alert-small.svg",
-    "command-pick-remote-touch.svg",
     "command-pick.svg",
     "error-small.svg",
     "info-small.svg",

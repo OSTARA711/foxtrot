@@ -5,7 +5,6 @@
 DevToolsModules(
     "ConnectPage.js",
     "ConnectSection.js",
-    "ConnectSteps.js",
     "NetworkLocationsForm.js",
     "NetworkLocationsList.js",
 )

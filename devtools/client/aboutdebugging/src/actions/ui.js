@@ -5,14 +5,6 @@
 "use strict";
 
 const {
-  ADB_ADDON_INSTALL_START,
-  ADB_ADDON_INSTALL_SUCCESS,
-  ADB_ADDON_INSTALL_FAILURE,
-  ADB_ADDON_UNINSTALL_START,
-  ADB_ADDON_UNINSTALL_SUCCESS,
-  ADB_ADDON_UNINSTALL_FAILURE,
-  ADB_ADDON_STATUS_UPDATED,
-  ADB_READY_UPDATED,
   DEBUG_TARGET_COLLAPSIBILITY_UPDATED,
   HIDE_PROFILER_DIALOG,
   NETWORK_LOCATIONS_UPDATE_FAILURE,
@@ -25,17 +17,9 @@ const {
   SELECTED_RUNTIME_ID_UPDATED,
   SHOW_PROFILER_DIALOG,
   SWITCH_PROFILER_CONTEXT,
-  USB_RUNTIMES_SCAN_START,
-  USB_RUNTIMES_SCAN_SUCCESS,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
 
 const NetworkLocationsModule = require("resource://devtools/client/aboutdebugging/src/modules/network-locations.js");
-const {
-  adbAddon,
-} = require("resource://devtools/client/shared/remote-debugging/adb/adb-addon.js");
-const {
-  refreshUSBRuntimes,
-} = require("resource://devtools/client/aboutdebugging/src/modules/usb-runtimes.js");
 
 const Actions = require("resource://devtools/client/aboutdebugging/src/actions/index.js");
 
@@ -124,14 +108,6 @@ function hideProfilerDialog() {
   return { type: HIDE_PROFILER_DIALOG };
 }
 
-function updateAdbAddonStatus(adbAddonStatus) {
-  return { type: ADB_ADDON_STATUS_UPDATED, adbAddonStatus };
-}
-
-function updateAdbReady(isAdbReady) {
-  return { type: ADB_READY_UPDATED, isAdbReady };
-}
-
 function updateNetworkLocations(locations) {
   return async ({ dispatch }) => {
     dispatch({ type: NETWORK_LOCATIONS_UPDATE_START });
@@ -144,59 +120,13 @@ function updateNetworkLocations(locations) {
   };
 }
 
-function installAdbAddon() {
-  return async ({ dispatch }) => {
-    dispatch({ type: ADB_ADDON_INSTALL_START });
-
-    try {
-      // "aboutdebugging" will be forwarded to telemetry as the installation source
-      // for the addon.
-      await adbAddon.install("about:debugging");
-      dispatch({ type: ADB_ADDON_INSTALL_SUCCESS });
-    } catch (e) {
-      dispatch({ type: ADB_ADDON_INSTALL_FAILURE, error: e });
-    }
-  };
-}
-
-function uninstallAdbAddon() {
-  return async ({ dispatch }) => {
-    dispatch({ type: ADB_ADDON_UNINSTALL_START });
-
-    try {
-      await adbAddon.uninstall();
-      dispatch({ type: ADB_ADDON_UNINSTALL_SUCCESS });
-    } catch (e) {
-      dispatch({ type: ADB_ADDON_UNINSTALL_FAILURE, error: e });
-    }
-  };
-}
-
-function scanUSBRuntimes() {
-  return async ({ dispatch, getState }) => {
-    // do not re-scan if we are already doing it
-    if (getState().ui.isScanningUsb) {
-      return;
-    }
-
-    dispatch({ type: USB_RUNTIMES_SCAN_START });
-    await refreshUSBRuntimes();
-    dispatch({ type: USB_RUNTIMES_SCAN_SUCCESS });
-  };
-}
-
 module.exports = {
   addNetworkLocation,
   hideProfilerDialog,
-  installAdbAddon,
   removeNetworkLocation,
-  scanUSBRuntimes,
   selectPage,
   showProfilerDialog,
   switchProfilerContext,
-  uninstallAdbAddon,
-  updateAdbAddonStatus,
-  updateAdbReady,
   updateDebugTargetCollapsibility,
   updateNetworkLocations,
 };

@@ -9,11 +9,9 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const USB_RUNTIME = {
-  id: "runtime-id-1",
-  deviceName: "Device A",
+const NETWORK_RUNTIME = {
+  id: "localhost:6080",
   name: "Runtime 1",
-  shortName: "R1",
 };
 
 /**
@@ -28,7 +26,7 @@ add_task(async function testSuccessfulConnectionAttempt() {
   const { doc, mocks, runtimeId, sessionId, tab } =
     await setupConnectionAttemptTest();
 
-  await connectToRuntime(USB_RUNTIME.deviceName, doc);
+  await connectToRuntime(NETWORK_RUNTIME.id, doc);
 
   const connectionEvents = checkTelemetryEvents(
     [
@@ -47,7 +45,7 @@ add_task(async function testSuccessfulConnectionAttempt() {
 
   checkConnectionId(connectionEvents);
 
-  await removeUsbRuntime(USB_RUNTIME, mocks, doc);
+  await removeNetworkRuntime(NETWORK_RUNTIME, mocks, doc);
   await removeTab(tab);
 });
 
@@ -61,15 +59,15 @@ add_task(async function testFailedConnectionAttempt() {
   info(
     "Try to connect to the runtime and wait for the connection error message"
   );
-  const usbRuntimeSidebarItem = findSidebarItemByText(
-    USB_RUNTIME.deviceName,
+  const networkRuntimeSidebarItem = findSidebarItemByText(
+    NETWORK_RUNTIME.id,
     doc
   );
   const connectButton =
-    usbRuntimeSidebarItem.querySelector(".qa-connect-button");
+    networkRuntimeSidebarItem.querySelector(".qa-connect-button");
   connectButton.click();
   await waitUntil(() =>
-    usbRuntimeSidebarItem.querySelector(".qa-connection-error")
+    networkRuntimeSidebarItem.querySelector(".qa-connection-error")
   );
 
   const connectionEvents = checkTelemetryEvents(
@@ -88,7 +86,7 @@ add_task(async function testFailedConnectionAttempt() {
 
   checkConnectionId(connectionEvents);
 
-  await removeUsbRuntime(USB_RUNTIME, mocks, doc);
+  await removeNetworkRuntime(NETWORK_RUNTIME, mocks, doc);
   await removeTab(tab);
 });
 
@@ -117,19 +115,19 @@ add_task(async function testPendingConnectionAttempt() {
   };
 
   info("Click on the connect button and wait for the warning message");
-  const usbRuntimeSidebarItem = findSidebarItemByText(
-    USB_RUNTIME.deviceName,
+  const networkRuntimeSidebarItem = findSidebarItemByText(
+    NETWORK_RUNTIME.id,
     doc
   );
   const connectButton =
-    usbRuntimeSidebarItem.querySelector(".qa-connect-button");
+    networkRuntimeSidebarItem.querySelector(".qa-connect-button");
   connectButton.click();
   await waitUntil(() => doc.querySelector(".qa-connection-not-responding"));
 
   info("Resume the connection and wait for the connection to succeed");
   resumeConnection();
   await waitUntil(
-    () => !usbRuntimeSidebarItem.querySelector(".qa-connect-button")
+    () => !networkRuntimeSidebarItem.querySelector(".qa-connect-button")
   );
 
   const connectionEvents = checkTelemetryEvents(
@@ -152,7 +150,7 @@ add_task(async function testPendingConnectionAttempt() {
   ).filter(({ method }) => method === "connection_attempt");
   checkConnectionId(connectionEvents);
 
-  await removeUsbRuntime(USB_RUNTIME, mocks, doc);
+  await removeNetworkRuntime(NETWORK_RUNTIME, mocks, doc);
   await removeTab(tab);
 });
 
@@ -173,15 +171,15 @@ add_task(async function testCancelledConnectionAttempt() {
   };
 
   info("Click on the connect button and wait for the error message");
-  const usbRuntimeSidebarItem = findSidebarItemByText(
-    USB_RUNTIME.deviceName,
+  const networkRuntimeSidebarItem = findSidebarItemByText(
+    NETWORK_RUNTIME.id,
     doc
   );
   const connectButton =
-    usbRuntimeSidebarItem.querySelector(".qa-connect-button");
+    networkRuntimeSidebarItem.querySelector(".qa-connect-button");
   connectButton.click();
   await waitUntil(() =>
-    usbRuntimeSidebarItem.querySelector(".qa-connection-timeout")
+    networkRuntimeSidebarItem.querySelector(".qa-connection-timeout")
   );
 
   const connectionEvents = checkTelemetryEvents(
@@ -203,7 +201,7 @@ add_task(async function testCancelledConnectionAttempt() {
   ).filter(({ method }) => method === "connection_attempt");
   checkConnectionId(connectionEvents);
 
-  await removeUsbRuntime(USB_RUNTIME, mocks, doc);
+  await removeNetworkRuntime(NETWORK_RUNTIME, mocks, doc);
   await removeTab(tab);
 });
 
@@ -225,13 +223,13 @@ function checkConnectionId(connectionEvents) {
 // Small helper to create the expected event extras object for connection_attempt events
 function getEventExtras(status, runtimeId) {
   return {
-    connection_type: "usb",
+    connection_type: "network",
     runtime_id: runtimeId,
     status,
   };
 }
 
-// Open about:debugging, setup telemetry, mocks and create a mocked USB runtime.
+// Open about:debugging, setup telemetry, and create a mocked network runtime.
 async function setupConnectionAttemptTest() {
   const mocks = new Mocks();
   setupTelemetryTest();
@@ -241,20 +239,14 @@ async function setupConnectionAttemptTest() {
   const sessionId = getOpenEventSessionId();
   ok(!isNaN(sessionId), "Open event has a valid session id");
 
-  mocks.createUSBRuntime(USB_RUNTIME.id, {
-    deviceName: USB_RUNTIME.deviceName,
-    name: USB_RUNTIME.name,
-    shortName: USB_RUNTIME.shortName,
+  mocks.createNetworkRuntime(NETWORK_RUNTIME.id, {
+    name: NETWORK_RUNTIME.name,
   });
-  mocks.emitUSBUpdate();
 
   info("Wait for the runtime to appear in the sidebar");
-  await waitUntil(() => findSidebarItemByText(USB_RUNTIME.shortName, document));
+  await waitUntil(() => findSidebarItemByText(NETWORK_RUNTIME.id, document));
   const evts = checkTelemetryEvents(
-    [
-      { method: "device_added", extras: {} },
-      { method: "runtime_added", extras: {} },
-    ],
+    [{ method: "runtime_added", extras: {} }],
     sessionId
   );
 
@@ -263,12 +255,7 @@ async function setupConnectionAttemptTest() {
   return { doc: document, mocks, runtimeId, sessionId, tab };
 }
 
-async function removeUsbRuntime(runtime, mocks, doc) {
+async function removeNetworkRuntime(runtime, mocks, doc) {
   mocks.removeRuntime(runtime.id);
-  mocks.emitUSBUpdate();
-  await waitUntil(
-    () =>
-      !findSidebarItemByText(runtime.name, doc) &&
-      !findSidebarItemByText(runtime.shortName, doc)
-  );
+  await waitUntil(() => !findSidebarItemByText(runtime.id, doc));
 }
