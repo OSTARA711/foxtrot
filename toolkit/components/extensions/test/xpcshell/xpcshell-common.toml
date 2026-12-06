@@ -536,7 +536,6 @@ skip-if = ["os == 'android'"]
 skip-if = ["os == 'android' && debug"]
 
 ["test_ext_storage_content_sync.js"]
-skip-if = ["os == 'android'"] # Bug 1625257 - support non-Kinto storage.sync on Android
 
 ["test_ext_storage_content_sync_kinto.js"]
 skip-if = ["os == 'android' && debug"]
@@ -571,7 +570,6 @@ skip-if = [
 ["test_ext_storage_session.js"]
 
 ["test_ext_storage_sync.js"]
-skip-if = ["os == 'android'"] # Bug 1625257 - support non-Kinto storage.sync on Android
 
 ["test_ext_storage_sync_kinto.js"]
 skip-if = [
