@@ -53,7 +53,6 @@ gecko_metrics = [
     "ipc/metrics.yaml",
     "js/xpconnect/metrics.yaml",
     "layout/base/metrics.yaml",
-    "mobile/shared/modules/geckoview/metrics.yaml",
     "modules/libjar/metrics.yaml",
     "modules/libpref/metrics.yaml",
     "netwerk/cache2/metrics.yaml",

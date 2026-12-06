@@ -34,10 +34,6 @@ def convert_yaml_path_to_header_name(filepath):
     if len(path_components) > 2 and path_components[0] == "modules":
         path_components.pop(0)
 
-    # MobileSharedModulesGeckoviewMetrics -> GeckoviewMetrics
-    if filepath.startswith("mobile/shared/modules/") and len(path_components) > 4:
-        path_components = ["geckoview", "metrics"]
-
     path_components = "_".join(path_components).split("_")
     return "".join(
         [

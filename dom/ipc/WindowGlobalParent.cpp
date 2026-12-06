@@ -37,7 +37,7 @@
 #include "mozilla/glean/DomMediaMetrics.h"
 #include "mozilla/glean/DomUseCounterMetrics.h"
 #include "mozilla/glean/NetwerkProtocolHttpMetrics.h"
-#include "mozilla/glean/GeckoviewMetrics.h"
+#include "mozilla/glean/DomMetrics.h"
 #include "mozilla/glean/CaptchadetectionMetrics.h"
 #include "mozilla/Components.h"
 #include "mozilla/IdentityCredentialRequestManager.h"
@@ -239,7 +239,7 @@ void WindowGlobalParent::OriginCounter::UpdateSiteOriginsFrom(
 }
 
 void WindowGlobalParent::OriginCounter::Accumulate() {
-  mozilla::glean::geckoview::per_document_site_origins.AccumulateSingleSample(
+  mozilla::glean::dom::per_document_site_origins.AccumulateSingleSample(
       mMaxOrigins);
 
   mMaxOrigins = 0;
