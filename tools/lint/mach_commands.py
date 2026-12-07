@@ -8,7 +8,6 @@ import os
 
 from mach.decorators import Command, CommandArgument
 from mozbuild.base import BuildEnvironmentNotFoundException
-from mozbuild.base import MachCommandConditions as conditions
 
 here = os.path.abspath(os.path.dirname(__file__))
 EXCLUSION_FILES = [
@@ -24,7 +23,6 @@ if os.path.exists(thunderbird_excludes):
 GLOBAL_EXCLUDES = ["**/node_modules", "tools/lint/test/files", ".hg", ".git"]
 
 VALID_FORMATTERS = {"black", "clang-format", "eslint", "rustfmt"}
-VALID_ANDROID_FORMATTERS = {"android-format"}
 
 # Code-review bot must index issues from the whole codebase when pushing
 # to autoland or try repositories. In such cases, output warnings in the
@@ -195,8 +193,6 @@ def format_files(command_context, paths, extra_args=[], **kwargs):
     linters = kwargs["linters"]
 
     formatters = VALID_FORMATTERS
-    if conditions.is_android(command_context):
-        formatters |= VALID_ANDROID_FORMATTERS
 
     if not linters:
         linters = formatters

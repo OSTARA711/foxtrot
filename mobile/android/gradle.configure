@@ -82,35 +82,6 @@ def gradle_android_build_config():
 
 
 @depends(gradle_android_build_config)
-def gradle_android_intermediates_folder(build_config):
-    """Path to intermediates classes folder."""
-
-    def uncapitalize(s):
-        if s:
-            return s[0].lower() + s[1:]
-        else:
-            return s
-
-    def capitalize(s):
-        # str.capitalize lower cases trailing letters.
-        if s:
-            return s[0].upper() + s[1:]
-        else:
-            return s
-
-    buildType = uncapitalize(build_config.geckoview.variant.buildType)
-
-    return "gradle/build/mobile/android/geckoview/intermediates/javac/{}".format(
-        buildType,
-    )
-
-
-set_config(
-    "GRADLE_ANDROID_GECKOVIEW_APILINT_FOLDER", gradle_android_intermediates_folder
-)
-
-
-@depends(gradle_android_build_config)
 def gradle_android_geckoview_test_runner_bundle(build_config):
     """Path to intermediates classes folder."""
 
@@ -237,19 +208,6 @@ set_config("GRADLE_ANDROID_TEST_TASKS", gradle_android_test_tasks)
 
 
 @depends(gradle_android_build_config)
-def gradle_android_lint_tasks(build_config):
-    """Gradle tasks run by |mach android lint|."""
-    return [
-        "geckoview:lint{geckoview.variant.name}".format(
-            geckoview=build_config.geckoview
-        ),
-    ]
-
-
-set_config("GRADLE_ANDROID_LINT_TASKS", gradle_android_lint_tasks)
-
-
-@depends(gradle_android_build_config)
 def gradle_android_api_lint_tasks(build_config):
     """Gradle tasks run by |mach android api-lint|."""
     # --no-configuration-cache will be removed in bug 1950099
@@ -264,11 +222,6 @@ def gradle_android_api_lint_tasks(build_config):
 set_config("GRADLE_ANDROID_API_LINT_TASKS", gradle_android_api_lint_tasks)
 
 
-set_config(
-    "GRADLE_ANDROID_FORMAT_LINT_FIX_TASKS", ["spotlessJavaApply", "spotlessKotlinApply"]
-)
-
-
 @dependable
 def gradle_android_format_lint_check_tasks():
     return ["spotlessJavaCheck", "spotlessKotlinCheck"]
@@ -277,19 +230,6 @@ def gradle_android_format_lint_check_tasks():
 set_config(
     "GRADLE_ANDROID_FORMAT_LINT_CHECK_TASKS", gradle_android_format_lint_check_tasks
 )
-
-set_config(
-    "GRADLE_ANDROID_FORMAT_LINT_FOLDERS",
-    [
-        "mobile/android/annotations",
-        "mobile/android/geckoview",
-        "mobile/android/geckoview_example",
-        "mobile/android/test_runner",
-        "mobile/android/examples/messaging_example",
-        "mobile/android/examples/port_messaging_example",
-    ],
-)
-
 
 @depends(gradle_android_build_config)
 def gradle_android_checkstyle_tasks(build_config):
@@ -302,29 +242,6 @@ def gradle_android_checkstyle_tasks(build_config):
 
 
 set_config("GRADLE_ANDROID_CHECKSTYLE_TASKS", gradle_android_checkstyle_tasks)
-
-
-@depends(gradle_android_build_config)
-def gradle_android_checkstyle_output_files(build_config):
-    def uncapitalize(s):
-        if s:
-            return s[0].lower() + s[1:]
-        else:
-            return s
-
-    variant = uncapitalize(build_config.geckoview.variant.name)
-
-    """Output folder for checkstyle"""
-    return [
-        "gradle/build/mobile/android/geckoview/reports/checkstyle/{}.xml".format(
-            variant
-        ),
-    ]
-
-
-set_config(
-    "GRADLE_ANDROID_CHECKSTYLE_OUTPUT_FILES", gradle_android_checkstyle_output_files
-)
 
 
 option(
@@ -459,31 +376,6 @@ def gradle_android_geckoview_docs_archive_tasks(build_config):
 set_config(
     "GRADLE_ANDROID_GECKOVIEW_DOCS_ARCHIVE_TASKS",
     gradle_android_geckoview_docs_archive_tasks,
-)
-
-
-@depends(gradle_android_build_config)
-def gradle_android_geckoview_docs_output_files(build_config):
-    """Output files for GeckoView javadoc."""
-
-    def uncapitalize(s):
-        if s:
-            return s[0].lower() + s[1:]
-        else:
-            return s
-
-    variant = uncapitalize(build_config.geckoview.variant.name)
-
-    return [
-        "gradle/build/mobile/android/geckoview/reports/javadoc-results-{}.json".format(
-            variant
-        ),
-    ]
-
-
-set_config(
-    "GRADLE_ANDROID_GECKOVIEW_DOCS_OUTPUT_FILES",
-    gradle_android_geckoview_docs_output_files,
 )
 
 

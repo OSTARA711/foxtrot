@@ -16,16 +16,6 @@ from mach.decorators import Command, CommandArgument, SubCommand
 from mozbuild.base import MachCommandConditions as conditions
 from mozbuild.shellutil import split as shell_split
 
-# Mach's conditions facility doesn't support subcommands.  Print a
-# deprecation message ourselves instead.
-LINT_DEPRECATION_MESSAGE = """
-Android lints are now integrated with mozlint.  Instead of
-`mach android {api-lint,checkstyle,lint,test}`, run
-`mach lint --linter android-{api-lint,checkstyle,lint,test}`.
-Or run `mach lint`.
-"""
-
-
 # NOTE python/mach/mach/commands/commandinfo.py references this function
 #      by name. If this function is renamed or removed, that file should
 #      be updated accordingly as well.
@@ -79,50 +69,6 @@ def export(command_context, inputs, args):
     )
 
     return ret
-
-
-@SubCommand(
-    "android",
-    "api-lint",
-    """Run Android api-lint.
-REMOVED/DEPRECATED: Use 'mach lint --linter android-api-lint'.""",
-)
-def android_apilint_REMOVED(command_context):
-    print(LINT_DEPRECATION_MESSAGE)
-    return 1
-
-
-@SubCommand(
-    "android",
-    "test",
-    """Run Android test.
-REMOVED/DEPRECATED: Use 'mach lint --linter android-test'.""",
-)
-def android_test_REMOVED(command_context):
-    print(LINT_DEPRECATION_MESSAGE)
-    return 1
-
-
-@SubCommand(
-    "android",
-    "lint",
-    """Run Android lint.
-REMOVED/DEPRECATED: Use 'mach lint --linter android-lint'.""",
-)
-def android_lint_REMOVED(command_context):
-    print(LINT_DEPRECATION_MESSAGE)
-    return 1
-
-
-@SubCommand(
-    "android",
-    "checkstyle",
-    """Run Android checkstyle.
-REMOVED/DEPRECATED: Use 'mach lint --linter android-checkstyle'.""",
-)
-def android_checkstyle_REMOVED(command_context):
-    print(LINT_DEPRECATION_MESSAGE)
-    return 1
 
 
 @SubCommand(

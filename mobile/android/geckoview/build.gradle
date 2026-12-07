@@ -2,8 +2,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-import groovy.json.JsonOutput
-
 apply plugin: 'com.android.library'
 apply plugin: 'checkstyle'
 
@@ -259,59 +257,13 @@ android.libraryVariants.all { variant ->
         files(classpathFilesProvider.get())
     }
 
-    def androidLintProperty = project.provider { project.hasProperty('android-lint') }
-
     def javadoc = task "javadoc${name.capitalize()}"(type: Javadoc) {
         failOnError = false
         description = "Generate Javadoc for build variant $name"
         destinationDir = new File(destinationDir, variant.baseName)
 
-        // The javadoc task will not re-run if the previous run is still up-to-date,
-        // this is a problem for the javadoc lint, which needs to read the output of the task
-        // to determine if there are warnings or errors. To force that we pass a -Pandroid-lint
-        // parameter to all lints that can be used here to force running the task every time.
-
-        outputs.upToDateWhen {
-            !androidLintProperty.get()
-        }
-
         doFirst {
             classpath = classpathFilesProviderFiles.get()
-        }
-
-        def results = []
-        def listener = {
-            if (!it.toLowerCase().contains("warning:") && !it.toLowerCase().contains("error:")) {
-              // Likely not an error or a warning
-              return
-            }
-            // Like '/abs/path/to/topsrcdir/mobile/android/geckoview/src/main/java/org/mozilla/geckoview/ContentBlocking.java:480: warning: no @return'
-            def matches = (it =~ /(.+):(\d+):.*(warning|error)(.*)/)
-            if (!matches) {
-                // could not parse, let's add it anyway since it's a warning or error
-                results << [path: "parsing-failed", lineno: 0, level: "error", message: it]
-                return
-            }
-            def (_, file, line, level, message) = matches[0]
-            results << [path: file, lineno: line, level: level, message: message]
-        } as StandardOutputListener
-
-        doFirst {
-            logging.addStandardErrorListener(listener)
-        }
-
-        def reportsDir = file("$buildDir/reports")
-        def reportsJsonFile = file("$buildDir/reports/javadoc-results-${name}.json")
-
-        doLast {
-            logging.removeStandardErrorListener(listener)
-
-            // We used to treat Javadoc warnings as errors here; now we rely on the
-            // `android-javadoc` linter to fail in the face of Javadoc warnings.
-            def resultsJson = JsonOutput.toJson(results)
-
-            reportsDir.mkdirs()
-            reportsJsonFile.write(resultsJson)
         }
 
         source = variant.sourceSets.collect({ it.java.srcDirs })
