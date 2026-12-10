@@ -2,7 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-use crate::android::{AndroidError, AndroidHandler};
 use crate::capabilities::{FirefoxOptions, ProfileType};
 use crate::logging;
 use crate::prefs;
@@ -22,8 +21,6 @@ use webdriver::error::{ErrorStatus, WebDriverError, WebDriverResult};
 #[allow(clippy::large_enum_variant)]
 pub(crate) enum Browser {
     Local(LocalBrowser),
-    Remote(RemoteBrowser),
-
     /// An existing browser instance not controlled by GeckoDriver
     Existing(u16),
 }
@@ -32,7 +29,6 @@ impl Browser {
     pub(crate) fn close(self, wait_for_shutdown: bool) -> WebDriverResult<()> {
         match self {
             Browser::Local(x) => x.close(wait_for_shutdown),
-            Browser::Remote(x) => x.close(),
             Browser::Existing(_) => Ok(()),
         }
     }
@@ -40,7 +36,6 @@ impl Browser {
     pub(crate) fn marionette_port(&mut self) -> WebDriverResult<Option<u16>> {
         match self {
             Browser::Local(x) => x.marionette_port(),
-            Browser::Remote(x) => x.marionette_port(),
             Browser::Existing(x) => Ok(Some(*x)),
         }
     }
@@ -48,7 +43,6 @@ impl Browser {
     pub(crate) fn update_marionette_port(&mut self, port: u16) {
         match self {
             Browser::Local(x) => x.update_marionette_port(port),
-            Browser::Remote(x) => x.update_marionette_port(port),
             Browser::Existing(x) => {
                 if port != *x {
                     error!(
@@ -62,16 +56,6 @@ impl Browser {
     pub(crate) fn create_file(&self, content: &[u8]) -> WebDriverResult<String> {
         let addon_file = format!("addon-{}.xpi", Uuid::new_v4());
         match self {
-            Browser::Remote(x) => {
-                let path = x.push_file(content, &addon_file).map_err(|e| {
-                    WebDriverError::new(
-                        ErrorStatus::UnknownError,
-                        format!("Failed to create an addon file: {}", e),
-                    )
-                })?;
-
-                Ok(path)
-            }
             Browser::Local(_) | Browser::Existing(_) => {
                 let path = env::temp_dir().as_path().join(addon_file);
                 let mut xpi_file = fs::File::create(&path).map_err(|e| {
@@ -263,92 +247,6 @@ fn read_marionette_port(profile_path: &Path) -> Option<u16> {
         warn!("Failed fo convert {} to u16", &port_str);
     }
     port
-}
-
-#[derive(Debug)]
-/// A remote instance, running on a (target) Android device.
-pub(crate) struct RemoteBrowser {
-    pub(crate) handler: AndroidHandler,
-    marionette_port: u16,
-    prefs_backup: Option<PrefsBackup>,
-}
-
-impl RemoteBrowser {
-    pub(crate) fn new(
-        options: FirefoxOptions,
-        marionette_port: u16,
-        websocket_port: Option<u16>,
-        system_access: bool,
-        profile_root: Option<&Path>,
-    ) -> WebDriverResult<RemoteBrowser> {
-        let android_options = options.android.unwrap();
-
-        let handler = AndroidHandler::new(
-            &android_options,
-            marionette_port,
-            system_access,
-            websocket_port,
-        )?;
-
-        // Profile management.
-        let (mut profile, is_custom_profile) = match options.profile {
-            ProfileType::Named => {
-                return Err(WebDriverError::new(
-                    ErrorStatus::SessionNotCreated,
-                    "Cannot use a named profile on Android",
-                ));
-            }
-            ProfileType::Path(x) => (x, true),
-            ProfileType::Temporary => (Profile::new(profile_root)?, false),
-        };
-
-        let prefs_backup = set_prefs(
-            handler.marionette_target_port,
-            &mut profile,
-            is_custom_profile,
-            options.prefs,
-            false,
-        )
-        .map_err(|e| {
-            WebDriverError::new(
-                ErrorStatus::SessionNotCreated,
-                format!("Failed to set preferences: {}", e),
-            )
-        })?;
-
-        handler.prepare(&profile, options.args, options.env.unwrap_or_default())?;
-
-        handler.launch()?;
-
-        Ok(RemoteBrowser {
-            handler,
-            marionette_port,
-            prefs_backup,
-        })
-    }
-
-    fn close(self) -> WebDriverResult<()> {
-        self.handler.force_stop()?;
-
-        // Restoring the prefs if the browser fails to stop perhaps doesn't work anyway
-        if let Some(prefs_backup) = self.prefs_backup {
-            prefs_backup.restore();
-        };
-
-        Ok(())
-    }
-
-    fn marionette_port(&mut self) -> WebDriverResult<Option<u16>> {
-        Ok(Some(self.marionette_port))
-    }
-
-    fn update_marionette_port(&mut self, port: u16) {
-        self.marionette_port = port;
-    }
-
-    fn push_file(&self, content: &[u8], path: &str) -> Result<String, AndroidError> {
-        self.handler.push_as_file(content, path)
-    }
 }
 
 fn set_prefs(

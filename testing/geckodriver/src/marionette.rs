@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-use crate::browser::{Browser, LocalBrowser, RemoteBrowser};
+use crate::browser::{Browser, LocalBrowser};
 use crate::build;
 use crate::capabilities::{FirefoxCapabilities, FirefoxOptions, ProfileType};
 use crate::command::{
@@ -30,7 +30,6 @@ use marionette_rs::webdriver::{
     UserVerificationParameters as MarionetteUserVerificationParameters,
     WebAuthnProtocol as MarionetteWebAuthnProtocol, WindowRect as MarionetteWindowRect,
 };
-use mozdevice::AndroidStorageInput;
 use serde::de::{self, Deserialize, Deserializer};
 use serde::ser::{Serialize, Serializer};
 use serde_json::{Map, Value};
@@ -110,7 +109,6 @@ pub(crate) struct MarionetteSettings {
     /// letting you debug internals.
     pub(crate) jsdebugger: bool,
 
-    pub(crate) android_storage: AndroidStorageInput,
 }
 
 #[derive(Default)]
@@ -162,8 +160,7 @@ impl MarionetteHandler {
                 // If we're launching Firefox Desktop version 95 or later, and there's no port
                 // specified, we can pass 0 as the port and later read it back from
                 // the profile.
-                let can_use_profile: bool = options.android.is_none()
-                    && options.profile != ProfileType::Named
+                let can_use_profile: bool = options.profile != ProfileType::Named
                     && !self.settings.connect_existing
                     && fx_capabilities
                         .browser_version(&capabilities)
@@ -185,31 +182,7 @@ impl MarionetteHandler {
             }
         };
 
-        let websocket_port = if options.use_websocket {
-            Some(self.settings.websocket_port)
-        } else {
-            None
-        };
-
-        let browser = if options.android.is_some() {
-            // TODO: support connecting to running Apps.  There's no real obstruction here,
-            // just some details about port forwarding to work through.  We can't follow
-            // `chromedriver` here since it uses an abstract socket rather than a TCP socket:
-            // see bug 1240830 for thoughts on doing that for Marionette.
-            if self.settings.connect_existing {
-                return Err(WebDriverError::new(
-                    ErrorStatus::SessionNotCreated,
-                    "Cannot connect to an existing Android App yet",
-                ));
-            }
-            Browser::Remote(RemoteBrowser::new(
-                options,
-                marionette_port,
-                websocket_port,
-                self.settings.system_access,
-                self.settings.profile_root.as_deref(),
-            )?)
-        } else if !self.settings.connect_existing {
+        let browser = if !self.settings.connect_existing {
             Browser::Local(LocalBrowser::new(
                 options,
                 marionette_port,
@@ -791,7 +764,7 @@ fn try_convert_to_marionette_message(
             MarionetteWebDriverCommand::DeleteCookies,
         )),
         DeleteSession => match browser {
-            Browser::Local(_) | Browser::Remote(_) => Some(Command::Marionette(
+            Browser::Local(_) => Some(Command::Marionette(
                 marionette_rs::marionette::Command::DeleteSession {
                     flags: vec![AppStatus::eForceQuit],
                 },
@@ -1393,9 +1366,6 @@ impl MarionetteConnection {
                 if let Some(profile_path) = &browser.profile_path {
                     copy_minidumps_files(profile_path.as_path(), Path::new(&save_path))?;
                 }
-            }
-            Browser::Remote(browser) => {
-                browser.handler.copy_minidumps_files(save_path)?;
             }
             Browser::Existing(_) => return Ok(()),
         }
