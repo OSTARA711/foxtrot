@@ -45,7 +45,6 @@ EXCLUSIVE_COMPONENTS = [
     "ios",
     # application
     "firefox",
-    "fenix",
     "focus-android",
     # broad test harness categories
     "awsy",

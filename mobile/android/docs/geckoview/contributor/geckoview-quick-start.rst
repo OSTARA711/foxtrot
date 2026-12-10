@@ -136,20 +136,11 @@ Other tests, such as mochitests, may be ran using:
    ./mach test <path-or-dir-to-test>
 
 
-Core GeckoView lints are:
+For general linting of outgoing changes, run:
 
 ::
 
-   # Will perform general Android specific formatting and linting.
-   ./mach lint -l android-format
-   # Will determine if GeckoView API changes happened, find more info at API documentation below, if changes occurred.
-   ./mach lint --linter android-api-lint
-   # Will perform static analysis and report required changes.
    ./mach lint --warnings --outgoing
-
-For the linters below, add ``--fix`` to the command for the linter to fix the issue automatically.
-Note, using ``--fix`` will make changes. Most commands also accept a specific file or directory to
-speed up linting.
 
 If your patch makes a GeckoView JavaScript module, you should run ESLint:
 
@@ -187,51 +178,29 @@ Updating the changelog and API documentation
 GeckoView is a public API. We carefully document changes so that other
 users of the API can update accordingly.
 
-If the patch has made public API changes, then a new `api.txt` and `CHANGELOG.md` entry will be needed.
-Additionally, a hash is generated to track these changes. This hash, which is also
-sometimes referred to as an API key in this document, is added to the bottom of the changelog.
+To check the public API against the configured ``api.txt`` baseline, run:
 
-The following steps will go through the commands of checking for public API changes,
-generating a new updated `api.txt`, generating a new API hash, and recommendations for a `CHANGELOG.md` entry.
+::
 
+   ./mach gradle geckoview:apiLintDebug
 
-To check whether your patch has altered the API, run the following
-command:
+If the API change is expected, update ``api.txt`` with:
 
-.. code:: bash
+::
 
-   ./mach lint --linter android-api-lint
+   ./mach gradle geckoview:apiUpdateFileDebug
 
-The output of this command will inform you if any changes you have made
-break the existing API. The first run of the command will tell you if there are API changes.
-It will also provide the next command.
-(A second run at the end of the `api.txt` generating process will state the API hash.)
+To get the SHA1 for the current API file, run:
 
-If a change is needed, the next command to preview the expected API changes will be:
+::
 
-.. code:: bash
+   ./mach gradle geckoview:apiChangelogCheckDebug
 
-    ./mach gradle geckoview:apiLintDebug
-
-Running the above command should cause the build to fail and will explain what it detected.
-The next step will generate a new `api.txt` file, which is a running list of public functions.
-
-If the changes look as expected, then it is time to generate `api.txt` by running this command:
-
-.. code:: bash
-
-    ./mach gradlew geckoview:apiUpdateFileDebug
-
-The build should pass this time, and an updated `api.txt` file will be generated for the changes.
-
-Finally, follow the next command to get the API hash for the CHANGELOG:
-
-.. code:: bash
-
-    ./mach lint --linter android-api-lint
-
-In the `CHANGELOG` `file <https://searchfox.org/mozilla-central/source/mobile/android/geckoview/src/main/java/org/mozilla/geckoview/doc-files/CHANGELOG.md>`_.
-at the bottom, swap `[api-version]` with the new hash provided by the linter and add an entry for what changed.
+Use the resulting SHA1 to update the ``[api-version]`` hash at the bottom
+of the GeckoView `CHANGELOG` `file <https://searchfox.org/mozilla-central/source/mobile/android/geckoview/src/main/java/org/mozilla/geckoview/doc-files/CHANGELOG.md>`_,
+alongside an entry describing the API change. After updating the baseline
+and changelog, rerun both ``apiLintDebug`` and ``apiChangelogCheckDebug``
+to verify the result.
 
 The feature and methods should also be documented in the changelog similar to the example below.
 
@@ -262,13 +231,17 @@ To determine the index, take the next index in the list of
 On more complicated features, sometimes it isn't obvious what the URL signature is for the
 CHANGELOG. In that case, create the javadoc locally (instructions below) to confirm the URL paths.
 
-If patch changes are made during review, be sure to re-generate new signatures and API hashes. Generally,
-unstaging `api.txt` is the easiest way to accomplish this.
+If review changes affect the public API, repeat the API check, update
+``api.txt`` if needed, regenerate the hash, and update the changelog.
+Rerun both ``apiLintDebug`` and ``apiChangelogCheckDebug`` to verify.
 
 A special situation is when a patch changing the API may need to be uplifted to an earlier
 branch of mozilla-central, for example, to the beta channel. To do this, follow the usual uplift
 steps and make a version of the patch for uplift that is graphed onto the new target branch and
-rerun the API linter commands and update the CHANGELOG to the release it will be graphed onto.
+repeat the API checks against that target branch. Update that branch's
+``api.txt`` if needed, regenerate its hash, and update its CHANGELOG to the
+release it will be graphed onto. Rerun both ``apiLintDebug`` and
+``apiChangelogCheckDebug`` on the target branch to verify.
 
 Creating JavaDoc Locally
 ~~~~~~~~~~~~~~~~~~~~~~~~

@@ -62,7 +62,6 @@ import config81 from "./mobile/android/.eslintrc.mjs";
 import config82 from "./mobile/android/android-components/components/feature/webcompat-reporter/src/main/assets/extensions/webcompat-reporter/.eslintrc.mjs";
 import config83 from "./mobile/android/examples/messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
 import config84 from "./mobile/android/examples/port_messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
-import config85 from "./mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/syncintegration/.eslintrc.mjs";
 import config86 from "./mobile/android/geckoview/src/androidTest/assets/web_extensions/.eslintrc.mjs";
 import config87 from "./mobile/shared/.eslintrc.mjs";
 import config88 from "./mobile/shared/components/extensions/.eslintrc.mjs";
@@ -228,10 +227,6 @@ export default [
   ...convertConfigurationFile(
     "mobile/android/examples/port_messaging_example/app/src/main/assets/messaging/",
     config84
-  ),
-  ...convertConfigurationFile(
-    "mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/syncintegration/",
-    config85
   ),
   ...convertConfigurationFile(
     "mobile/android/geckoview/src/androidTest/assets/web_extensions/",

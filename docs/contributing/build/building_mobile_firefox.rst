@@ -4,13 +4,6 @@ Firefox for Mobile Devices
 We have several different mobile products aimed at different tasks,
 devices, and audiences:
 
--  Building **Firefox for Android** (codename: fenix). Our general-purpose
-   mobile browser is split into several different artifact layers:
-
-  - `The fenix Android application </mobile/android/fenix.html>`_
-  - `The android-components Android library <https://searchfox.org/mozilla-central/source/mobile/android/android-components>`_
-  - `The GeckoView platform </mobile/android/geckoview>`_
-
 -  `Firefox for iOS <https://github.com/mozilla-mobile/firefox-ios>`_,
    our general-purpose browser for iOS with desktop sync built-in.
 -  Building **Firefox Focus**, our privacy-focused browser for

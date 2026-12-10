@@ -48,8 +48,8 @@ def project_for_ac(test, test_path):
 )
 @CommandArgument(
     "--subproject",
-    default="fenix",
-    choices=["fenix", "focus", "android-components", "ac"],
+    default="focus",
+    choices=["focus", "android-components", "ac"],
     help="Android subproject to run tests for.",
 )
 @CommandArgument(
@@ -60,11 +60,7 @@ def project_for_ac(test, test_path):
 def run_android_test(command_context, subproject, test=None, test_objects=[], **kwargs):
     gradle_command = []
     AC = ("android-components", "ac")
-    if subproject == "fenix":
-        gradle_command = ["testDebug", "testFenixDebugUnitTest"]
-        subdir = os.path.join("mobile", "android", "fenix")
-        test_path = os.path.join(subdir, "app", "src", "test", "java")
-    elif subproject == "focus":
+    if subproject == "focus":
         gradle_command = ["testFocusDebugUnitTest"]
         subdir = os.path.join("mobile", "android", "focus-android")
         test_path = os.path.join(subdir, "app", "src", "test", "java")

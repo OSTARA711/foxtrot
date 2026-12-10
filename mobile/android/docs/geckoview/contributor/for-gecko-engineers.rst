@@ -24,9 +24,8 @@ Who this guide is not for: As mentioned above, if you are not already
 familiar with building Firefox for desktop, you’d likely be better
 served by our general bootstrapping guide. If you are looking to
 contribute to front-end development of one of Mozilla’s Android
-browsers, you’re likely better off starting with their codebase and
-returning here only if actual GeckoView changes are needed. See, for
-example, `Fenix on Mozilla Central <https://searchfox.org/mozilla-central/source/mobile/android/fenix>`_.
+browsers, start with that application's documentation and return here
+if actual GeckoView changes are needed.
 
 What to do if this guide contains bugs or leads you astray: The quickest
 way to get a response is to ask generally on #gv on Mozilla Slack;
@@ -81,8 +80,8 @@ debugging guide <native-debugging.html>`_. Now, using that ``mozconfig`` with
 any modifications you’ve made, simply ``./mach build``. If all goes well, you
 will have successfully built GeckoView.
 
-Installing, Running, and Using in Fenix/AC
-------------------------------------------
+Installing, Running, and Using GeckoView
+----------------------------------------
 
 An (x86-64) emulator is the most common and developer-friendly way of
 contributing to GeckoView in most cases. If you’re going to go this
@@ -123,12 +122,12 @@ JUnit test suite with ``./mach geckoview-junit``. For further examples
 (eg running individual tests, repeating tests, etc.), consult the `quick
 start guide <geckoview-quick-start.html#running-tests-locally>`_.
 
-Fenix and other GV-based Apps
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Other GeckoView-based applications
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If you are working on something for which the GeckoView Example app is
-not sufficient for some reason, you may need to `use your local build of
-GeckoView in one of Mozilla’s GV-based apps like Fenix <geckoview-quick-start.html#include-geckoview-as-a-dependency>`_.
+not sufficient, you may need to `use your local build of GeckoView in
+another GeckoView-based application <geckoview-quick-start.html#include-geckoview-as-a-dependency>`_.
 
 Debugging
 ---------
@@ -139,9 +138,8 @@ Remote Debugging
 To recap a bit of the above, in the GeckoView Example app, remote
 debugging is enabled by default, and your device should show up in your
 desktop browser’s Remote Debugging window with no special effort. For
-Fenix, you can enable remote debugging by opening the three-dot menu and
-toggling ``Remote debugging via USB`` under ``Developer tools``; other
-Mozilla GV-based browsers have similar options.
+other GeckoView-based applications, remote debugging may be available in
+their settings.
 
 Native Debugging
 ~~~~~~~~~~~~~~~~
@@ -156,16 +154,11 @@ In most cases, there shouldn’t be anything out of the ordinary to deal
 with when landing a patch that affects GeckoView; make sure you include
 Android in your ``try`` runs and you should be good. However, if you
 need to alter the GeckoView public API in any way — essentially anything
-that’s exposed as ``public`` in GeckoView Java files — then you’ll find
-that you need to run the API linter and update the change log. To do
-this, first run ``./mach lint --linter android-api-lint`` — if you have
-indeed changed the public API, this will give you a ``gradle`` command
-to run that will give further instructions. GeckoView API changes
-require two reviews from GeckoView team members; you can open it up to
-the team in general by adding ``#geckoview-reviewers`` as a reviewer on
-Phabricator.
+that’s exposed as ``public`` in GeckoView Java files.
+To invoke the configured API-lint Gradle task, run ``./mach gradle geckoview:apiLintDebug``.
+GeckoView API changes require two reviews from GeckoView team members; you
+can open it up to the team in general by adding ``#geckoview-reviewers`` as
+a reviewer on Phabricator.
 
 Recommended Reading
 ~~~~~~~~~~~~~~~~~~~
--  `Translations: Toolkit to Fenix <translations-toolkit-to-fenix.html>`_: Creating
-   a new Android feature using existing JavaScript toolkit code

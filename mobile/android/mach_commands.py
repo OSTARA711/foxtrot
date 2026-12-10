@@ -207,17 +207,6 @@ def android_install_geckoview_example(command_context, args):
     return 0
 
 
-@SubCommand("android", "install-fenix", """Install fenix """)
-@CommandArgument("args", nargs=argparse.REMAINDER)
-def android_install_fenix(command_context, args):
-    gradle(
-        command_context,
-        ["fenix:installFenixDebug"] + args,
-        verbose=True,
-    )
-    return 0
-
-
 @SubCommand("android", "install-focus", """Install focus """)
 @CommandArgument("args", nargs=argparse.REMAINDER)
 def android_install_focus(command_context, args):
@@ -238,17 +227,6 @@ def android_install_geckoview_test_runner(command_context, args):
         command_context,
         command_context.substs["GRADLE_ANDROID_INSTALL_GECKOVIEW_TEST_RUNNER_TASKS"]
         + args,
-        verbose=True,
-    )
-    return 0
-
-
-@SubCommand("android", "installFenixRelease", """Install fenix Release""")
-@CommandArgument("args", nargs=argparse.REMAINDER)
-def android_install_fenix_release(command_context, args):
-    gradle(
-        command_context,
-        ["-p", "mobile/android/fenix", "installFenixRelease"] + args,
         verbose=True,
     )
     return 0

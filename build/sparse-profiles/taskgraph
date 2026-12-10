@@ -110,10 +110,8 @@ path:testing/webdriver
 # for firefox-android
 path:mobile/android/android-components/.buildconfig.yml
 path:mobile/android/focus-android/.buildconfig.yml
-path:mobile/android/fenix/.buildconfig.yml
 path:mobile/android/android-components/gradle/wrapper/gradle-wrapper.properties
 path:mobile/android/focus-android/gradle/wrapper/gradle-wrapper.properties
-path:mobile/android/fenix/gradle/wrapper/gradle-wrapper.properties
 path:mobile/android/android-components/plugins/dependencies/src/main/java/DependenciesPlugin.kt
 path:mobile/android/android-components/plugins/dependencies/src/main/java/ApplicationServices.kt
 path:mobile/android/version.txt

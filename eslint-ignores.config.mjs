@@ -214,7 +214,6 @@ export default [
 
   // Bug 1903138: remaining issues from the firefox-android migration
   "mobile/android/android-components/docs/assets/js/icon-js.js",
-  "mobile/android/fenix/app/src/androidTest/assets/",
   "mobile/android/focus-android/app/src/androidTest/assets/",
 
   // Pre-processed/pref files

@@ -6,14 +6,10 @@
 
 with Files("**"):
     BUG_COMPONENT = ("GeckoView", "General")
-    SCHEDULES.exclusive = ["android", "fenix", "focus-android"]
+    SCHEDULES.exclusive = ["android", "focus-android"]
 
 with Files("geckoview_example/**"):
     BUG_COMPONENT = ("GeckoView", "GeckoViewExample")
-
-with Files("fenix/**"):
-    BUG_COMPONENT = ("Firefox for Android", "General")
-    SCHEDULES.exclusive = ["android", "fenix"]
 
 with Files("focus-android/**"):
     BUG_COMPONENT = ("Focus", "General")
@@ -85,7 +81,6 @@ TEST_HARNESS_FILES.testing.mochitest.tests.junit += [
 ]
 
 SPHINX_TREES["/mobile/android"] = "docs"
-SPHINX_TREES["/mobile/android/fenix"] = "fenix/docs"
 SPHINX_TREES["/mobile/android/focus-android"] = "focus-android/docs"
 
 with Files("docs/**"):

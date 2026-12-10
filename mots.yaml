@@ -3966,19 +3966,6 @@ modules:
       components:
         - DevTools
       review_group: devtools-reviewers
-  - machine_name: fenix
-    name: Fenix
-    description: Android Project to build Firefox for Android
-    includes:
-      - mobile/android/fenix/**/*
-    excludes: []
-    owners:
-      - *boek
-      - *gl
-    peers:
-      - *royang
-      - *rsainani
-    meta:
   - machine_name: focus_android
     name: Focus for Android
     description: Android Project to build Focus for Android

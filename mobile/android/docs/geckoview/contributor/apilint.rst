@@ -59,12 +59,6 @@ To release a new version of `apilint <https://github.com/mozilla-mobile/gradle-a
            classpath 'com.getkeepsafe.dexcount:dexcount-gradle-plugin:0.8.2'
            classpath 'org.apache.commons:commons-exec:1.3'
 
-* Test integration running ``api-lint``, this should always pass with no ``api.txt`` modifications needed (there could be exceptions, but should be intentional).
-
-.. code:: bash
-
-  $ ./mach lint -l android-api-lint
-
 - Push the tag to the remote repository (note, the branch commit is `not` pushed to the main branch).
 
 .. code:: bash
