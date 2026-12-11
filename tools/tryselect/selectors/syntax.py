@@ -334,7 +334,6 @@ class AutoTry:
         "crashtest",
         "firefox-ui-functional",
         "geckoview",
-        "geckoview-junit",
         "gtest",
         "jittest",
         "jsreftest",

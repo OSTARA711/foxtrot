@@ -52,7 +52,6 @@ EXCLUSIVE_COMPONENTS = [
     "cppunittest",
     "firefox-ui",
     "fuzztest",
-    "geckoview-junit",
     "gtest",
     "marionette",
     "mochitest",
