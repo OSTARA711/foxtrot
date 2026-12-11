@@ -29,7 +29,6 @@ codespell:
         - layout/tools/layout-debug/ui/content/layoutdebug.ftl
         - mobile/android/branding/
         - mobile/android/docs/
-        - mobile/android/locales/en-US/
         - netwerk/locales/en-US/
         - netwerk/docs/
         - python/docs/

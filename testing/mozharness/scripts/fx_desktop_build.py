@@ -32,7 +32,6 @@ class FxDesktopBuild(BuildScript):
                 "build",
                 "static-analysis-autotest",
                 "valgrind-test",
-                "multi-l10n",
                 "package-source",
             ],
             "require_config_file": True,

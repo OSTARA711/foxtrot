@@ -8,7 +8,6 @@ lintpref:
         - 'devtools/client/preferences/'
         - 'browser/branding/'
         - 'mobile/android/installer/'
-        - 'mobile/android/locales/'
     exclude: []
     extensions: ['js']
     type: external
