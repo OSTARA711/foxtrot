@@ -74,7 +74,7 @@ exports.fixed = {
     "testing/modules/AppInfo.sys.mjs",
   ],
   "resource://testing-common/AppUiTestDelegate.sys.mjs": [
-    "mobile/shared/modules/test/AppUiTestDelegate.sys.mjs",
+    "browser/components/extensions/test/AppUiTestDelegate.sys.mjs",
   ],
   "resource://testing-common/Assert.sys.mjs": [
     "testing/modules/Assert.sys.mjs",

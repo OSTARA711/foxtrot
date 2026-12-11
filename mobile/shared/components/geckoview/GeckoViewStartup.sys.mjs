@@ -83,15 +83,6 @@ const JSWINDOWACTORS = {
     allFrames: true,
     messageManagerGroups: ["browsers"],
   },
-  GeckoViewPdfjs: {
-    parent: {
-      esModuleURI: "resource://pdf.js/GeckoViewPdfjsParent.sys.mjs",
-    },
-    child: {
-      esModuleURI: "resource://pdf.js/GeckoViewPdfjsChild.sys.mjs",
-    },
-    allFrames: true,
-  },
 };
 
 export class GeckoViewStartup {

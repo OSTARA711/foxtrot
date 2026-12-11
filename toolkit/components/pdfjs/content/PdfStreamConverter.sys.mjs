@@ -87,9 +87,7 @@ function getDOMWindow(aChannel, aPrincipal) {
 
 function getActor(window) {
   try {
-    const actorName =
-      AppConstants.platform === "android" ? "GeckoViewPdfjs" : "Pdfjs";
-    return window.windowGlobalChild.getActor(actorName);
+    return window.windowGlobalChild.getActor("Pdfjs");
   } catch (ex) {
     return null;
   }
@@ -196,48 +194,46 @@ class PrefObserver {
     ],
   ]);
 
-  constructor(domWindow, isMobile) {
+  constructor(domWindow) {
     this.#domWindow = domWindow;
-    this.#init(isMobile);
+    this.#init();
   }
 
-  #init(isMobile) {
-    if (!isMobile) {
-      this.#prefs.set(toolbarDensityPref, {
-        name: "toolbarDensity",
-        type: "int",
-        dispatchToContent: true,
-      });
-      this.#prefs.set("pdfjs.enableGuessAltText", {
-        name: "enableGuessAltText",
-        type: "bool",
-        dispatchToContent: true,
-        dispatchToParent: true,
-      });
-      this.#prefs.set("pdfjs.enableAltTextModelDownload", {
-        name: "enableAltTextModelDownload",
-        type: "bool",
-        dispatchToContent: true,
-        dispatchToParent: true,
-      });
+  #init() {
+    this.#prefs.set(toolbarDensityPref, {
+      name: "toolbarDensity",
+      type: "int",
+      dispatchToContent: true,
+    });
+    this.#prefs.set("pdfjs.enableGuessAltText", {
+      name: "enableGuessAltText",
+      type: "bool",
+      dispatchToContent: true,
+      dispatchToParent: true,
+    });
+    this.#prefs.set("pdfjs.enableAltTextModelDownload", {
+      name: "enableAltTextModelDownload",
+      type: "bool",
+      dispatchToContent: true,
+      dispatchToParent: true,
+    });
 
-      // Once the experiment for new alt-text stuff is removed, we can remove this.
-      this.#prefs.set("pdfjs.enableAltText", {
-        name: "enableAltText",
-        type: "bool",
-        dispatchToParent: true,
-      });
-      this.#prefs.set("pdfjs.enableNewAltTextWhenAddingImage", {
-        name: "enableNewAltTextWhenAddingImage",
-        type: "bool",
-        dispatchToParent: true,
-      });
-      this.#prefs.set("browser.ml.enable", {
-        name: "browser.ml.enable",
-        type: "bool",
-        dispatchToParent: true,
-      });
-    }
+    // Once the experiment for new alt-text stuff is removed, we can remove this.
+    this.#prefs.set("pdfjs.enableAltText", {
+      name: "enableAltText",
+      type: "bool",
+      dispatchToParent: true,
+    });
+    this.#prefs.set("pdfjs.enableNewAltTextWhenAddingImage", {
+      name: "enableNewAltTextWhenAddingImage",
+      type: "bool",
+      dispatchToParent: true,
+    });
+    this.#prefs.set("browser.ml.enable", {
+      name: "browser.ml.enable",
+      type: "bool",
+      dispatchToParent: true,
+    });
     for (const pref of this.#prefs.keys()) {
       Services.prefs.addObserver(pref, this, /* aHoldWeak = */ true);
     }
@@ -296,7 +292,7 @@ class ChromeActions {
     this.contentDispositionFilename = contentDispositionFilename;
     this.sandbox = null;
     this.unloadListener = null;
-    this.observer = new PrefObserver(domWindow, this.isMobile());
+    this.observer = new PrefObserver(domWindow);
   }
 
   createSandbox(data, sendResponse) {
@@ -445,18 +441,12 @@ class ChromeActions {
   }
 
   async getBrowserPrefs() {
-    const isMobile = this.isMobile();
-    const nimbusDataStr = isMobile
-      ? await this.getNimbusExperimentData()
-      : null;
-
     return {
       allowedGlobalEvents: this.#allowedGlobalEvents,
       canvasMaxAreaInBytes: Services.prefs.getIntPref("gfx.max-alloc-size"),
       isInAutomation: Cu.isInAutomation,
       localeProperties: this.getLocaleProperties(),
       maxCanvasDim: Services.prefs.getIntPref("gfx.canvas.max-size"),
-      nimbusDataStr,
       supportsDocumentFonts:
         !!Services.prefs.getIntPref("browser.display.use_document_fonts") &&
         Services.prefs.getBoolPref("gfx.downloadable_fonts.enabled"),
@@ -472,32 +462,6 @@ class ChromeActions {
       ),
       toolbarDensity: Services.prefs.getIntPref(toolbarDensityPref, 0),
     };
-  }
-
-  isMobile() {
-    return AppConstants.platform === "android";
-  }
-
-  async getNimbusExperimentData() {
-    if (!this.isMobile()) {
-      return null;
-    }
-    const { promise, resolve } = Promise.withResolvers();
-
-    const actor = getActor(this.domWindow);
-    actor.sendAsyncMessage("PDFJS:Parent:getNimbus");
-    Services.obs.addObserver(
-      {
-        observe(aSubject, aTopic) {
-          if (aTopic === "pdfjs-getNimbus") {
-            Services.obs.removeObserver(this, aTopic);
-            resolve(aSubject && JSON.stringify(aSubject.wrappedJSObject));
-          }
-        },
-      },
-      "pdfjs-getNimbus"
-    );
-    return promise;
   }
 
   async dispatchGlobalEvent({ eventName, detail }) {

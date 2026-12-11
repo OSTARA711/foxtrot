@@ -152,11 +152,6 @@ security.ui.protections:
       User interaction by click events on the protection report.
       This event was generated to correspond to the Legacy Telemetry event
       security.ui.protections.click#mtr_about_link.
-    bugs: *security_ui_protections_click_bugs
-    data_reviews: *security_ui_protections_click_data_reviews
-    notification_emails: *security_ui_protections_click_emails
-    expires: never
-    extra_keys: *security_ui_protections_click_extra
     telemetry_mirror: SecurityUiProtections_Click_MtrAboutLink
 
   click_mtr_report_link:

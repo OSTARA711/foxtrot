@@ -8,10 +8,5 @@ toolkit.jar:
   res/autofill/phonenumberutils/ (./phonenumberutils/*.sys.mjs)
   res/autofill/addressmetadata/ (./addressmetadata/*)
   res/autofill/content/ (./content/*)
-#ifdef ANDROID
-  res/autofill/FormAutofillPrompter.sys.mjs (./android/FormAutofillPrompter.sys.mjs)
-  res/autofill/FormAutofillStorage.sys.mjs (./android/FormAutofillStorage.sys.mjs)
-#else
   res/autofill/FormAutofillPrompter.sys.mjs (./default/FormAutofillPrompter.sys.mjs)
   res/autofill/FormAutofillStorage.sys.mjs (./default/FormAutofillStorage.sys.mjs)
-#endif

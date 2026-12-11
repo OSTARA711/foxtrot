@@ -24,7 +24,6 @@
  *
  * MOZ_BUILD_APP-specific AppUiTestDelegate.sys.mjs implementations:
  * - browser/components/extensions/test/AppUiTestDelegate.sys.mjs
- * - mobile/shared/modules/test/AppUiTestDelegate.sys.mjs
  * - mail/components/extensions/test/AppUiTestDelegate.sys.mjs (in comm-central)
  *
  * Glue between AppUiTestDelegate.sys.mjs in parent and test code in child:

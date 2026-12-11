@@ -13,15 +13,6 @@
  * limitations under the License.
  */
 
-#if defined(ANDROID)
-
-  // Editing PDFs is not supported on mobile
-  pref("pdfjs.annotationEditorMode", -1);
-
-  pref("pdfjs.capCanvasAreaFactor", 100);
-
-#else
-
   pref("pdfjs.enableUpdatedAddImage", true);
   pref("pdfjs.enableSignatureEditor", true);
 
@@ -32,5 +23,3 @@
   #endif
 
   pref("pdfjs.enableAltTextForEnglish", false);
-
-#endif

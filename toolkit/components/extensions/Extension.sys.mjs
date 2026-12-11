@@ -203,19 +203,7 @@ const PRIVILEGED_PERMS = new Set([
   "telemetry",
 ]);
 
-const PRIVILEGED_PERMS_ANDROID_ONLY = new Set([
-  "geckoViewAddons",
-  "nativeMessagingFromContent",
-  "nativeMessaging",
-]);
-
 const PRIVILEGED_PERMS_DESKTOP_ONLY = new Set(["normandyAddonStudy"]);
-
-if (AppConstants.platform == "android") {
-  for (const perm of PRIVILEGED_PERMS_ANDROID_ONLY) {
-    PRIVILEGED_PERMS.add(perm);
-  }
-}
 
 if (
   AppConstants.MOZ_APP_NAME != "firefox" ||

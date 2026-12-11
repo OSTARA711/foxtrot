@@ -47,17 +47,12 @@ export class PdfJsTelemetry {
         this.onEditing(aData);
         break;
       case "buttons":
-      case "gv-buttons":
         {
           const id = aData.data.id.replace(
             /([A-Z])/g,
             c => `_${c.toLowerCase()}`
           );
-          if (type === "buttons") {
-            this.onButtons(id);
-          } else {
-            this.onGeckoview(id);
-          }
+          this.onButtons(id);
         }
         break;
     }
@@ -283,9 +278,5 @@ export class PdfJsTelemetry {
 
   static onButtons(id) {
     Glean.pdfjs.buttons[id].add(1);
-  }
-
-  static onGeckoview(id) {
-    Glean.pdfjs.geckoview[id].add(1);
   }
 }

@@ -349,6 +349,13 @@ interface GleanImpl {
     totalCpuTimeMs: GleanCounter;
   }
 
+  extensionsButton: {
+    prefersHiddenButton: GleanBoolean;
+    toggleVisibility: GleanEvent;
+    openViaAppMenu: GleanEvent;
+    temporarilyUnhidden: Record<string, GleanCounter>;
+  }
+
   firefoxviewNext: {
     recentlyClosedTabs: GleanEvent;
     dismissClosedTabTabs: GleanEvent;
@@ -408,14 +415,18 @@ interface GleanImpl {
   }
 
   genaiLinkpreview: {
+    aiOptin: GleanBoolean;
     enabled: GleanBoolean;
+    keyPoints: GleanBoolean;
+    shortcut: GleanString;
     cardAiConsent: GleanEvent;
     cardClose: GleanEvent;
     cardLink: GleanEvent;
     fetch: GleanEvent;
     generate: GleanEvent;
     keyPointsToggle: GleanEvent;
-    labsCheckbox: GleanEvent;
+    onboardingCard: GleanEvent;
+    prefChanged: GleanEvent;
     start: GleanEvent;
   }
 
@@ -535,6 +546,10 @@ interface GleanImpl {
     defaultAtLaunch: GleanBoolean;
   }
 
+  distribution: {
+    mozillaonlineIgnored: GleanBoolean;
+  }
+
   browserMigration: {
     matchedExtensions: GleanStringList;
     unmatchedExtensions: GleanStringList;
@@ -651,7 +666,7 @@ interface GleanImpl {
   newtabContent: {
     experimentName: GleanString;
     experimentBranch: GleanString;
-    inferredInterests: GleanString;
+    inferredInterests: GleanObject;
     coarseOs: GleanString;
     utcOffset: GleanQuantity;
     country: GleanString;
@@ -865,20 +880,14 @@ interface GleanImpl {
     showProtectionReport: GleanEvent;
     showVpnBanner: GleanEvent;
     closeProtectionReport: GleanEvent;
-    clickLwOpenButton: GleanEvent;
-    clickLwSyncLink: GleanEvent;
-    clickLwAboutLink: GleanEvent;
     clickMtrAboutLink: GleanEvent;
     clickMtrReportLink: GleanEvent;
     clickMtrSignupButton: GleanEvent;
     clickTrackersAboutLink: GleanEvent;
-    clickMobileAppLink: GleanEvent;
     clickSettingsLink: GleanEvent;
     clickVpnBannerLink: GleanEvent;
     clickVpnBannerClose: GleanEvent;
     clickVpnCardLink: GleanEvent;
-    clickVpnAppLinkAndroid: GleanEvent;
-    clickVpnAppLinkIos: GleanEvent;
   }
 
   protocolhandlerMailto: {
@@ -1198,6 +1207,7 @@ interface GleanImpl {
 
   quickSuggest: {
     pingType: GleanString;
+    country: GleanString;
     position: GleanQuantity;
     suggestedIndex: GleanString;
     suggestedIndexRelativeToGroup: GleanBoolean;
@@ -1480,8 +1490,6 @@ interface GleanImpl {
     continueDebugger: GleanEvent;
     deactivateResponsiveDesign: GleanEvent;
     deactivateSplitConsole: GleanEvent;
-    deviceAddedAboutdebugging: GleanEvent;
-    deviceRemovedAboutdebugging: GleanEvent;
     editHtmlInspector: GleanEvent;
     editResendNetmonitor: GleanEvent;
     editRuleRuleview: GleanEvent;
@@ -1629,10 +1637,6 @@ interface GleanImpl {
     jsDateparse: GleanCounter;
     jsDateparseImplDef: GleanCounter;
     jsRegexpSymbolProtocolOnPrimitive: GleanCounter;
-    jsLargeOomReported: GleanCounter;
-    jsSmallOomReported: GleanCounter;
-    jsLargeOomRecovered: GleanCounter;
-    jsSmallOomRecovered: GleanCounter;
     consoleAssert: GleanCounter;
     consoleClear: GleanCounter;
     consoleCount: GleanCounter;
@@ -1994,10 +1998,6 @@ interface GleanImpl {
     jsDateparse: GleanCounter;
     jsDateparseImplDef: GleanCounter;
     jsRegexpSymbolProtocolOnPrimitive: GleanCounter;
-    jsLargeOomReported: GleanCounter;
-    jsSmallOomReported: GleanCounter;
-    jsLargeOomRecovered: GleanCounter;
-    jsSmallOomRecovered: GleanCounter;
     consoleAssert: GleanCounter;
     consoleClear: GleanCounter;
     consoleCount: GleanCounter;
@@ -4289,6 +4289,7 @@ interface GleanImpl {
     scriptLoadingSource: Record<string, GleanCounter>;
     blinkFilesystemUsed: Record<string, GleanCounter>;
     webkitDirectoryUsed: Record<string, GleanCounter>;
+    perDocumentSiteOrigins: GleanCustomDistribution;
   }
 
   webNotification: {
@@ -4534,7 +4535,6 @@ interface GleanImpl {
     systemFontFallbackFirst: GleanTimingDistribution;
     fontCacheHit: Record<string, GleanCounter>;
     badFallbackFont: Record<string, GleanCounter>;
-    gdiInitTotal: GleanTimingDistribution;
     macInitTotal: GleanTimingDistribution;
   }
 
@@ -4690,16 +4690,6 @@ interface GleanImpl {
     timeToFirstInteraction: GleanTimingDistribution;
     inputEventQueuedClick: GleanTimingDistribution;
     inputEventQueuedKeyboard: GleanTimingDistribution;
-  }
-
-  geckoview: {
-    pageLoadProgressTime: GleanTimingDistribution;
-    pageLoadTime: GleanTimingDistribution;
-    pageReloadTime: GleanTimingDistribution;
-    documentSiteOrigins: GleanCustomDistribution;
-    perDocumentSiteOrigins: GleanCustomDistribution;
-    startupRuntime: GleanTimingDistribution;
-    contentProcessLifetime: GleanTimingDistribution;
   }
 
   zeroByteLoad: {
@@ -5310,7 +5300,6 @@ interface GleanImpl {
     hcaptchaPc: GleanCounter;
     hcaptchaAc: GleanCounter;
     arkoselabsOc: GleanCounter;
-    arkoselabsPs: GleanCounter;
     arkoselabsPc: GleanCounter;
     arkoselabsPf: GleanCounter;
     arkoselabsSolutionsRequired: GleanCustomDistribution;
@@ -5329,7 +5318,6 @@ interface GleanImpl {
     hcaptchaPcPbm: GleanCounter;
     hcaptchaAcPbm: GleanCounter;
     arkoselabsOcPbm: GleanCounter;
-    arkoselabsPsPbm: GleanCounter;
     arkoselabsPcPbm: GleanCounter;
     arkoselabsPfPbm: GleanCounter;
     arkoselabsSolutionsRequiredPbm: GleanCustomDistribution;
@@ -5346,6 +5334,27 @@ interface GleanImpl {
     privacyResistfingerprintingPbmode: GleanBoolean;
     pagesVisited: GleanCounter;
     pagesVisitedPbm: GleanCounter;
+  }
+
+  contentAnalysis: {
+    connectionAttempt: GleanCounter;
+    connectionAttemptRetry: GleanCounter;
+    connectionFailure: Record<string, GleanCounter>;
+    agentName: GleanString;
+    interceptionPointsTurnedOff: GleanStringList;
+    showBlockedResult: GleanBoolean;
+    defaultResult: GleanQuantity;
+    timeoutResult: GleanQuantity;
+    clientSignature: GleanString;
+    bypassForSameTabOperations: GleanBoolean;
+    allowUrlRegexListSet: GleanBoolean;
+    denyUrlRegexListSet: GleanBoolean;
+    requestAllowedByAllowUrl: GleanCounter;
+    requestBlockedByDenyUrl: GleanCounter;
+    requestSentByAnalysisType: Record<string, GleanCounter>;
+    requestSentByReason: Record<string, GleanCounter>;
+    responseDurationByAnalysisType: Record<string, GleanTimingDistribution>;
+    responseAction: Record<string, GleanCounter>;
   }
 
   relevancyClassify: {
@@ -5818,6 +5827,8 @@ interface GleanImpl {
     isReady: GleanEvent;
     enrollmentStatus: GleanEvent;
     migration: GleanEvent;
+    startupDatabaseConsistency: GleanEvent;
+    databaseWrite: GleanEvent;
   }
 
   normandy: {
@@ -5949,7 +5960,6 @@ interface GleanImpl {
     editing: Record<string, GleanCounter>;
     stamp: Record<string, GleanCounter>;
     buttons: Record<string, GleanCounter>;
-    geckoview: Record<string, GleanCounter>;
     used: GleanCounter;
     timeToView: GleanCustomDistribution;
   }
@@ -6924,6 +6934,7 @@ interface GleanImpl {
     serviceManuallyUninstalledExternal: GleanCounter;
     serviceManuallyUninstalledNotify: GleanCounter;
     serviceManuallyUninstalledSubsequent: GleanCounter;
+    stateWriteFailure: GleanCounter;
     unableToApplyExternal: GleanCounter;
     unableToApplyNotify: GleanCounter;
     unableToApplySubsequent: GleanCounter;
@@ -7118,6 +7129,7 @@ interface GleanImpl {
     locale: GleanString;
     distro: GleanString;
     distroVersion: GleanString;
+    libstdcxxVersion: GleanString;
     servicePackMajor: GleanQuantity;
     servicePackMinor: GleanQuantity;
     windowsBuildNumber: GleanQuantity;

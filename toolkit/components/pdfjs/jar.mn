@@ -14,14 +14,6 @@ pdfjs.jar:
  content/web/wasm/openjpeg_nowasm_fallback.js (content/web/wasm/openjpeg_nowasm_fallback.js)
  content/web/wasm/qcms_bg.wasm (content/web/wasm/qcms_bg.wasm)
  content/web/iccs/ (content/web/iccs/*.icc)
-#ifdef ANDROID
- content/GeckoViewPdfjsParent.sys.mjs (content/GeckoViewPdfjsParent.sys.mjs)
- content/GeckoViewPdfjsChild.sys.mjs (content/GeckoViewPdfjsChild.sys.mjs)
- content/web/viewer.html (content/web/viewer-geckoview.html)
- content/web/viewer.css (content/web/viewer-geckoview.css)
- content/web/viewer.mjs (content/web/viewer-geckoview.mjs)
- content/web/images/gv-toolbarButton-download.svg	(content/web/images/gv-toolbarButton-download.svg)
-#else
  content/PdfjsParent.sys.mjs (content/PdfjsParent.sys.mjs)
  content/PdfjsChild.sys.mjs (content/PdfjsChild.sys.mjs)
  content/web/viewer.html (content/web/viewer.html)
@@ -38,4 +30,3 @@ pdfjs.jar:
  content/web/images/	(content/web/images/altText*.svg)
  content/web/images/	(content/web/images/editor-toolbar-*.svg)
  content/web/images/	(content/web/images/messageBar_*.svg)
-#endif

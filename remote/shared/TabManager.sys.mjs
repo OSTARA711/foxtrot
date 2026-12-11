@@ -10,7 +10,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "chrome://remote/content/shared/listeners/BrowsingContextListener.sys.mjs",
   EventPromise: "chrome://remote/content/shared/Sync.sys.mjs",
   generateUUID: "chrome://remote/content/shared/UUID.sys.mjs",
-  MobileTabBrowser: "chrome://remote/content/shared/MobileTabBrowser.sys.mjs",
   UserContextManager:
     "chrome://remote/content/shared/UserContextManager.sys.mjs",
   windowManager: "chrome://remote/content/shared/WindowManager.sys.mjs",
@@ -138,13 +137,7 @@ class TabManagerClass {
    *     Tab browser or null if it's not a browser window.
    */
   getTabBrowser(win) {
-    if (lazy.AppInfo.isAndroid) {
-      return new lazy.MobileTabBrowser(win);
-    } else if (lazy.AppInfo.isFirefox) {
-      return win.gBrowser;
-    }
-
-    return null;
+    return lazy.AppInfo.isFirefox ? win.gBrowser : null;
   }
 
   /**
@@ -153,8 +146,6 @@ class TabManagerClass {
    * @param {object} options
    * @param {boolean=} options.focus
    *     Set to true if the new tab should be focused (selected). Defaults to
-   *     false. `false` value is not properly supported on Android, additional
-   *     focus of previously selected tab is required after initial navigation.
    * @param {Tab=} options.referenceTab
    *     The reference tab after which the new tab will be added. If no
    *     reference tab is provided, the new tab will be added after all the
@@ -466,7 +457,7 @@ class TabManagerClass {
   }
 
   supportsTabs() {
-    return lazy.AppInfo.isAndroid || lazy.AppInfo.isFirefox;
+    return lazy.AppInfo.isFirefox;
   }
 
   #onContextAttached = (eventName, data = {}) => {

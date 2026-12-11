@@ -650,9 +650,6 @@
       "chrome://remote/content/shared/Log.sys.mjs": [
         "remote/shared/Log.sys.mjs"
       ],
-      "chrome://remote/content/shared/MobileTabBrowser.sys.mjs": [
-        "remote/shared/MobileTabBrowser.sys.mjs"
-      ],
       "chrome://remote/content/shared/Navigate.sys.mjs": [
         "remote/shared/Navigate.sys.mjs"
       ],
@@ -5885,9 +5882,6 @@
       "resource://gre/modules/GeckoViewClipboardPermission.sys.mjs": [
         "mobile/shared/modules/geckoview/GeckoViewClipboardPermission.sys.mjs"
       ],
-      "resource://gre/modules/GeckoViewIdentityCredential.sys.mjs": [
-        "mobile/shared/modules/geckoview/GeckoViewIdentityCredential.sys.mjs"
-      ],
       "resource://gre/modules/GeckoViewModule.sys.mjs": [
         "mobile/shared/modules/geckoview/GeckoViewModule.sys.mjs"
       ],
@@ -5905,9 +5899,6 @@
       ],
       "resource://gre/modules/GeckoViewTelemetry.sys.mjs": [
         "mobile/shared/modules/geckoview/GeckoViewTelemetry.sys.mjs"
-      ],
-      "resource://gre/modules/GeckoViewTestUtils.sys.mjs": [
-        "mobile/shared/modules/geckoview/GeckoViewTestUtils.sys.mjs"
       ],
       "resource://gre/modules/GeckoViewUtils.sys.mjs": [
         "mobile/shared/modules/geckoview/GeckoViewUtils.sys.mjs"
@@ -7665,7 +7656,7 @@
         "testing/modules/AppInfo.sys.mjs"
       ],
       "resource://testing-common/AppUiTestDelegate.sys.mjs": [
-        "mobile/shared/modules/test/AppUiTestDelegate.sys.mjs"
+        "browser/components/extensions/test/AppUiTestDelegate.sys.mjs"
       ],
       "resource://testing-common/Assert.sys.mjs": [
         "testing/modules/Assert.sys.mjs"

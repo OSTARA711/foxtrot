@@ -63,10 +63,6 @@ import config82 from "./mobile/android/android-components/components/feature/web
 import config83 from "./mobile/android/examples/messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
 import config84 from "./mobile/android/examples/port_messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
 import config86 from "./mobile/android/geckoview/src/androidTest/assets/web_extensions/.eslintrc.mjs";
-import config87 from "./mobile/shared/.eslintrc.mjs";
-import config88 from "./mobile/shared/components/extensions/.eslintrc.mjs";
-import config89 from "./mobile/shared/components/extensions/test/mochitest/.eslintrc.mjs";
-import config90 from "./mobile/shared/components/extensions/test/xpcshell/.eslintrc.mjs";
 import config91 from "./netwerk/test/perf/.eslintrc.mjs";
 import config92 from "./remote/marionette/.eslintrc.mjs";
 import config93 from "./remote/marionette/test/xpcshell/.eslintrc.mjs";
@@ -231,16 +227,6 @@ export default [
   ...convertConfigurationFile(
     "mobile/android/geckoview/src/androidTest/assets/web_extensions/",
     config86
-  ),
-  ...convertConfigurationFile("mobile/shared/", config87),
-  ...convertConfigurationFile("mobile/shared/components/extensions/", config88),
-  ...convertConfigurationFile(
-    "mobile/shared/components/extensions/test/mochitest/",
-    config89
-  ),
-  ...convertConfigurationFile(
-    "mobile/shared/components/extensions/test/xpcshell/",
-    config90
   ),
   ...convertConfigurationFile("netwerk/test/perf/", config91),
   ...convertConfigurationFile("remote/marionette/", config92),

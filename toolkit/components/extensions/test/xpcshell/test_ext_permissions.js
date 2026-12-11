@@ -763,12 +763,7 @@ const GRANTED_WITHOUT_USER_PROMPT = [
   "webRequestFilterResponse.serviceWorkerScript",
 ];
 
-if (AppConstants.platform == "android") {
-  GRANTED_WITHOUT_USER_PROMPT.push(
-    "geckoViewAddons",
-    "nativeMessagingFromContent"
-  );
-} else if (AppConstants.MOZ_APP_NAME == "thunderbird") {
+if (AppConstants.MOZ_APP_NAME == "thunderbird") {
   // TODO: Update GRANTED_WITHOUT_USER_PROMPT accordingly for Thunderbird.
 } else {
   GRANTED_WITHOUT_USER_PROMPT.push(
