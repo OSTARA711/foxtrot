@@ -846,27 +846,6 @@ if (is_linux || is_chromeos || is_win) {
   }
 }
 
-if (is_android) {
-  robolectric_binary("android_examples_junit_tests") {
-    sources = [
-      "androidjunit/src/org/appspot/apprtc/BluetoothManagerTest.java",
-      "androidjunit/src/org/appspot/apprtc/DirectRTCClientTest.java",
-      "androidjunit/src/org/appspot/apprtc/TCPChannelClientTest.java",
-    ]
-
-    deps = [
-      ":AppRTCMobile_javalib",
-      "../sdk/android:peerconnection_java",
-      "//third_party/androidx:androidx_test_core_java",
-      "//third_party/google-truth:google_truth_java",
-    ]
-
-    additional_jar_files = [ [
-          "../sdk/android/tests/resources/robolectric.properties",
-          "robolectric.properties",
-        ] ]
-  }
-}
 
 if (!build_with_chromium) {
   # Doesn't build within Chrome on Win.
