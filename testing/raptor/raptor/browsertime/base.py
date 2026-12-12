@@ -443,17 +443,6 @@ class Browsertime(Perftest):
             # on tests that don't support it yet
             browsertime_options.extend(["--browsertime.support_class", "true"])
 
-        if self.config["app"] in ("fenix",):
-            # Fenix can take a lot of time to startup
-            browsertime_options.extend(
-                [
-                    "--browsertime.browserRestartTries",
-                    "10",
-                    "--timeouts.browserStart",
-                    "180000",
-                ]
-            )
-
         if test.get("secondary_url"):
             browsertime_options.extend(
                 ["--browsertime.secondary_url", test.get("secondary_url")]

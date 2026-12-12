@@ -20,7 +20,7 @@ try:
 except ImportError:
     build = None
 
-from browsertime import BrowsertimeAndroid, BrowsertimeDesktop
+from browsertime import BrowsertimeDesktop
 from cmdline import DESKTOP_APPS, parse_args
 from logger.logger import RaptorLogger
 from manifest import get_raptor_test_list
@@ -34,6 +34,9 @@ LOG = RaptorLogger(component="raptor-main")
 
 def main(args=sys.argv[1:]):
     args = parse_args()
+
+    if args.app not in DESKTOP_APPS:
+        raise ValueError("Unsupported application: %s" % args.app)
 
     args.extra_prefs = parse_preferences(args.extra_prefs or [])
 
@@ -76,12 +79,7 @@ def main(args=sys.argv[1:]):
             if key.startswith("browsertime_"):
                 inner_kwargs[key] = outer_kwargs.get(key)
 
-        if args.app in DESKTOP_APPS:
-            klass = BrowsertimeDesktop
-        else:
-            klass = BrowsertimeAndroid
-
-        return klass(*inner_args, **inner_kwargs)
+        return BrowsertimeDesktop(*inner_args, **inner_kwargs)
 
     try:
         raptor = raptor_class(
@@ -105,8 +103,6 @@ def main(args=sys.argv[1:]):
             is_release_build=args.is_release_build,
             debug_mode=args.debug_mode,
             post_startup_delay=args.post_startup_delay,
-            activity=args.activity,
-            intent=args.intent,
             interrupt_handler=SignalHandler(),
             extra_prefs=args.extra_prefs or {},
             environment=args.environment or {},

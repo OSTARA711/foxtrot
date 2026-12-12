@@ -53,19 +53,6 @@ VALID_MANIFESTS = [
         "playback": None,
     },
     {
-        # page load test for geckoview
-        "alert_threshold": 2.0,
-        "apps": "geckoview",
-        "browser_cycles": 10,
-        "lower_is_better": False,
-        "manifest": "valid_details_2",
-        "measure": "fcp",
-        "page_cycles": 1,
-        "test_url": "http://www.test-url/goes/here",
-        "type": "pageload",
-        "unit": "score",
-    },
-    {
         # benchmark test for chrome
         "alert_threshold": 2.0,
         "apps": "chrome",
@@ -123,7 +110,7 @@ INVALID_MANIFESTS = [
 
 @patch("logger.logger.RaptorLogger.info")
 @patch("logger.logger.RaptorLogger.critical")
-@pytest.mark.parametrize("app", ["firefox", "chrome", "geckoview", "refbrow", "fenix"])
+@pytest.mark.parametrize("app", ["firefox", "chrome"])
 def test_get_browser_test_list(mock_info, mock_critical, app):
     test_list = get_browser_test_list(app, run_local=True)
     assert len(test_list) > 0
@@ -162,15 +149,6 @@ def test_get_raptor_test_list_chrome(mock_info, create_args):
     test_list = get_raptor_test_list(args, mozinfo.os)
     assert len(test_list) == 1
     assert test_list[0]["name"] == "speedometer"
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_geckoview(mock_info, create_args):
-    args = create_args(app="geckoview", test="unity-webgl", browser_cycles=1)
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "unity-webgl"
 
 
 @patch("logger.logger.RaptorLogger.info")
@@ -384,24 +362,6 @@ def test_get_raptor_test_list_add_test_url_params(mock_info, create_args):
     assert test_list[0]["name"] == "amazon"
     query_params = parse_qs(urlsplit(test_list[0]["test_url"]).query)
     assert query_params.get("c") == ["4"]
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_refbrow(mock_info, create_args):
-    args = create_args(app="refbrow", test="speedometer", browser_cycles=1)
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "speedometer"
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_fenix(mock_info, create_args):
-    args = create_args(app="fenix", test="speedometer", browser_cycles=1)
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "speedometer"
 
 
 def test_add_test_url_params_with_single_extra_param():

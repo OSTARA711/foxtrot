@@ -31,63 +31,12 @@ APPS = {
     SAFARI: {"long_name": "Safari Desktop"},
     SAFARI_TP: {"long_name": "Safari Technology Preview Desktop"},
     CHROMIUM_RELEASE: {"long_name": "Custom Chromium-as-Release desktop"},
-    GECKOVIEW: {
-        "long_name": "Firefox GeckoView on Android",
-        "default_activity": "org.mozilla.geckoview_example.GeckoViewActivity",
-        "default_intent": "android.intent.action.MAIN",
-    },
-    REFBROW: {
-        "long_name": "Firefox Android Components Reference Browser",
-        "default_activity": "org.mozilla.reference.browser.BrowserTestActivity",
-        "default_intent": "android.intent.action.MAIN",
-    },
-    FENIX: {
-        "long_name": "Firefox Android Fenix Browser",
-        "default_activity": "org.mozilla.fenix.IntentReceiverActivity",
-        "default_intent": "android.intent.action.VIEW",
-    },
-    CHROME_ANDROID: {
-        "long_name": "Google Chrome on Android",
-        "default_activity": "com.android.chrome/com.google.android.apps.chrome.Main",
-        "default_intent": "android.intent.action.VIEW",
-    },
-    CHROMIUM_RELEASE_ANDROID: {
-        "long_name": "Custom Chromium-as-Release on Android",
-        "default_activity": "com.android.chrome/com.google.android.apps.chrome.Main",
-        "default_intent": "android.intent.action.VIEW",
-    },
 }
 INTEGRATED_APPS = list(APPS.keys())
 
 GECKO_PROFILER_APPS = (FIREFOX, GECKOVIEW, REFBROW, FENIX)
 
 TRACE_APPS = (CHROME, CHROMIUM_RELEASE)
-
-APP_BINARIES = {
-    "fenix": "org.mozilla.fenix",
-    "focus": "org.mozilla.focus",
-    "geckoview": "org.mozilla.geckoview_example",
-    "refbrow": "org.mozilla.reference.browser",
-}
-
-
-def print_all_activities():
-    all_activities = []
-    for next_app in APPS:
-        if APPS[next_app].get("default_activity", None) is not None:
-            _activity = "%s:%s" % (next_app, APPS[next_app]["default_activity"])
-            all_activities.append(_activity)
-    return all_activities
-
-
-def print_all_intents():
-    all_intents = []
-    for next_app in APPS:
-        if APPS[next_app].get("default_intent", None) is not None:
-            _intent = "%s:%s" % (next_app, APPS[next_app]["default_intent"])
-            all_intents.append(_intent)
-    return all_intents
-
 
 def create_parser(mach_interface=False):
     parser = argparse.ArgumentParser()
@@ -112,24 +61,9 @@ def create_parser(mach_interface=False):
     add_arg(
         "-b",
         "--binary",
+        required=True,
         dest="binary",
         help="path to the browser executable that we are testing",
-    )
-    add_arg(
-        "-a",
-        "--activity",
-        dest="activity",
-        default=None,
-        help="Name of Android activity used to launch the Android app."
-        "i.e.: %s" % print_all_activities(),
-    )
-    add_arg(
-        "-i",
-        "--intent",
-        dest="intent",
-        default=None,
-        help="Name of Android intent action used to launch the Android app."
-        "i.e.: %s" % print_all_intents(),
     )
     add_arg(
         "--host",
@@ -548,12 +482,8 @@ def create_parser(mach_interface=False):
 
 def verify_options(parser, args):
     ctx = vars(args)
-    if args.binary is None and args.app != "chrome-m":
-        args.binary = APP_BINARIES.get(args.app, None)
-        if args.binary is None:
-            parser.error("--binary is required!")
-        else:
-            print(f"Using {args.binary} as default binary argument for {args.app} app")
+    if not args.binary:
+        parser.error("--binary is required!")
 
     # Debug-mode is disabled in CI (check for attribute in case of mach_interface issues)
     if hasattr(args, "run_local") and (not args.run_local and args.debug_mode):
@@ -562,16 +492,6 @@ def verify_options(parser, args):
     # make sure that browsertime_video is set if visual metrics are requested
     if args.browsertime_visualmetrics and not args.browsertime_video:
         args.browsertime_video = True
-
-    # if running chrome android tests, make sure it's on browsertime and
-    # that the chromedriver path was provided
-    if args.app == "chrome-m":
-        if not args.browsertime:
-            parser.error("--browsertime is required to run android chrome tests")
-        if not args.browsertime_chromedriver:
-            parser.error(
-                "--browsertime-chromedriver path is required for android chrome tests"
-            )
 
     if args.chimera:
         if not args.browsertime:
@@ -605,23 +525,6 @@ def verify_options(parser, args):
     else:
         print("Fission disabled through browser preferences")
         args.extra_prefs.append("fission.autostart=false")
-
-    # if running on geckoview/refbrow/fenix, we need an activity and intent
-    if args.app in ["geckoview", "refbrow", "fenix"]:
-        if not args.activity:
-            # if we have a default activity specified in APPS above, use that
-            if APPS[args.app].get("default_activity", None) is not None:
-                args.activity = APPS[args.app]["default_activity"]
-            else:
-                # otherwise fail out
-                parser.error("--activity command-line argument is required!")
-        if not args.intent:
-            # if we have a default intent specified in APPS above, use that
-            if APPS[args.app].get("default_intent", None) is not None:
-                args.intent = APPS[args.app]["default_intent"]
-            else:
-                # otherwise fail out
-                parser.error("--intent command-line argument is required!")
 
     if args.benchmark_repository:
         if not args.benchmark_revision:

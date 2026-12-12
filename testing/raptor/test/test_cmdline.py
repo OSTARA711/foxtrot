@@ -42,131 +42,12 @@ def test_verify_options(filedir):
     with pytest.raises(SystemExit):
         verify_options(parser, args)
 
+    args.binary = None
+    with pytest.raises(SystemExit):
+        verify_options(parser, args)
+
     args.binary = os.path.join(filedir, "fake_binary.exe")
     verify_options(parser, args)  # assert no exception
-
-    args = Namespace(
-        app="geckoview",
-        binary="org.mozilla.geckoview_example",
-        activity="org.mozilla.geckoview_example.GeckoViewActivity",
-        intent="android.intent.action.MAIN",
-        gecko_profile="False",
-        is_release_build=False,
-        host="sophie",
-        chimera=False,
-        browsertime_video=False,
-        browsertime_visualmetrics=False,
-        fission=True,
-        fission_mobile=False,
-        test_bytecode_cache=False,
-        webext=False,
-        extra_prefs=[],
-        benchmark_repository=None,
-        benchmark_revision=None,
-        benchmark_branch=None,
-        post_startup_delay=None,
-        power_test=False,
-    )
-    verify_options(parser, args)  # assert no exception
-
-    args = Namespace(
-        app="refbrow",
-        binary="org.mozilla.reference.browser",
-        activity="org.mozilla.reference.browser.BrowserTestActivity",
-        intent="android.intent.action.MAIN",
-        gecko_profile="False",
-        is_release_build=False,
-        host="sophie",
-        chimera=False,
-        browsertime_video=False,
-        browsertime_visualmetrics=False,
-        fission=True,
-        fission_mobile=False,
-        test_bytecode_cache=False,
-        webext=False,
-        extra_prefs=[],
-        benchmark_repository=None,
-        benchmark_revision=None,
-        benchmark_branch=None,
-        post_startup_delay=None,
-        power_test=False,
-    )
-    verify_options(parser, args)  # assert no exception
-
-    args = Namespace(
-        app="fenix",
-        binary="org.mozilla.fenix.browser",
-        activity="org.mozilla.fenix.browser.BrowserPerformanceTestActivity",
-        intent="android.intent.action.VIEW",
-        gecko_profile="False",
-        is_release_build=False,
-        host="sophie",
-        chimera=False,
-        browsertime_video=False,
-        browsertime_visualmetrics=False,
-        fission=True,
-        fission_mobile=False,
-        test_bytecode_cache=False,
-        webext=False,
-        extra_prefs=[],
-        benchmark_repository=None,
-        benchmark_revision=None,
-        benchmark_branch=None,
-        post_startup_delay=None,
-        power_test=False,
-    )
-    verify_options(parser, args)  # assert no exception
-
-    args = Namespace(
-        app="geckoview",
-        binary="org.mozilla.geckoview_example",
-        activity="org.mozilla.geckoview_example.GeckoViewActivity",
-        intent="android.intent.action.MAIN",
-        gecko_profile="False",
-        is_release_build=False,
-        host="sophie",
-        chimera=False,
-        browsertime_video=False,
-        browsertime_visualmetrics=False,
-        fission=True,
-        fission_mobile=False,
-        test_bytecode_cache=False,
-        webext=False,
-        extra_prefs=[],
-        benchmark_repository=None,
-        benchmark_revision=None,
-        benchmark_branch=None,
-        post_startup_delay=None,
-        power_test=False,
-    )
-    verify_options(parser, args)  # assert no exception
-
-    args = Namespace(
-        app="refbrow",
-        binary="org.mozilla.reference.browser",
-        activity=None,
-        intent="android.intent.action.MAIN",
-        gecko_profile="False",
-        is_release_build=False,
-        host="sophie",
-        chimera=False,
-        browsertime_video=False,
-        browsertime_visualmetrics=False,
-        fission=True,
-        fission_mobile=False,
-        test_bytecode_cache=False,
-        webext=False,
-        extra_prefs=[],
-        benchmark_repository=None,
-        benchmark_revision=None,
-        benchmark_branch=None,
-        post_startup_delay=None,
-        power_test=False,
-    )
-    parser = ArgumentParser()
-
-    verify_options(parser, args)  # also will work as uses default activity
-
 
 @mock.patch("perftest.Perftest.build_browser_profile", new=mock.MagicMock())
 @pytest.mark.parametrize(
@@ -253,8 +134,6 @@ def test_perftest_setup_with_args(ConcretePerftest, args, settings_to_check):
             {
                 "app": "firefox",
                 "binary": "org.mozilla.reference.browser",
-                "activity": None,
-                "intent": "android.intent.action.MAIN",
                 "gecko_profile": "False",
                 "is_release_build": False,
                 "host": "sophie",

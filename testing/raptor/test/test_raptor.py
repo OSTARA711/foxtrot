@@ -15,7 +15,7 @@ raptor_dir = os.path.join(os.path.dirname(here), "raptor")
 sys.path.insert(0, raptor_dir)
 
 
-from browsertime import BrowsertimeAndroid, BrowsertimeDesktop
+from browsertime import BrowsertimeDesktop
 
 DEFAULT_TIMEOUT = 125
 
@@ -48,7 +48,6 @@ class TestBrowserThread(threading.Thread):
     "perftest_class, app_name",
     [
         [BrowsertimeDesktop, "firefox"],
-        [BrowsertimeAndroid, "geckoview"],
     ],
 )
 def test_build_profile(
