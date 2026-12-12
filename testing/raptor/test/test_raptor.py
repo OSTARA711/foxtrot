@@ -261,11 +261,6 @@ def test_cmd_arguments(
         "--iterations",
         "1",
     }
-    if browsertime_options.get("app") == "chrome":
-        expected_cmd.add(
-            "--chrome.chromedriverPath", browsertime_options["browsertime_chromedriver"]
-        )
-
     browsertime = ConcreteBrowsertime(
         post_startup_delay=DEFAULT_TIMEOUT, **browsertime_options
     )

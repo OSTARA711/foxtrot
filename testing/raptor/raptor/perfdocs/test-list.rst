@@ -2,7 +2,7 @@
 Raptor Test List
 ################
 
-Currently the following Raptor tests are available. Note: Check the test details below to see which browser (i.e. Firefox or Google Chrome) each test is supported on.
+Currently the following Raptor tests are available. Note: Check the test details below to see which browser (Firefox) each test is supported on.
 
 Page-Load Tests
 ---------------

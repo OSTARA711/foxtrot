@@ -9,12 +9,9 @@ import platform
 import sys
 
 from mach.decorators import Command
-from mozbuild.base import BuildEnvironmentNotFoundException, MozbuildObject
+from mozbuild.base import MozbuildObject
 
 here = os.path.abspath(os.path.dirname(__file__))
-
-GVE = "org.mozilla.geckoview_example"
-
 
 def get(url):
     import requests
@@ -99,12 +96,6 @@ def create_parser_interventions():
         help="Enable SmartBlock shims",
     )
     parser.add_argument(
-        "--platform",
-        action="store",
-        choices=["android", "desktop"],
-        help="Platform to target",
-    )
-    parser.add_argument(
         "--failure-screenshots-dir",
         action="store",
         type=writable_dir,
@@ -118,21 +109,7 @@ def create_parser_interventions():
         help="Do not save a screenshot for each test failure",
     )
 
-    desktop_group = parser.add_argument_group("Desktop-specific arguments")
-    desktop_group.add_argument("--binary", help="Path to browser binary")
-
-    android_group = parser.add_argument_group("Android-specific arguments")
-    android_group.add_argument(
-        "--device-serial",
-        action="store",
-        help="Running Android instances to connect to, if not emulator-5554",
-    )
-    android_group.add_argument(
-        "--package-name",
-        action="store",
-        default=GVE,
-        help="Android package name to use",
-    )
+    parser.add_argument("--binary", help="Path to browser binary")
 
     commandline.add_logging_group(parser)
     return parser
@@ -140,24 +117,8 @@ def create_parser_interventions():
 
 class InterventionTest(MozbuildObject):
     def set_default_kwargs(self, logger, command_context, kwargs):
-        platform = kwargs["platform"]
-        binary = kwargs["binary"]
-        device_serial = kwargs["device_serial"]
-        try:
-            is_gve_build = command_context.substs.get("MOZ_APP_NAME") == "fennec"
-        except BuildEnvironmentNotFoundException:
-            # If we don't have a build, just use the logic below to choose between
-            # desktop and Android
-            is_gve_build = False
-
-        if platform == "android" or (
-            platform is None and binary is None and (device_serial or is_gve_build)
-        ):
-            kwargs["platform"] = "android"
-        else:
-            kwargs["platform"] = "desktop"
-
-        if kwargs["platform"] == "desktop" and kwargs["binary"] is None:
+        kwargs["platform"] = "desktop"
+        if kwargs["binary"] is None:
             kwargs["binary"] = self.get_binary_path()
 
         if kwargs["webdriver_binary"] is None:
@@ -222,35 +183,6 @@ class InterventionTest(MozbuildObject):
 
         return path
 
-    def setup_device(self, command_context, kwargs):
-        if kwargs["platform"] != "android":
-            return
-
-        app = kwargs["package_name"]
-        device_serial = kwargs["device_serial"]
-
-        if not device_serial:
-            from mozrunner.devices.android_device import (
-                InstallIntent,
-                verify_android_device,
-            )
-
-            # verify_android_device sets up device/emulator and records selected
-            # one to DEVICE_SERIAL environment.
-            verify_android_device(
-                command_context, app=app, network=True, install=InstallIntent.YES
-            )
-            kwargs["device_serial"] = os.environ.get("DEVICE_SERIAL")
-
-        # GVE does not have the webcompat addon by default. Add it.
-        if app == GVE:
-            kwargs["addon"] = "/data/local/tmp/webcompat.xpi"
-            push_to_device(
-                command_context.substs["ADB"],
-                device_serial,
-                webcompat_addon(command_context),
-                kwargs["addon"],
-            )
 
     def run(self, command_context, **kwargs):
         import mozlog
@@ -285,8 +217,6 @@ class InterventionTest(MozbuildObject):
 
         self.set_default_kwargs(logger, command_context, kwargs)
 
-        self.setup_device(command_context, kwargs)
-
         if kwargs["interventions"] != "none":
             interventions = (
                 ["enabled", "disabled"]
@@ -302,9 +232,6 @@ class InterventionTest(MozbuildObject):
                     kwargs["webdriver_port"],
                     kwargs["webdriver_ws_port"],
                     browser_binary=kwargs.get("binary"),
-                    device_serial=kwargs.get("device_serial"),
-                    package_name=kwargs.get("package_name"),
-                    addon=kwargs.get("addon"),
                     bugs=kwargs["bugs"],
                     debug=kwargs["debug"],
                     interventions=interventions_setting,
@@ -331,9 +258,6 @@ class InterventionTest(MozbuildObject):
                     kwargs["webdriver_port"],
                     kwargs["webdriver_ws_port"],
                     browser_binary=kwargs.get("binary"),
-                    device_serial=kwargs.get("device_serial"),
-                    package_name=kwargs.get("package_name"),
-                    addon=kwargs.get("addon"),
                     bugs=kwargs["bugs"],
                     debug=kwargs["debug"],
                     shims=shims_setting,
@@ -351,56 +275,6 @@ class InterventionTest(MozbuildObject):
             and summary.log_level_counts.get("CRITICAL", 0) == 0
         )
         return passed
-
-
-def webcompat_addon(command_context):
-    import shutil
-    import tempfile
-
-    src = os.path.join(command_context.topsrcdir, "browser", "extensions", "webcompat")
-
-    # We use #include directives in the system addon's moz.build (to inject our JSON config
-    # into interventions.js), so we must do that here to make a working XPI.
-    tmpdir_kwargs = {}
-    if sys.version_info.major >= 3 and sys.version_info.minor >= 10:
-        tmpdir_kwargs["ignore_cleanup_errors"] = True
-    with tempfile.TemporaryDirectory(**tmpdir_kwargs) as src_copy:
-
-        def process_includes(path):
-            fullpath = os.path.join(src_copy, path)
-            in_lines = None
-            with open(fullpath) as f:
-                in_lines = f.readlines()
-            with open(fullpath, "w") as f:
-                for line in in_lines:
-                    if not line.startswith("#include"):
-                        f.write(line)
-                        continue
-                    include_path = line.split()[1]
-                    include_fullpath = os.path.join(
-                        os.path.dirname(fullpath), include_path
-                    )
-                    with open(include_fullpath) as inc:
-                        f.write(inc.read())
-                    f.write("\n")
-
-        shutil.copytree(src, src_copy, dirs_exist_ok=True)
-        process_includes("run.js")
-
-        dst = os.path.join(
-            command_context.virtualenv_manager.virtualenv_root, "webcompat.xpi"
-        )
-        shutil.make_archive(dst, "zip", src_copy)
-        shutil.move(f"{dst}.zip", dst)
-        return dst
-
-
-def push_to_device(adb_path, device_serial, local_path, remote_path):
-    from mozdevice import ADBDeviceFactory
-
-    device = ADBDeviceFactory(adb=adb_path, device=device_serial)
-    device.push(local_path, remote_path)
-    device.chmod(remote_path)
 
 
 @Command(

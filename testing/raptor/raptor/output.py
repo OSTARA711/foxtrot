@@ -1861,12 +1861,6 @@ class BrowsertimeOutput(PerftestOutput):
                 if test.get(alert_option, None) is not None:
                     suite[schema_name] = int(test[alert_option])
 
-            # Setting shouldAlert to False whenever self.app is any of the chrom* applications
-            if self.app in (
-                "chrome",
-                "custom-car",
-            ):
-                suite["shouldAlert"] = False
             # Check if the test has set optional properties
             if (
                 test.get("alert_change_type", None) is not None
@@ -1905,11 +1899,6 @@ class BrowsertimeOutput(PerftestOutput):
                             % measurement_name
                         )
                         subtest["shouldAlert"] = True
-                        if self.app in (
-                            "chrome",
-                            "custom-car",
-                        ):
-                            subtest["shouldAlert"] = False
                     else:
                         # Explicitly set `shouldAlert` to False so that the measurement
                         # is not alerted on. Otherwise Perfherder defaults to alerting.

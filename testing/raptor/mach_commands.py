@@ -82,7 +82,6 @@ class RaptorRunner(MozbuildObject):
         default_actions = [
             "populate-webroot",
             "create-virtualenv",
-            "install-chromium-distribution",
             "run-tests",
         ]
 

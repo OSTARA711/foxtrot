@@ -31,19 +31,6 @@ For warm page-load tests, the browser is just started up once; so the browser is
 * The tab is reloaded 24 more times; measurements taken each time
 * The measurements from the first page-load are not included in overall results metrics b/c of first load noise; however they are listed in the JSON artifacts
 
-**Raptor warm page-load test process when running on Firefox android browser apps:**
-
-* The android app data is cleared (via ``adb shell pm clear firefox.app.binary.name``)
-* The new browser profile is copied onto the android device SD card
-* The Firefox android app is started up
-* Post-startup browser settle pause of 30 seconds
-* The test URL is loaded; measurements taken
-* The tab is reloaded 14 more times; measurements taken each time
-* The measurements from the first page-load are not included in overall results metrics b/c of first load noise; however they are listed in the JSON artifacts
-
-Cold Page-Load
-==============
-For cold page-load tests, the browser is shut down and restarted between page load cycles, so the browser is cold on each page-load. This is what happens for Raptor cold page-load tests:
 
 **Raptor cold page-load test process when running on Firefox/Chrome desktop:**
 
@@ -57,18 +44,6 @@ For cold page-load tests, the browser is shut down and restarted between page lo
 * Entire process is repeated for the remaining browser cycles (25 cycles total)
 * The measurements from all browser cycles are used to calculate overall results
 
-**Raptor cold page-load test process when running on Firefox Android browser apps:**
-
-* The Android app data is cleared (via ``adb shell pm clear firefox.app.binary.name``)
-* A new browser profile is created
-* The new browser profile is copied onto the Android device SD card
-* The Firefox Android app is started up
-* Post-startup browser settle pause of 30 seconds
-* The test URL is loaded; measurements taken
-* The Android app is shut down
-* Entire process is repeated for the remaining browser cycles (15 cycles total)
-* Note that the SSL cert DB is only created once (browser cycle 1) and copied into the profile for each additional browser cycle, thus not having to use the 'certutil' tool and re-created the db on each cycle
-* The measurements from all browser cycles are used to calculate overall results
 
 Using Live Sites
 ================
@@ -116,100 +91,6 @@ WebExtension Benchmark Tests
 
 Standard benchmarks are third-party tests (i.e. Speedometer) that we have integrated into Raptor to run per-commit in our production CI.
 
-Scenario Tests
---------------
-
-Currently, there are three subtypes of Raptor-run "scenario" tests, all on (and only on) Android:
-
-#. **power-usage tests**
-#. **memory-usage tests**
-#. **CPU-usage tests**
-
-For a combined-measurement run with distinct Perfherder output for each measurement type, you can do:
-
-::
-
-  ./mach raptor --test raptor-scn-power-idle-bg-fenix --app fenix --binary org.mozilla.fenix.performancetest --host 10.0.0.16 --power-test --memory-test --cpu-test
-
-Each measurement subtype (power-, memory-, and cpu-usage) will have a corresponding PERFHERDER_DATA blob:
-
-::
-
-    22:31:05     INFO -  raptor-output Info: PERFHERDER_DATA: {"framework": {"name": "raptor"}, "suites": [{"name": "raptor-scn-power-idle-bg-fenix-cpu", "lowerIsBetter": true, "alertThreshold": 2.0, "value": 0, "subtests": [{"lowerIsBetter": true, "unit": "%", "name": "cpu-browser_cpu_usage", "value": 0, "alertThreshold": 2.0}], "type": "cpu", "unit": "%"}]}
-    22:31:05     INFO -  raptor-output Info: cpu results can also be found locally at: /Users/sdonner/moz_src/mozilla-unified/testing/mozharness/build/raptor-cpu.json
-
-(repeat for power, memory snippets)
-
-Power-Use Tests (Android)
-=========================
-Prerequisites
-^^^^^^^^^^^^^
-
-
-#. rooted (i.e. superuser-capable), bootloader-unlocked Google Pixel 6 or Samsung A51: internal (for now) `test-device setup doc. <https://docs.google.com/document/d/1XQLtvVM2U3h1jzzzpcGEDVOp4jMECsgLYJkhCfAwAnc/edit>`_
-#. set up to run Raptor from a Firefox source tree (see `Running Locally <https://wiki.mozilla.org/Performance_sheriffing/Raptor#Running_Locally>`_)
-#. `GeckoView-bootstrapped <https://wiki.mozilla.org/Performance_sheriffing/Raptor#Running_on_the_Android_GeckoView_Example_App>`_ environment
-
-**Raptor power-use measurement test process when running on Firefox Android browser apps:**
-
-* The Android app data is cleared, via:
-
-::
-
-  adb shell pm clear firefox.app.binary.name
-
-
-* The new browser profile is copied onto the Android device's SD card
-* We set ``scenario_time`` to **20 minutes** (1200000 milliseconds), and ``page_timeout`` to '22 minutes' (1320000 milliseconds)
-
-**It's crucial that ``page_timeout`` exceed ``scenario_time``; if not, measurement tests will fail/bail early**
-
-* We launch the {Fenix, GeckoView, Reference Browser} on-Android app
-* Post-startup browser settle pause of 30 seconds
-* On Fennec only, a new browser tab is created (other Firefox apps use the single/existing tab)
-* Power-use/battery-level measurements (app-specific measurements) are taken, via:
-
-::
-
-  adb shell dumpsys batterystats
-
-
-* Raw power-use measurement data is listed in the perfherder-data.json/raptor.json artifacts
-
-In the Perfherder dashboards for these power usage tests, all data points have milli-Ampere-hour units, with a lower value being better.
-Proportional power usage is the total power usage of hidden battery sippers that is proportionally "smeared"/distributed across all open applications.
-
-Running Scenario Tests Locally
-==============================
-
-To run on a tethered phone via USB from a macOS host, on:
-
-Fenix
-^^^^^
-
-
-::
-
-  ./mach raptor --test raptor-scn-power-idle-fenix --app fenix --binary org.mozilla.fenix.performancetest --power-test --host 10.252.27.96
-
-GeckoView
-^^^^^^^^^
-
-
-::
-
-  ./mach raptor --test raptor-scn-power-idle-geckoview --app geckoview --binary org.mozilla.geckoview_example --power-test --host 10.252.27.96
-
-Reference Browser
-^^^^^^^^^^^^^^^^^
-
-
-::
-
-  ./mach raptor --test raptor-scn-power-idle-refbrow --app refbrow --binary org.mozilla.reference.browser.raptor --power-test --host 10.252.27.96
-
-**NOTE:**
-*it is important that you include* ``--power-test``, *when running power-usage measurement tests, as that will help ensure that local test-measurement data doesn't accidentally get submitted to Perfherder*
 
 Writing New Tests
 =================
@@ -236,8 +117,6 @@ In order to run Raptor on a local machine, you need:
 
 * A local mozilla repository clone with a `successful Firefox build <https://developer.mozilla.org/en-US/docs/Mozilla/Developer_guide/Build_Instructions>`_ completed
 * Git needs to be in the path in the terminal/window in which you build Firefox / run Raptor, as Raptor uses Git to check-out a local copy for some of the performance benchmarks' sources.
-* If you plan on running Raptor tests on Google Chrome, you need a local install of Google Chrome and know the path to the chrome binary
-* If you plan on running Raptor on Android, your Android device must already be set up (see more below in the Android section)
 
 Getting a List of Raptor Tests
 ==============================
@@ -273,91 +152,7 @@ You can run individual subtests too (i.e. a single page in one of the tp6* suite
 
 Raptor test results will be found locally in <your-repo>/testing/mozharness/build/raptor.json.
 
-Running on the Android GeckoView Example App
-============================================
 
-When running Raptor tests on a local Android device, Raptor is expecting the device to already be set up and ready to go.
-
-First, ensure your local host machine has the Android SDK/Tools (i.e. ADB) installed. Check if it is already installed by attaching your Android device to USB and running:
-
-::
-
-  $ adb devices
-
-If your device serial number is listed, then you're all set. If ADB is not found, you can install it by running (in your local mozilla-development repo):
-
-::
-
-  $ ./mach bootstrap
-
-Then, in bootstrap, select the option for "Firefox for Android Artifact Mode," which will install the required tools (no need to do an actual build).
-
-Next, make sure your Android device is ready to go. Local Android-device prerequisites are:
-
-* Device is `rooted <https://docs.google.com/document/d/1XQLtvVM2U3h1jzzzpcGEDVOp4jMECsgLYJkhCfAwAnc/edit>`_
-
-Note: If you are using Magisk to root your device, use `version 17.3 <https://github.com/topjohnwu/Magisk/releases/tag/v17.3>`_
-
-* Device is in 'superuser' mode
-
-* The geckoview example app is already installed on the device (from ``./mach bootstrap``, above). Download the geckoview_example.apk from the appropriate `android build on treeherder <https://treeherder.mozilla.org/#/jobs?repo=mozilla-central&searchStr=android%2Cbuild>`_, then install it on your device, i.e.:
-
-::
-
-  $ adb install -g ../Downloads/geckoview_example.apk
-
-The '-g' flag will automatically set all application permissions ON, which is required.
-
-Note, when the Gecko profiler should be run, or a build with build symbols is needed, then use a `Nightly build of geckoview_example.apk <https://treeherder.mozilla.org/#/jobs?repo=mozilla-central&searchStr=nightly%2Candroid>`_.
-
-When updating the geckoview example app, you MUST uninstall the existing one first, i.e.:
-
-::
-
-  $ adb uninstall org.mozilla.geckoview_example
-
-Once your Android device is ready, and attached to local USB, from within your local mozilla repo use the following command line to run speedometer:
-
-::
-
-  $ ./mach raptor --test raptor-speedometer --app=geckoview --binary="org.mozilla.geckoview_example"
-
-Note: Speedometer on Android GeckoView is currently running on two devices in production - the Google Pixel 6 and the Samsung A51 - therefore it is not guaranteed that it will run successfully on all/other untested android devices.
-
-To run a Raptor page-load test (i.e. tp6m-1) on the GeckoView Example app, use this command line:
-
-::
-
-  $ ./mach raptor --test raptor-tp6m-1 --app=geckoview --binary="org.mozilla.geckoview_example"
-
-A couple notes about debugging:
-
-* Raptor browser-extension console messages *do* appear in adb logcat via the GeckoConsole - so this is handy:
-
-::
-
-  $ adb logcat | grep GeckoConsole
-
-* You can also debug Raptor on Android using the Firefox WebIDE; click on the Android device listed under "USB Devices" and then "Main Process" or the 'localhost: Speedometer.." tab process
-
-Raptor test results will be found locally in <your-repo>/testing/mozharness/build/raptor.json.
-
-Running on Google Chrome
-========================
-
-To run Raptor locally on Google Chrome, make sure you already have a local version of Google Chrome installed, and then from within your mozilla-repo run:
-
-::
-
-  $ ./mach raptor --test <raptor-test-name> --app=chrome --binary="<path to google chrome binary>"
-
-For example, to run the raptor-speedometer benchmark on Google Chrome use:
-
-::
-
-  $ ./mach raptor --test raptor-speedometer --app=chrome --binary="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
-
-Raptor test results will be found locally in <your-repo>/testing/mozharness/build/raptor.json.
 
 Page-Timeouts
 =============
@@ -398,7 +193,7 @@ With that setting, Raptor will not start the playback tool (i.e. Mitmproxy) and 
 Running Raptor on Try
 ---------------------
 
-Raptor tests can be run on `try <https://treeherder.mozilla.org/#/jobs?repo=try>`_ on both Firefox and Google Chrome. (Raptor pageload-type tests are not supported on Google Chrome yet, as mentioned above).
+Raptor tests can be run on `try <https://treeherder.mozilla.org/#/jobs?repo=try>`_ on Firefox.
 
 **Note:** Raptor is currently 'tier 2' on `Treeherder <https://treeherder.mozilla.org/#/jobs?repo=try>`_, which means to see the Raptor test jobs you need to ensure 'tier 2' is selected / turned on in the Treeherder 'Tiers' menu.
 

@@ -13,12 +13,6 @@ def create_parser_wpt():
 
     result = wptcommandline.create_parser()
 
-    result.add_argument(
-        "--no-install",
-        action="store_true",
-        default=False,
-        help="Do not install test runner application",
-    )
     return result
 
 
@@ -68,8 +62,6 @@ class WebPlatformTestsRunner:
                 logger.error(e)
                 logger.info(e.help())
                 return 1
-        elif kwargs["product"] == "firefox_android":
-            kwargs = self.setup.kwargs_firefox_android(kwargs)
         else:
             kwargs = self.setup.kwargs_wptrun(kwargs)
 

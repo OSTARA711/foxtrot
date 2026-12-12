@@ -30,7 +30,6 @@ config = {
         "download-and-extract",
         "populate-webroot",
         "create-virtualenv",
-        "install-chromium-distribution",
         "install",
         "run-tests",
     ],

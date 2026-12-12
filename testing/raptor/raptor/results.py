@@ -30,7 +30,6 @@ KNOWN_TEST_MODIFIERS = [
     "bytecode-cached",
 ]
 NON_FIREFOX_OPTS = ("webrender", "bytecode-cached", "fission")
-NON_FIREFOX_BROWSERS = ("chrome", "custom-car")
 
 
 @six.add_metaclass(ABCMeta)
@@ -722,7 +721,6 @@ class BrowsertimeResultsHandler(PerftestResultsHandler):
                 # Used to tell custom support scripts when the last result
                 # is being parsed. This lets them finalize any overall measurements.
                 last_result = True
-            # Desktop chrome doesn't have `browser` scripts data available for now
             bt_browser = raw_result["browserScripts"][0].get("browser", None)
             bt_ver = raw_result["info"]["browsertime"]["version"]
 
@@ -746,11 +744,10 @@ class BrowsertimeResultsHandler(PerftestResultsHandler):
                 bt_result["submetric_summary_method"] = submetric_summary_method
 
             def _extract_cpu_vals():
-                # Bug 1806402 - Handle chrome cpu data properly
                 cpu_vals = raw_result.get("cpu", None)
                 if (
                     cpu_vals
-                    and self.app not in NON_FIREFOX_BROWSERS
+                    and self.app == "firefox"
                 ):
                     bt_result["measurements"].setdefault("cpuTime", []).extend(cpu_vals)
 

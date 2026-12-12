@@ -110,13 +110,6 @@ components:
 
   browser-servo: {}
 
-  browser-firefox_android:
-    privileged: true
-    scopes:
-      - "docker-worker:capability:privileged"
-    chunks-override:
-      testharness: 30
-
   tox-python3_8:
     env:
       TOXENV: py38
@@ -249,12 +242,6 @@ tasks:
                 - trigger-push
             - vars:
                 browser: servo
-                channel: nightly
-              use:
-                - trigger-daily
-                - trigger-push
-            - vars:
-                browser: firefox_android
                 channel: nightly
               use:
                 - trigger-daily
@@ -576,7 +563,6 @@ tasks:
         - wpt-base
         - trigger-pr
         - browser-firefox
-        - browser-firefox_android
       command: ./tools/ci/ci_wptrunner_infrastructure.sh
       install:
         - python3-pip
@@ -588,7 +574,6 @@ tasks:
         browser:
           - firefox
           - chrome
-          - firefox_android
         channel: experimental
         xvfb: true
         hosts: false

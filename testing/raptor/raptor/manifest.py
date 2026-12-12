@@ -6,7 +6,7 @@ import os
 import pathlib
 import re
 
-from cmdline import DESKTOP_APPS, GECKO_PROFILER_APPS, TRACE_APPS
+from cmdline import DESKTOP_APPS, GECKO_PROFILER_APPS
 from constants.raptor_tests_constants import YOUTUBE_PLAYBACK_MEASURE
 from logger.logger import RaptorLogger
 from manifestparser import TestManifest
@@ -387,10 +387,7 @@ def get_raptor_test_list(args, oskey):
                 # subtest comes from matching test toml file name, so add it
                 tests_to_run.append(next_test)
 
-    if args.collect_perfstats and args.app.lower() not in (
-        "chrome",
-        "custom-car",
-    ):
+    if args.collect_perfstats:
         for next_test in tests_to_run:
             next_test["perfstats"] = "true"
 
@@ -435,7 +432,7 @@ def get_raptor_test_list(args, oskey):
 
         # Check if either --gecko-profiler or --extra-profiler-run is enabled.
         if args.gecko_profile or (
-            args.extra_profiler_run and (args.app in GECKO_PROFILER_APPS + TRACE_APPS)
+            args.extra_profiler_run and args.app in GECKO_PROFILER_APPS
         ):
             if args.gecko_profile:
                 # This is a --gecko-profiler run.

@@ -52,18 +52,6 @@ VALID_MANIFESTS = [
         "alert_on": None,
         "playback": None,
     },
-    {
-        # benchmark test for chrome
-        "alert_threshold": 2.0,
-        "apps": "chrome",
-        "lower_is_better": False,
-        "manifest": "valid_details_1",
-        "measure": "fcp",
-        "page_cycles": 5,
-        "test_url": "http://www.test-url/goes/here",
-        "type": "benchmark",
-        "unit": "score",
-    },
 ]
 
 INVALID_MANIFESTS = [
@@ -75,18 +63,6 @@ INVALID_MANIFESTS = [
         "page_cycles": 25,
         "playback": "mitmproxy",
         "playback_pageset_manifest": "pageset.manifest",
-        "test_url": "http://www.test-url/goes/here",
-        "type": "pageload",
-        "unit": "ms",
-    },
-    {
-        "alert_threshold": 2.0,
-        "apps": "chrome",
-        "lower_is_better": True,
-        "manifest": "invalid_details_1",
-        "measure": "fnbpaint, fcp",
-        "page_cycles": 25,
-        "playback": "mitmproxy",
         "test_url": "http://www.test-url/goes/here",
         "type": "pageload",
         "unit": "ms",
@@ -110,9 +86,8 @@ INVALID_MANIFESTS = [
 
 @patch("logger.logger.RaptorLogger.info")
 @patch("logger.logger.RaptorLogger.critical")
-@pytest.mark.parametrize("app", ["firefox", "chrome"])
-def test_get_browser_test_list(mock_info, mock_critical, app):
-    test_list = get_browser_test_list(app, run_local=True)
+def test_get_browser_test_list(mock_info, mock_critical):
+    test_list = get_browser_test_list("firefox", run_local=True)
     assert len(test_list) > 0
 
 
@@ -140,15 +115,6 @@ def test_get_raptor_test_list_firefox(mock_info, create_args):
 
     for next_subtest in test_list:
         assert next_subtest["name"] in subtests
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_chrome(mock_info, create_args):
-    args = create_args(app="chrome", test="speedometer", browser_cycles=1)
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "speedometer"
 
 
 @patch("logger.logger.RaptorLogger.info")
@@ -270,30 +236,6 @@ def test_get_raptor_test_list_extra_profiler_run_enabled(mock_info, create_args)
 @patch("logger.logger.RaptorLogger.info")
 def test_get_raptor_test_list_extra_profiler_run_disabled(mock_info, create_args):
     args = create_args(test="amazon", browser_cycles=1)
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "amazon"
-    assert test_list[0].get("extra_profiler_run") is None
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_extra_profiler_run_enabled_chrome(mock_info, create_args):
-    args = create_args(
-        app="chrome", test="amazon", extra_profiler_run=True, browser_cycles=1
-    )
-
-    test_list = get_raptor_test_list(args, mozinfo.os)
-    assert len(test_list) == 1
-    assert test_list[0]["name"] == "amazon"
-    assert test_list[0]["extra_profiler_run"] is True
-
-
-@patch("logger.logger.RaptorLogger.info")
-def test_get_raptor_test_list_extra_profiler_run_disabled_chrome(
-    mock_info, create_args
-):
-    args = create_args(app="chrome", test="amazon", browser_cycles=1)
 
     test_list = get_raptor_test_list(args, mozinfo.os)
     assert len(test_list) == 1

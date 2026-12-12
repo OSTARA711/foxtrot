@@ -31,8 +31,7 @@ for path in paths:
         raise OSError("%s does not exist. " % path)
     sys.path.insert(0, path)
 
-from chrome_trace import ChromeTrace
-from cmdline import DESKTOP_APPS, FIREFOX_APPS, GECKO_PROFILER_APPS, TRACE_APPS
+from cmdline import DESKTOP_APPS, FIREFOX_APPS, GECKO_PROFILER_APPS
 from condprof.client import ProfileNotFoundError, get_profile
 from condprof.util import get_current_platform
 from gecko_profile import GeckoProfile
@@ -153,15 +152,6 @@ class Perftest:
         else:
             LOG.info("Using an empty profile.")
 
-        # To differentiate between chrome/firefox failures, we
-        # set an app variable in the logger which prefixes messages
-        # with the app name
-        if self.config["app"] in (
-            "chrome",
-            "custom-car",
-        ):
-            LOG.set_app(self.config["app"])
-
         self.browser_name = None
         self.browser_version = None
 
@@ -169,13 +159,9 @@ class Perftest:
         self.playback = None
         self.benchmark = None
         self.gecko_profiler = None
-        self.chrome_trace = None
         self.device = None
         self.runtime_error = None
         self.profile_class = profile_class or app
-        # Use the `chromium` profile class for custom-car
-        if app in ["custom-car"]:
-            self.profile_class = "chromium"
         self.conditioned_profile_dir = None
         self.interrupt_handler = interrupt_handler
         self.results_handler = results_handler_class(**self.config)
@@ -430,10 +416,6 @@ class Perftest:
             self.set_browser_test_prefs(test["preferences"])
 
     @abstractmethod
-    def setup_chrome_args(self):
-        pass
-
-    @abstractmethod
     def get_browser_meta(self):
         pass
 
@@ -487,10 +469,6 @@ class Perftest:
                 # clean up the temp gecko profiling folders
                 LOG.info("cleaning up after gecko profiling")
                 self.gecko_profiler.clean()
-            elif self.config["app"] in TRACE_APPS:
-                self.chrome_trace.output_trace()
-                LOG.info("cleaning up after gathering chrome trace")
-                self.chrome_trace.clean()
 
         return res
 
@@ -589,14 +567,6 @@ class Perftest:
         else:
             self.gecko_profiler = GeckoProfile(upload_dir, self.config, test)
 
-    def _init_chrome_trace(self, test):
-        LOG.info("initializing Chrome Trace handler")
-        upload_dir = os.getenv("MOZ_UPLOAD_DIR")
-        if not upload_dir:
-            LOG.critical("Chrome Trace ignored because MOZ_UPLOAD_DIR was not set")
-        else:
-            self.chrome_trace = ChromeTrace(upload_dir, self.config, test)
-
     def disable_non_local_connections(self):
         # For Firefox we need to set MOZ_DISABLE_NONLOCAL_CONNECTIONS=1 env var before startup
         # when testing release builds from mozilla-beta/release. This is because of restrictions
@@ -615,38 +585,6 @@ class PerftestDesktop(Perftest):
 
     def __init__(self, *args, **kwargs):
         super(PerftestDesktop, self).__init__(*args, **kwargs)
-
-    def setup_chrome_args(self, test):
-        """Sets up chrome/chromium cmd-line arguments.
-
-        Needs to be "implemented" here to deal with Python 2
-        unittest failures.
-        """
-        raise NotImplementedError
-
-    def desktop_chrome_args(self, test):
-        """Returns cmd line options required to run pageload tests on Desktop Chrome
-        and Chromium as Release (CaR). Also add the cmd line options to turn on the
-        proxy and ignore security certificate errors if using host localhost, 127.0.0.1.
-        """
-        chrome_args = ["--use-mock-keychain", "--no-default-browser-check"]
-
-        if test.get("playback", False):
-            pb_args = [
-                "--proxy-server=%s:%d" % (self.playback.host, self.playback.port),
-                "--proxy-bypass-list=localhost;127.0.0.1",
-                "--ignore-certificate-errors",
-            ]
-
-            if not self.is_localhost:
-                pb_args[0] = pb_args[0].replace("127.0.0.1", self.config["host"])
-
-            chrome_args.extend(pb_args)
-
-        if self.debug_mode:
-            chrome_args.extend(["--auto-open-devtools-for-tabs"])
-
-        return chrome_args
 
     def get_browser_meta(self):
         """Returns the browser name and version in a tuple (name, version).

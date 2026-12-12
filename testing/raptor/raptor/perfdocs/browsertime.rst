@@ -66,33 +66,6 @@ Benchmark tests
 
   ./mach raptor -t speedometer
 
-Running on Google Chrome
-------------------------
-Chrome releases are tied to a specific version of ChromeDriver -- you will need to ensure the two are aligned.
-
-There are two ways of doing this:
-
-* Download the ChromeDriver that matches the chrome you wish to run from https://chromedriver.chromium.org/ and specify the path:
-
-::
-
-  ./mach browsertime https://www.sitespeed.io -b chrome --chrome.chromedriverPath <PATH/TO/VERSIONED/CHROMEDRIVER>
-
-* Upgrade the ChromeDriver version in ``tools/browsertime/package-lock.json`` (see https://www.npmjs.com/package/@sitespeed.io/chromedriver for versions).
-
-Run ``npm install``.
-
-Launch vanilla Browsertime as follows:
-
-::
-
-  ./mach browsertime https://www.sitespeed.io -b chrome
-
-Or for Raptor-Browsertime:
-
-::
-
-  ./mach raptor -t amazon --app chrome --browsertime-chromedriver <PATH/TO/CHROMEDRIVER>
 
 Running Page-load tests with third party WebExtensions
 ------------------------------------------------------
@@ -203,19 +176,10 @@ It's also possible to specify more configuration such as the profiled threads, t
 
 Note that vanilla Browsertime does support Gecko Profiling but **it does not symbolicate the profiles** so it is **not recommended** to use for debugging performance regressions/improvements.
 
-Gathering a Chrome trace with Raptor-Browsertime
-------------------------------------------------
-
-Browsertime supports the ability to profile Chrome applications and this functionality is now available in Raptor.
-
-If running a Chrome/Chromium/Chromium-as-release test locally, simply add the ``--extra-profiler-run`` flag to your command line. By default the Chrome trace is run in CI now, and can be opened in the Firefox profiler UI.
-
-Equivalent functionality to the ``--gecko-profile`` flag, i.e. something like ``--chrome-trace``, is not yet supported. That is currently tracked in `Bug 1848390 <https://bugzilla.mozilla.org/show_bug.cgi?id=1848390>`_
-
 Custom profiling with Raptor-Browsertime
 ----------------------------------------
 
-With browsertime you can now use the exposed start/stop commands of the gecko profiler **and** chrome trace. First, one needs to define the ``expose_browser_profiler`` and ``apps`` variables appropriately in the `test's configuration file <https://searchfox.org/mozilla-central/rev/11d085b63cf74b35737d9c036be80434883dd3f6/testing/raptor/raptor/tests/benchmarks/speedometer-desktop.ini#9,12>`_
+With browsertime you can now use the exposed start/stop commands of the gecko profiler. First, one needs to define the ``expose_browser_profiler`` and ``apps`` variables appropriately in the `test's configuration file <https://searchfox.org/mozilla-central/rev/11d085b63cf74b35737d9c036be80434883dd3f6/testing/raptor/raptor/tests/benchmarks/speedometer-desktop.ini#9,12>`_
 
 If you want to run the test in CI then you will want to ensure you set the ``--extra-profiler-run`` flag in the mozharness extra options for where your test is defined in the `browsertime-desktop yaml file <https://searchfox.org/mozilla-central/rev/2e06f92ba068e32a9a7213ee726e8171f91605c7/taskcluster/ci/test/browsertime-desktop.yml#404-406>`_. Otherwise you can just pass the ``--extra-profiler-run`` flag locally in your command line.
 
@@ -223,7 +187,6 @@ Both of these steps are required to satisfy the ``_expose_browser_profiler()`` `
 
 For the gecko profiler, you should also keep in mind these `default parameters <https://searchfox.org/mozilla-central/rev/2e06f92ba068e32a9a7213ee726e8171f91605c7/testing/raptor/raptor/browsertime/base.py#474-495>`_, which you may or may not want to change yourself in your tests configuration file.
 
-Likewise, for chrome trace you will want to be aware of `these defaults. <https://searchfox.org/mozilla-central/rev/11d085b63cf74b35737d9c036be80434883dd3f6/testing/raptor/raptor/browsertime/base.py#646-658>`_
 
 Upgrading Browsertime In-Tree
 -----------------------------

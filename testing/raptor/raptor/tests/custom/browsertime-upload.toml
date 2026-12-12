@@ -1,5 +1,5 @@
 [DEFAULT]
-apps = "firefox, chrome"
+apps = "firefox"
 alert_threshold = 2.0
 browser_cycles = 1
 gecko_profile_interval = 1
@@ -18,7 +18,7 @@ use_live_sites = true
 # http/2
 
 ["upload"]
-browsertime_args = "--browsertime.test_type=h2_upload --browsertime.iterations=10 --browsertime.server_url=https://uploadtest-381620.uc.r.appspot.com --firefox.preference=network.http.http3.enable:false --chrome.args disable-quic"
+browsertime_args = "--browsertime.test_type=h2_upload --browsertime.iterations=10 --browsertime.server_url=https://uploadtest-381620.uc.r.appspot.com --firefox.preference=network.http.http3.enable:false"
 custom_data = true
 unit = "mbps"
 lower_is_better = false

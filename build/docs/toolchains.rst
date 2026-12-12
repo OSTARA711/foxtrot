@@ -265,8 +265,3 @@ To update the version of Sonatype Nexus, update the `sonatype-nexus`
 To modify the Sonatype Nexus configuration, typically to proxy a new
 remote Maven repository, modify
 `taskcluster/scripts/misc/android-gradle-dependencies/nexus.xml`.
-
-There is also a toolchain job that fetches the Android SDK and related
-packages.  To update the versions of packaged fetched, modify
-`python/mozboot/mozboot/android-packages.txt` and update the various
-in-tree versions accordingly.

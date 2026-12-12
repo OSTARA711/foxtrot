@@ -1398,6 +1398,6 @@ class MarionetteWdspecExecutor(WdspecExecutor):
         args = self.capabilities["moz:firefoxOptions"].setdefault("args", [])
         args.extend(["--profile", self.browser.profile])
 
-        for option in ["androidPackage", "androidDeviceSerial", "env"]:
+        for option in ["env"]:
             if hasattr(browser, option):
                 self.capabilities["moz:firefoxOptions"][option] = getattr(browser, option)

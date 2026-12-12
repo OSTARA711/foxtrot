@@ -22,14 +22,11 @@ All classes and functions named in the above dict must be imported into the
 module global scope.
 """
 
-product_list = ["android_webview",
-                "chrome",
-                "chrome_android",
+product_list = ["chrome",
                 "chrome_ios",
                 "chromium",
                 "edge",
                 "firefox",
-                "firefox_android",
                 "headless_shell",
                 "safari",
                 "sauce",

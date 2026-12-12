@@ -59,9 +59,7 @@ def get_loader(test_paths: wptcommandline.TestPaths,
                                          browser_channel=kwargs.get("browser_channel"),
                                          verify=kwargs.get("verify"),
                                          debug=kwargs["debug"],
-                                         extras=run_info_extras,
-                                         device_serials=kwargs.get("device_serial"),
-                                         adb_binary=kwargs.get("adb_binary"))
+                                         extras=run_info_extras)
 
     subsuites = testloader.load_subsuites(logger,
                                           base_run_info,

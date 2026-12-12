@@ -22,39 +22,9 @@ class BrowsertimeDesktop(PerftestDesktop, Browsertime):
         LOG.info(f"binary_path: {binary_path}")
 
         args_list = ["--viewPort", "1280x1024"]
-        if self.config["app"] in (
-            "chrome",
-            "custom-car",
-        ):
-            return args_list + [
-                "--browser",
-                "chrome",
-                "--chrome.binaryPath",
-                binary_path,
-            ]
-
         return args_list + [
             "--browser",
             self.config["app"],
             "--firefox.binaryPath",
             binary_path,
         ]
-
-    def setup_chrome_args(self, test):
-        # Setup required chrome arguments
-        chrome_args = self.desktop_chrome_args(test)
-
-        # Add this argument here, it's added by mozrunner
-        # for raptor
-        chrome_args.extend(
-            ["--no-first-run", "--no-experiments", "--disable-site-isolation-trials"]
-        )
-
-        # Disable finch experiments
-        chrome_args += ["--enable-benchmarking"]
-
-        btime_chrome_args = []
-        for arg in chrome_args:
-            btime_chrome_args.extend(["--chrome.args=" + str(arg.replace("'", '"'))])
-
-        return btime_chrome_args

@@ -6,7 +6,6 @@
 
 import json
 import os
-import pathlib
 import re
 import signal
 import sys
@@ -21,13 +20,12 @@ from benchmark import Benchmark
 from cmdline import DESKTOP_APPS
 from logger.logger import RaptorLogger
 from manifestparser.util import evaluate_list_from_string
-from perftest import GECKO_PROFILER_APPS, TRACE_APPS, Perftest
+from perftest import GECKO_PROFILER_APPS, Perftest
 from results import BrowsertimeResultsHandler
 from utils import bool_from_str
 
 LOG = RaptorLogger(component="raptor-browsertime")
 
-DEFAULT_CHROMEVERSION = "77"
 BROWSERTIME_PAGELOAD_OUTPUT_TIMEOUT = 120  # 2 minutes
 BROWSERTIME_BENCHMARK_OUTPUT_TIMEOUT = (
     None  # Disable output timeout for benchmark tests
@@ -81,7 +79,6 @@ class Browsertime(Perftest):
             "browsertime_browsertimejs",
             "browsertime_ffmpeg",
             "browsertime_geckodriver",
-            "browsertime_chromedriver",
             "browsertime_user_args",
         ):
             try:
@@ -167,47 +164,11 @@ class Browsertime(Perftest):
         if test.get("playback") is not None and self.playback is None:
             self.start_playback(test)
 
-        # TODO: geckodriver/chromedriver from tasks.
         self.driver_paths = []
         if self.browsertime_geckodriver:
             self.driver_paths.extend(
                 ["--firefox.geckodriverPath", self.browsertime_geckodriver]
             )
-        if self.browsertime_chromedriver and self.config["app"] in (
-            "chrome",
-            "custom-car",
-        ):
-            if (
-                not self.config.get("run_local", None)
-                or "{}" in self.browsertime_chromedriver
-            ):
-                if self.browser_version:
-                    bvers = str(self.browser_version)
-                    chromedriver_version = bvers.split(".")[0]
-                else:
-                    chromedriver_version = DEFAULT_CHROMEVERSION
-
-                if int(chromedriver_version) >= 115:
-                    driver_path = pathlib.Path(
-                        "{}cft-chromedriver-linux", "chromedriver"
-                    )
-                    self.browsertime_chromedriver = self.browsertime_chromedriver.replace(
-                        "{}chromedriver", str(driver_path)
-                    )
-                self.browsertime_chromedriver = self.browsertime_chromedriver.format(
-                    chromedriver_version
-                )
-
-                if not os.path.exists(self.browsertime_chromedriver):
-                    raise Exception(
-                        "Cannot find the chromedriver for the chrome version "
-                        "being tested: %s" % self.browsertime_chromedriver
-                    )
-
-            self.driver_paths.extend(
-                ["--chrome.chromedriverPath", self.browsertime_chromedriver]
-            )
-
         # YTP tests fail in mozilla-release due to the `MOZ_DISABLE_NONLOCAL_CONNECTIONS`
         # environment variable. This logic changes this variable for the browsertime test
         # subprocess call in `run_test`
@@ -250,7 +211,7 @@ class Browsertime(Perftest):
         return (
             (self.config["gecko_profile"] or extra_profiler_run)
             and test.get("expose_browser_profiler")
-            and self.config["app"] in GECKO_PROFILER_APPS + TRACE_APPS
+            and self.config["app"] in GECKO_PROFILER_APPS
         )
 
     def _compose_cmd(self, test, timeout, extra_profiler_run=False):
@@ -409,7 +370,6 @@ class Browsertime(Perftest):
             "--firefox.args",
             "--firefox.geckodriverArgs",
             "--firefox.preference",
-            "--chrome.traceCategory",
         ]
 
         # In this code block we check if any priority 2 argument is in conflict with a priority
@@ -433,12 +393,6 @@ class Browsertime(Perftest):
                     browsertime_options.extend(pairing)
 
         priority1_options = self.browsertime_args
-        if self.config["app"] in (
-            "chrome",
-            "custom-car",
-        ):
-            priority1_options.extend(self.setup_chrome_args(test))
-
         if self.debug_mode:
             browsertime_options.extend(["-vv", "--debug", "true"])
 
@@ -491,10 +445,7 @@ class Browsertime(Perftest):
                 ]
             )
 
-            if self.browsertime_no_ffwindowrecorder or self.config["app"] in (
-                "chrome",
-                "custom-car",
-            ):
+            if self.browsertime_no_ffwindowrecorder:
                 priority1_options.extend(
                     [
                         "--firefox.windowRecorder",
@@ -522,14 +473,6 @@ class Browsertime(Perftest):
                 self.results_handler.result_dir_for_test(test)
             )
             self._compose_gecko_profiler_cmds(test, priority1_options)
-
-        elif self.config["app"] in TRACE_APPS and extra_profiler_run:
-            self.config["browsertime_result_dir"] = (
-                self.results_handler.result_dir_for_test(test)
-            )
-            self._compose_chrome_trace_cmds(
-                test, priority1_options, browsertime_options
-            )
 
         # Add any user-specified flags here, let them override anything
         # with no restrictions
@@ -629,40 +572,6 @@ class Browsertime(Perftest):
                 value = ",".join(value.split(",") + extra)
             if value is not None:
                 priority1_options.extend([browsertime_option, str(value)])
-
-    def _compose_chrome_trace_cmds(self, test, priority1_options, browsertime_options):
-        """Modify the command line options for running a Trace on chrom* applications
-        as defined by the TRACE_APPS variable"""
-
-        LOG.info("Composing Chrome Trace commands")
-        self._init_chrome_trace(test)
-
-        priority1_options.extend(["--chrome.trace"])
-        if self._expose_browser_profiler(self.config.get("extra_profiler_run"), test):
-            priority1_options.extend(["--chrome.timelineRecordingType", "custom"])
-
-        # current categories to capture, we can modify this as needed in the future
-        # reference:
-        # https://source.chromium.org/chromium/chromium/src/+/main:third_party/devtools-frontend/src/front_end/panels/timeline/TimelineController.ts;l=80-94;drc=6c0298a8ce155553c84b312a701298141bfc1330
-        # https://github.com/sitespeedio/browsertime/blob/28bd484d31f51412b6e5e132f81749f65949b47c/lib/chrome/settings/traceCategories.js#L4
-        trace_categories = [
-            "disabled-by-default-devtools.timeline",
-            "disabled-by-default-devtools.timeline.frame",
-            "disabled-by-default-devtools.timeline.stack",
-            "disabled-by-default-v8.compile",
-            "disabled-by-default-v8.cpu_profiler.hires",
-            "disabled-by-default-lighthouse",
-            "disabled-by-default-v8.cpu_profiler",
-        ]
-
-        if "--chrome.traceCategory" not in browsertime_options:
-            # if this option already exists presumably the user has
-            # already specified the desired options So we can skip to
-            # enabling screenshots before returning
-            for cat in trace_categories:
-                # add each tracing event we want to capture with browsertime
-                priority1_options.extend(["--chrome.traceCategory", cat])
-        priority1_options.extend(["--chrome.enableTraceScreenshots"])
 
     def _finalize_pageload_test_setup(self, browsertime_options, test):
         """This function finalizes remaining configurations for browsertime pageload tests.

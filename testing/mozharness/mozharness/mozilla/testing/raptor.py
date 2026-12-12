@@ -94,14 +94,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
             },
         ],
         [
-            ["--browsertime-chromedriver"],
-            {
-                "dest": "browsertime_chromedriver",
-                "default": None,
-                "help": argparse.SUPPRESS,
-            },
-        ],
-        [
             ["--browsertime-ffmpeg"],
             {"dest": "browsertime_ffmpeg", "default": None, "help": argparse.SUPPRESS},
         ],
@@ -171,11 +163,7 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
                 ["--app"],
                 {
                     "default": "firefox",
-                    "choices": [
-                        "firefox",
-                        "chrome",
-                        "custom-car",
-                    ],
+                    "choices": ["firefox"],
                     "dest": "app",
                     "help": "Name of the application we are testing (default: firefox).",
                 },
@@ -591,7 +579,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
                 "download-and-extract",
                 "populate-webroot",
                 "create-virtualenv",
-                "install-chromium-distribution",
                 "install",
                 "run-tests",
             ],
@@ -603,7 +590,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
                 "download-and-extract",
                 "populate-webroot",
                 "create-virtualenv",
-                "install-chromium-distribution",
                 "install",
                 "run-tests",
             ],
@@ -674,7 +660,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
         self.environment = self.config.get("environment")
         self.is_release_build = self.config.get("is_release_build")
         self.debug_mode = self.config.get("debug_mode", False)
-        self.chromium_dist_path = None
         self.browsertime_visualmetrics = self.config.get("browsertime_visualmetrics")
         self.browsertime_ffmpeg = self.config.get("browsertime_ffmpeg")
         self.browsertime_no_ffwindowrecorder = self.config.get(
@@ -737,66 +722,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
         self.abs_dirs = abs_dirs
         return self.abs_dirs
 
-    def install_chromium_distribution(self):
-        """Install Google Chromium distribution in production"""
-        chrome, chromium_release = (
-            "chrome",
-            "custom-car",
-        )
-
-        available_chromium_dists = [
-            chrome,
-            chromium_release,
-        ]
-        binary_location = {
-            chromium_release: ["chromium", "Default", "chrome"],
-        }
-
-        if self.app not in available_chromium_dists:
-            self.info("Google Chrome or Chromium distributions are not required.")
-            return
-
-        if self.app == "chrome":
-            self.info("Chrome should be preinstalled.")
-            self.chromium_dist_path = "/usr/bin/google-chrome"
-
-            if os.path.exists(self.chromium_dist_path):
-                self.info(
-                    "Google Chrome found in expected location %s"
-                    % self.chromium_dist_path
-                )
-            else:
-                self.error("Cannot find Google Chrome at %s" % self.chromium_dist_path)
-
-            return
-
-        chromium_dist = self.app
-
-        if self.config.get("run_local"):
-            self.info("Expecting %s to be pre-installed locally" % chromium_dist)
-            return
-
-        self.info("Getting fetched %s build" % chromium_dist)
-        self.chromium_dist_dest = os.path.normpath(
-            os.path.abspath(os.environ["MOZ_FETCHES_DIR"])
-        )
-
-        self.chromium_dist_path = os.path.join(
-            self.chromium_dist_dest, *binary_location[chromium_dist]
-        )
-
-        self.info("%s dest is: %s" % (chromium_dist, self.chromium_dist_dest))
-        self.info("%s path is: %s" % (chromium_dist, self.chromium_dist_path))
-
-        # Now ensure Chromium binary exists
-        if os.path.exists(self.chromium_dist_path):
-            self.info(
-                "Successfully installed %s to: %s"
-                % (chromium_dist, self.chromium_dist_path)
-            )
-        else:
-            self.info("Abort: failed to install %s" % chromium_dist)
-
     def raptor_options(self, args=None, **kw):
         """Return options to Raptor"""
         options = []
@@ -810,12 +735,6 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
             if not binary_path:
                 self.fatal("Raptor requires a path to the binary.")
             kw_options["binary"] = binary_path
-        # Running on Chromium
-        elif not self.run_local:
-            # When running locally we already set the Chromium binary above, in init.
-            # In production, we already installed Chromium, so set the binary path
-            # to our install.
-            kw_options["binary"] = self.chromium_dist_path or ""
 
         # Options overwritten from **kw
         if "test" in self.config:
@@ -1070,16 +989,9 @@ class Raptor(TestingMixin, MercurialScript, CodeCoverageMixin, Python3Virtualenv
 
     def requires_ffmpeg(self):
         """Return whether this Browsertime run needs an FFmpeg executable."""
-        ffmpeg_browser = self.app in (
-            "chrome",
-            "custom-car",
-        )
         return bool(
             self.browsertime_video
-            and (
-                self.browsertime_no_ffwindowrecorder
-                or ffmpeg_browser
-            )
+            and self.browsertime_no_ffwindowrecorder
         )
 
     def setup_local_ffmpeg(self):

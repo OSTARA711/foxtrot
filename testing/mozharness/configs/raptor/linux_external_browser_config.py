@@ -16,7 +16,6 @@ config = {
         "download-and-extract",
         "populate-webroot",
         "create-virtualenv",
-        "install-chromium-distribution",
         "run-tests",
     ],
     "tooltool_cache": "/builds/tooltool_cache",

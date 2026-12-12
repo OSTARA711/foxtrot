@@ -147,12 +147,6 @@ def build_dict(config, env=os.environ):
         d["buildtype_guess"] = guess_buildtype()
     d["buildtype"] = guess_buildtype()
 
-    if (
-        d.get("buildapp", "") == "mobile/android"
-        and "MOZ_ANDROID_MIN_SDK_VERSION" in substs
-    ):
-        d["android_min_sdk"] = substs["MOZ_ANDROID_MIN_SDK_VERSION"]
-
     return d
 
 

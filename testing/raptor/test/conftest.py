@@ -34,7 +34,6 @@ def browsertime_options(options):
     options["browsertime_browsertimejs"] = "browsertime_browsertimejs"
     options["browsertime_ffmpeg"] = "browsertime_ffmpeg"
     options["browsertime_geckodriver"] = "browsertime_geckodriver"
-    options["browsertime_chromedriver"] = "browsertime_chromedriver"
     options["browsertime_video"] = "browsertime_video"
     options["browsertime_visualmetrics"] = "browsertime_visualmetrics"
     options["browsertime_no_ffwindowrecorder"] = "browsertime_no_ffwindowrecorder"

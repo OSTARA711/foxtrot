@@ -6,24 +6,14 @@ import os
 
 from mozlog.commandline import add_logging_group
 
-(FIREFOX, CHROME, CHROMIUM_RELEASE) = DESKTOP_APPS = [
-    "firefox",
-    "chrome",
-    "custom-car",
-]
+FIREFOX = "firefox"
+DESKTOP_APPS = [FIREFOX]
 FIREFOX_APPS = [FIREFOX]
 
-CHROMIUM_DISTROS = [CHROME, CHROMIUM_RELEASE]
-APPS = {
-    FIREFOX: {"long_name": "Firefox Desktop"},
-    CHROME: {"long_name": "Google Chrome Desktop"},
-    CHROMIUM_RELEASE: {"long_name": "Custom Chromium-as-Release desktop"},
-}
+APPS = {FIREFOX: {"long_name": "Firefox Desktop"}}
 INTEGRATED_APPS = list(APPS.keys())
 
 GECKO_PROFILER_APPS = (FIREFOX,)
-
-TRACE_APPS = (CHROME, CHROMIUM_RELEASE)
 
 def create_parser(mach_interface=False):
     parser = argparse.ArgumentParser()
@@ -311,11 +301,6 @@ def create_parser(mach_interface=False):
         help="path to visualmetrics.py script",
     )
     add_arg(
-        "--browsertime-chromedriver",
-        dest="browsertime_chromedriver",
-        help="path to chromedriver executable",
-    )
-    add_arg(
         "--browsertime-video",
         dest="browsertime_video",
         help="records the viewport",
@@ -464,10 +449,6 @@ def verify_options(parser, args):
     if args.app in DESKTOP_APPS:
         if not os.path.isfile(args.binary):
             parser.error("{binary} does not exist!".format(**ctx))
-
-    # if geckoProfile specified but running on Chrom[e|ium], not supported
-    if args.gecko_profile and args.app in CHROMIUM_DISTROS:
-        parser.error("Gecko profiling is not supported on Chrome/Chromium!")
 
     if args.fission:
         print("Fission enabled through browser preferences")

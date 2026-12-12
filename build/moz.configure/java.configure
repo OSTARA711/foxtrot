@@ -15,9 +15,9 @@ option(
 
 
 @depends("--with-java-bin-path", host, toolchains_base_dir, want_bootstrap)
-@imports(_from="mozboot.android", _import="ensure_java")
-@imports(_from="mozboot.android", _import="JavaLocationFailedException")
-@imports(_from="mozboot.android", _import="locate_java_bin_path")
+@imports(_from="mozboot.java", _import="ensure_java")
+@imports(_from="mozboot.java", _import="JavaLocationFailedException")
+@imports(_from="mozboot.java", _import="locate_java_bin_path")
 @imports(_from="os", _import="environ")
 @imports(_from="os.path", _import="dirname")
 @imports(_from="__builtin__", _import="Exception")
