@@ -32,14 +32,7 @@ for path in paths:
     sys.path.insert(0, path)
 
 from chrome_trace import ChromeTrace
-from cmdline import (
-    CHROME_ANDROID_APPS,
-    DESKTOP_APPS,
-    FIREFOX_ANDROID_APPS,
-    FIREFOX_APPS,
-    GECKO_PROFILER_APPS,
-    TRACE_APPS,
-)
+from cmdline import DESKTOP_APPS, FIREFOX_APPS, GECKO_PROFILER_APPS, TRACE_APPS
 from condprof.client import ProfileNotFoundError, get_profile
 from condprof.util import get_current_platform
 from gecko_profile import GeckoProfile
@@ -59,7 +52,6 @@ except ImportError:
     build = None
 
 POST_DELAY_CONDPROF = 1000
-POST_DELAY_MOBILE = 20000
 POST_DELAY_DEBUG = 3000
 POST_DELAY_DEFAULT = 30000
 
@@ -74,10 +66,8 @@ class Perftest:
         app,
         binary,
         run_local=False,
-        no_install=False,
         obj_path=None,
         profile_class=None,
-        installerpath=None,
         gecko_profile=False,
         gecko_profile_interval=None,
         gecko_profile_entries=None,
@@ -95,8 +85,6 @@ class Perftest:
         interrupt_handler=None,
         e10s=True,
         results_handler_class=RaptorResultsHandler,
-        device_name=None,
-        disable_perf_tuning=False,
         conditioned_profile=None,
         test_bytecode_cache=False,
         chimera=False,
@@ -115,7 +103,6 @@ class Perftest:
         power_test=False,
         **kwargs,
     ):
-        self._remote_test_root = None
         self._dirs_to_remove = []
         self.verbose = verbose
         self.page_count = []
@@ -144,9 +131,7 @@ class Perftest:
             "live_sites": live_sites,
             "is_release_build": is_release_build,
             "e10s": e10s,
-            "device_name": device_name,
             "fission": fission,
-            "disable_perf_tuning": disable_perf_tuning,
             "conditioned_profile": conditioned_profile,
             "test_bytecode_cache": test_bytecode_cache,
             "chimera": chimera,
@@ -163,16 +148,6 @@ class Perftest:
             "power_test": power_test,
         }
 
-        self.firefox_android_apps = FIREFOX_ANDROID_APPS
-
-        # We are deactivating the conditioned profiles for:
-        # - win10-aarch64 : no support for geckodriver see 1582757
-        # - reference browser: no conditioned profiles created see 1606767
-        if (
-            self.config["platform"] == "win" and self.config["processor"] == "aarch64"
-        ) or self.config["binary"] == "org.mozilla.reference.browser.raptor":
-            self.config["conditioned_profile"] = None
-
         if self.config["conditioned_profile"]:
             LOG.info("Using a conditioned profile.")
         else:
@@ -183,9 +158,7 @@ class Perftest:
         # with the app name
         if self.config["app"] in (
             "chrome",
-            "chrome-m",
             "custom-car",
-            "cstm-car-m",
         ):
             LOG.set_app(self.config["app"])
 
@@ -193,7 +166,6 @@ class Perftest:
         self.browser_version = None
 
         self.raptor_venv = os.path.join(os.getcwd(), "raptor-venv")
-        self.installerpath = installerpath
         self.playback = None
         self.benchmark = None
         self.gecko_profiler = None
@@ -229,12 +201,6 @@ class Perftest:
             else:
                 self.post_startup_delay = POST_DELAY_DEFAULT
 
-            if (
-                app in CHROME_ANDROID_APPS + FIREFOX_ANDROID_APPS
-                and not self.config.get("conditioned_profile")
-            ):
-                LOG.info("Mobile non-conditioned profile")
-                self.post_startup_delay = POST_DELAY_MOBILE
         else:
             # User supplied a custom post_startup_delay value
             self.post_startup_delay = post_startup_delay
@@ -257,10 +223,6 @@ class Perftest:
     @property
     def is_localhost(self):
         return self.config.get("host") in ("localhost", "127.0.0.1")
-
-    @property
-    def android_external_storage(self):
-        return "/sdcard/test_root/"
 
     @property
     def conditioned_profile_copy(self):
@@ -291,9 +253,7 @@ class Perftest:
 
         geckodriver = getattr(self, "browsertime_geckodriver", None)
         if not geckodriver:
-            geckodriver = (
-                sys.platform.startswith("win") and "geckodriver.exe" or "geckodriver"
-            )
+            geckodriver = "geckodriver"
 
         scenario = self.config.get("conditioned_profile")
         runner = Runner(
@@ -301,12 +261,10 @@ class Perftest:
             firefox=self.config.get("binary"),
             geckodriver=geckodriver,
             archive=None,
-            device_name=self.config.get("device_name"),
             strict=True,
             visible=True,
             force_new=True,
             skip_logs=True,
-            remote_test_root=self.android_external_storage,
         )
 
         if self.config.get("is_release_build", False):
@@ -354,14 +312,7 @@ class Perftest:
         )
         # call condprof's client API to yield our platform-specific
         # conditioned-profile binary
-        if isinstance(self, PerftestAndroid):
-            android_app = self.config["binary"].split("org.mozilla.")[-1]
-            device_name = self.config.get("device_name")
-            if device_name is None:
-                device_name = "g5"
-            platform = "%s-%s" % (device_name, android_app)
-        else:
-            platform = get_current_platform()
+        platform = get_current_platform()
 
         LOG.info("Platform used: %s" % platform)
 
@@ -659,148 +610,6 @@ class Perftest:
         os.environ["MOZ_DISABLE_NONLOCAL_CONNECTIONS"] = "0"
 
 
-class PerftestAndroid(Perftest):
-    """Mixin class for Android-specific Perftest subclasses."""
-
-    def setup_chrome_args(self, test):
-        """Sets up chrome/chromium cmd-line arguments.
-
-        Needs to be "implemented" here to deal with Python 2
-        unittest failures.
-        """
-        raise NotImplementedError
-
-    def get_browser_meta(self):
-        """Returns the browser name and version in a tuple (name, version).
-
-        Uses mozversion as the primary method to get this meta data and for
-        android this is the only method which exists to get this data. With android,
-        we use the installerpath attribute to determine this and this only works
-        with Firefox browsers.
-        """
-        browser_name = None
-        browser_version = None
-
-        if self.config["app"] in self.firefox_android_apps:
-            try:
-                meta = mozversion.get_version(binary=self.installerpath)
-                browser_name = meta.get("application_name")
-                browser_version = meta.get("application_version")
-            except Exception as e:
-                LOG.warning(
-                    "Failed to get android browser meta data through mozversion: %s-%s"
-                    % (e.__class__.__name__, e)
-                )
-        elif self.config["app"] in CHROME_ANDROID_APPS or browser_version is None:
-            # We absolutely need to determine the chrome
-            # version here so that we can select the correct
-            # chromedriver for browsertime
-            from mozdevice import ADBDeviceFactory
-
-            device = ADBDeviceFactory(verbose=True)
-
-            # Chrome uses a specific binary that we don't set as a command line option
-            binary = (
-                "com.android.chrome"
-                if self.config["app"] == "chrome-m"
-                else "org.chromium.chrome"
-            )
-            if self.config["app"] not in CHROME_ANDROID_APPS:
-                binary = self.config["binary"]
-
-            pkg_info = device.shell_output("dumpsys package %s" % binary)
-            version_matcher = re.compile(r".*versionName=([\d.]+)")
-            for line in pkg_info.split("\n"):
-                match = version_matcher.match(line)
-                if match:
-                    browser_version = match.group(1)
-                    browser_name = self.config["app"]
-                    # First one found is the non-system
-                    # or latest version.
-                    break
-
-            if not browser_version:
-                raise Exception("Could not determine version for apk %s" % binary)
-
-        if not browser_name:
-            LOG.warning("Could not find a browser name")
-        else:
-            LOG.info("Browser name: %s" % browser_name)
-
-        if not browser_version:
-            LOG.warning("Could not find a browser version")
-        else:
-            LOG.info("Browser version: %s" % browser_version)
-
-        return (browser_name, browser_version)
-
-    def set_reverse_port(self, port):
-        tcp_port = f"tcp:{port}"
-        self.device.create_socket_connection("reverse", tcp_port, tcp_port)
-
-    def set_reverse_ports(self):
-        if self.is_localhost:
-            if self.playback:
-                LOG.info("making the raptor playback server port available to device")
-                self.set_reverse_port(self.playback.port)
-
-            if self.benchmark:
-                LOG.info("making the raptor benchmarks server port available to device")
-                self.set_reverse_port(int(self.benchmark.port))
-        else:
-            LOG.info("Reverse port forwarding is used only on local devices")
-
-    def build_browser_profile(self):
-        super(PerftestAndroid, self).build_browser_profile()
-
-        if self.config["app"] in FIREFOX_ANDROID_APPS:
-            # Merge in the Android profile.
-            path = os.path.join(self.profile_data_dir, "raptor-android")
-            LOG.info(f"Merging profile: {path}")
-            self.profile.merge(path)
-
-    def clear_app_data(self):
-        LOG.info("clearing %s app data" % self.config["binary"])
-        self.device.shell("pm clear %s" % self.config["binary"])
-
-    def set_debug_app_flag(self):
-        # required so release apks will read the android config.yml file
-        LOG.info("setting debug-app flag for %s" % self.config["binary"])
-        self.device.shell("am set-debug-app --persistent %s" % self.config["binary"])
-
-    def copy_profile_to_device(self):
-        """Copy the profile to the device, and update permissions of all files."""
-        if not self.device.is_app_installed(self.config["binary"]):
-            raise Exception("%s is not installed" % self.config["binary"])
-
-        try:
-            LOG.info("copying profile to device: %s" % self.remote_profile)
-            self.device.rm(self.remote_profile, force=True, recursive=True)
-            self.device.push(self.profile.profile, self.remote_profile)
-            self.device.chmod(self.remote_profile, recursive=True)
-
-        except Exception:
-            LOG.error("Unable to copy profile to device.")
-            raise
-
-    def turn_on_android_app_proxy(self):
-        # for geckoview/android pageload playback we can't use a policy to turn on the
-        # proxy; we need to set prefs instead; note that the 'host' may be different
-        # than '127.0.0.1' so we must set the prefs accordingly
-        proxy_prefs = {}
-        proxy_prefs["network.proxy.type"] = 1
-        proxy_prefs["network.proxy.http"] = self.playback.host
-        proxy_prefs["network.proxy.http_port"] = self.playback.port
-        proxy_prefs["network.proxy.ssl"] = self.playback.host
-        proxy_prefs["network.proxy.ssl_port"] = self.playback.port
-        proxy_prefs["network.proxy.no_proxies_on"] = self.config["host"]
-
-        LOG.info(
-            f"setting profile prefs to turn on the android app proxy: {proxy_prefs}"
-        )
-        self.profile.set_preferences(proxy_prefs)
-
-
 class PerftestDesktop(Perftest):
     """Mixin class for Desktop-specific Perftest subclasses"""
 
@@ -842,9 +651,8 @@ class PerftestDesktop(Perftest):
     def get_browser_meta(self):
         """Returns the browser name and version in a tuple (name, version).
 
-        On desktop, we use mozversion but a fallback method also exists
-        for non-firefox browsers, where mozversion is known to fail. The
-        methods are OS-specific, with windows being the outlier.
+        On desktop, we use mozversion with a Linux command-line fallback for
+        non-Firefox browsers.
         """
         browser_name = None
         browser_version = None
@@ -862,55 +670,19 @@ class PerftestDesktop(Perftest):
 
             # Fall-back method to get browser version on desktop
             try:
-                if "mac" in self.config["platform"]:
-                    import plistlib
-
-                    for plist_file in ("version.plist", "Info.plist"):
-                        try:
-                            binary_path = pathlib.Path(self.config["binary"])
-                            plist_path = binary_path.parent.parent.joinpath(plist_file)
-                            with plist_path.open("rb") as plist_file_content:
-                                plist = plistlib.load(plist_file_content)
-                        except FileNotFoundError:
-                            pass
-                    browser_name = self.config["app"]
-                    browser_version = plist.get("CFBundleShortVersionString")
-                elif "linux" in self.config["platform"]:
-                    command = [self.config["binary"], "--version"]
-                    proc = subprocess.run(
-                        command, timeout=10, capture_output=True, text=True
-                    )
-
-                    bmeta = proc.stdout.split("\n")
-                    meta_re = re.compile(r"([A-z\s]+)\s+([\w.]*)")
-                    if len(bmeta) != 0:
-                        match = meta_re.match(bmeta[0])
-                        if match:
-                            browser_name = self.config["app"]
-                            browser_version = match.group(2)
-                    else:
-                        LOG.info("Couldn't get browser version and name")
-                else:
-                    # Define the PowerShell command. We use this method on Windows since WMIC will
-                    # soon be deprecated.
-                    binary_path = self.config.get("binary")
-                    command = rf'(Get-ItemProperty -Path "{binary_path}").VersionInfo.FileVersion'
-                    LOG.info(
-                        "Attempting to get browser application version with powershell..."
-                    )
-                    bmeta = subprocess.check_output(
-                        ["powershell", "-Command", command],
-                        text=True,
-                    )
-                    if not bmeta:
-                        LOG.warning("Unable to acquire browser version")
-                    else:
-                        browser_version = bmeta.strip()
+                command = [self.config["binary"], "--version"]
+                proc = subprocess.run(
+                    command, timeout=10, capture_output=True, text=True
+                )
+                bmeta = proc.stdout.split("\n")
+                meta_re = re.compile(r"([A-z\s]+)\s+([\w.]*)")
+                if len(bmeta) != 0:
+                    match = meta_re.match(bmeta[0])
+                    if match:
                         browser_name = self.config["app"]
-                        LOG.info(
-                            "Successfully acquired browser version: %s"
-                            % browser_version
-                        )
+                        browser_version = match.group(2)
+                else:
+                    LOG.info("Couldn't get a browser version and name")
             except Exception as e:
                 LOG.warning(
                     "Failed to get browser meta data through fallback method: %s-%s"

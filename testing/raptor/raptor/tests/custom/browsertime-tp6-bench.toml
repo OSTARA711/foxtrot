@@ -1,5 +1,5 @@
 [DEFAULT]
-apps = "firefox, chrome, chromium, safari"
+apps = "firefox, chrome, chromium"
 alert_threshold = 2.0
 browser_cycles = 1
 cold = true
@@ -21,4 +21,3 @@ custom_data = true
 test_summary = "flatten"
 test_script = "browsertime_tp6_bench.js"
 test_url = "None"
-playback_pageset_manifest = "None"

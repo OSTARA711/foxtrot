@@ -103,7 +103,7 @@ def test_perftest_host_ip(
 @patch("logger.logger.RaptorLogger.critical")
 @pytest.mark.parametrize(
     "app_name, expected_e10s_flag",
-    [["firefox", True], ["geckoview", True]],
+    [["firefox", True]],
 )
 def test_e10s_enabling(
     mock_info, mock_critical, ConcretePerftest, options, app_name, expected_e10s_flag
@@ -169,8 +169,6 @@ def test_raptor_venv(mock_info, mock_critical, ConcretePerftest, options):
         ["firefox", True, True, None, None, 3000, True],
         ["firefox", True, False, None, None, 30000, False],
         ["firefox", True, False, "settled", None, 1000, False],
-        ["fenix", True, False, None, None, 20000, False],
-        ["fenix", True, False, "settled", None, 1000, False],
         ["firefox", False, False, None, 1234, 1234, False],
         ["firefox", False, False, None, 12345, 12345, False],
         ["firefox", True, False, None, 1234, 1234, False],
@@ -263,7 +261,7 @@ def test_cmd_arguments(
         "--iterations",
         "1",
     }
-    if browsertime_options.get("app") in ["chrome", "chrome-m"]:
+    if browsertime_options.get("app") == "chrome":
         expected_cmd.add(
             "--chrome.chromedriverPath", browsertime_options["browsertime_chromedriver"]
         )

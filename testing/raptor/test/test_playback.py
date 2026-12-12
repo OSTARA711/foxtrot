@@ -23,10 +23,6 @@ if os.environ.get("TOOLTOOLCACHE") is None:
 
 def test_get_playback(get_binary):
     config["platform"] = mozinfo.os
-    if "win" in config["platform"]:
-        # this test is not yet supported on windows
-        assert True
-        return
     config["obj_path"] = os.path.dirname(get_binary("firefox"))
     config["playback_tool"] = "mitmproxy"
     config["playback_version"] = "8.1.1"

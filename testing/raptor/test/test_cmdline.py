@@ -27,7 +27,6 @@ def test_verify_options(filedir):
         browsertime_video=False,
         browsertime_visualmetrics=False,
         fission=True,
-        fission_mobile=False,
         test_bytecode_cache=False,
         webext=False,
         extra_prefs=[],
@@ -133,7 +132,7 @@ def test_perftest_setup_with_args(ConcretePerftest, args, settings_to_check):
         [
             {
                 "app": "firefox",
-                "binary": "org.mozilla.reference.browser",
+                "binary": "invalid/path",
                 "gecko_profile": "False",
                 "is_release_build": False,
                 "host": "sophie",
@@ -141,7 +140,6 @@ def test_perftest_setup_with_args(ConcretePerftest, args, settings_to_check):
                 "browsertime_video": False,
                 "browsertime_visualmetrics": False,
                 "fission": True,
-                "fission_mobile": False,
                 "test_bytecode_cache": False,
                 "webext": False,
                 "extra_prefs": [],

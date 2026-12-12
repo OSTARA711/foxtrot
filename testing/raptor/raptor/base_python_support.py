@@ -29,7 +29,7 @@ class BasePythonSupport:
         a metric in one of those page_cycles is a separate browser iteration.
 
         :param dict raw_result: all non-browsertime parts of the test, should
-            include things like the android version, ttfb, and cpu usage
+            include ttfb and cpu usage
         :param dict bt_result: browsertime results/version info from the test
 
         return: None
@@ -263,20 +263,6 @@ class BasePythonSupport:
                     ).setdefault("replicates", []).extend(
                         __convert_from_pico_to_micro(vals)
                     )
-
-        # Gather pageload measurements produced by browsertime only if there
-        # is no power usage data gathered from above since that one is test
-        # specific
-        if not power_usage_measurements:
-            power_vals = raw_result.get("android").get("power", {})
-            if power_vals:
-                power_usage_measurements.setdefault(
-                    "powerUsage", dict(default_power_settings)
-                ).setdefault("replicates", []).extend(
-                    __convert_from_pico_to_micro(
-                        [vals["powerUsage"] for vals in power_vals]
-                    )
-                )
 
         return power_usage_measurements
 

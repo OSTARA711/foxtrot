@@ -18,7 +18,7 @@ import mozcrash
 import mozprocess
 import six
 from benchmark import Benchmark
-from cmdline import CHROME_ANDROID_APPS, DESKTOP_APPS, FIREFOX_ANDROID_APPS
+from cmdline import DESKTOP_APPS
 from logger.logger import RaptorLogger
 from manifestparser.util import evaluate_list_from_string
 from perftest import GECKO_PROFILER_APPS, TRACE_APPS, Perftest
@@ -62,10 +62,6 @@ class Browsertime(Perftest):
             return BrowsertimeResultsHandler(config, root_results_dir=root_results_dir)
 
         profile_class = "firefox"
-        if app in CHROME_ANDROID_APPS:
-            # use the chrome-m profile class for both chrome-m and CaR-m
-            profile_class = "chrome-m"
-
         super(Browsertime, self).__init__(
             app,
             binary,
@@ -179,9 +175,7 @@ class Browsertime(Perftest):
             )
         if self.browsertime_chromedriver and self.config["app"] in (
             "chrome",
-            "chrome-m",
             "custom-car",
-            "cstm-car-m",
         ):
             if (
                 not self.config.get("run_local", None)
@@ -193,46 +187,13 @@ class Browsertime(Perftest):
                 else:
                     chromedriver_version = DEFAULT_CHROMEVERSION
 
-                # Bug 1844578 - Remove this, and change the cd_extracted_names during task
-                # setup once all chrome versions use the new artifact setup.
-                cd_extracted_names_115 = {
-                    "windows": str(
-                        pathlib.Path("{}cft-chromedriver-win64", "chromedriver.exe")
-                    ),
-                    "mac-x86_64": str(
-                        pathlib.Path("{}cft-chromedriver-mac", "chromedriver")
-                    ),
-                    "mac-aarch64": str(
-                        pathlib.Path("{}cft-chromedriver-mac", "chromedriver")
-                    ),
-                    "default": str(
-                        pathlib.Path("{}cft-chromedriver-linux", "chromedriver")
-                    ),
-                }
-
                 if int(chromedriver_version) >= 115:
-                    if "mac" in self.config["platform"]:
-                        self.browsertime_chromedriver = (
-                            self.browsertime_chromedriver.replace(
-                                "{}chromedriver",
-                                cd_extracted_names_115[
-                                    f"mac-{self.config['processor']}"
-                                ],
-                            )
-                        )
-                    elif "win" in self.config["platform"]:
-                        self.browsertime_chromedriver = (
-                            self.browsertime_chromedriver.replace(
-                                "{}chromedriver.exe",
-                                cd_extracted_names_115["windows"],
-                            )
-                        )
-                    else:
-                        self.browsertime_chromedriver = (
-                            self.browsertime_chromedriver.replace(
-                                "{}chromedriver", cd_extracted_names_115["default"]
-                            )
-                        )
+                    driver_path = pathlib.Path(
+                        "{}cft-chromedriver-linux", "chromedriver"
+                    )
+                    self.browsertime_chromedriver = self.browsertime_chromedriver.replace(
+                        "{}chromedriver", str(driver_path)
+                    )
                 self.browsertime_chromedriver = self.browsertime_chromedriver.format(
                     chromedriver_version
                 )
@@ -304,12 +265,7 @@ class Browsertime(Perftest):
             os.path.dirname(__file__), "..", "..", "browsertime"
         )
 
-        if test.get("type", "") == "scenario":
-            browsertime_script = os.path.join(
-                browsertime_path,
-                "browsertime_scenario.js",
-            )
-        elif (
+        if (
             test.get("type", "") == "benchmark"
             and test.get("test_script", None) is None
         ):
@@ -450,7 +406,6 @@ class Browsertime(Perftest):
 
         # These options can have multiple entries in a browsertime command
         MULTI_OPTS = [
-            "--firefox.android.intentArgument",
             "--firefox.args",
             "--firefox.geckodriverArgs",
             "--firefox.preference",
@@ -480,9 +435,7 @@ class Browsertime(Perftest):
         priority1_options = self.browsertime_args
         if self.config["app"] in (
             "chrome",
-            "chrome-m",
             "custom-car",
-            "cstm-car-m",
         ):
             priority1_options.extend(self.setup_chrome_args(test))
 
@@ -539,10 +492,8 @@ class Browsertime(Perftest):
             )
 
             if self.browsertime_no_ffwindowrecorder or self.config["app"] in (
-                "chrome-m",
                 "chrome",
                 "custom-car",
-                "cstm-car-m",
             ):
                 priority1_options.extend(
                     [
@@ -552,9 +503,7 @@ class Browsertime(Perftest):
                         "0",
                     ]
                 )
-                LOG.info(
-                    "Using adb screenrecord for mobile, or ffmpeg on desktop for videos"
-                )
+                LOG.info("Using FFmpeg for video capture")
             else:
                 priority1_options.extend(
                     [
@@ -844,20 +793,13 @@ class Browsertime(Perftest):
         return True
 
     def kill(self, proc):
-        if "win" in self.config["platform"]:
-            proc.send_signal(signal.CTRL_BREAK_EVENT)
-        else:
-            os.killpg(proc.pid, signal.SIGKILL)
+        os.killpg(proc.pid, signal.SIGKILL)
         proc.wait()
 
     def get_failure_screenshot(self):
         if not self.config.get("screenshot_on_failure"):
             return
 
-        # Bug 1884178
-        # Temporarily disable on Windows + Chrom* applications.
-        if self.config["app"] in TRACE_APPS and "win" in self.config["platform"]:
-            return
         if self.config["app"] in DESKTOP_APPS:
             from mozscreenshot import dump_screen
 
@@ -869,12 +811,6 @@ class Browsertime(Perftest):
                 utility_path = os.path.join(obj_dir, "dist", "bin")
             dump_screen(utility_path, LOG)
 
-        elif self.config["app"] in FIREFOX_ANDROID_APPS + CHROME_ANDROID_APPS:
-            from mozdevice import ADBDeviceFactory
-            from mozscreenshot import dump_device_screen
-
-            device = ADBDeviceFactory(verbose=True)
-            dump_device_screen(device, LOG)
 
     def run_extra_profiler_run(
         self, test, timeout, proc_timeout, output_timeout, line_handler, env
@@ -1006,8 +942,7 @@ class Browsertime(Perftest):
                     to stop Raptor execution (preventing the results processing).
                     """
 
-                    # NOTE: this hack is to workaround encoding issues on windows
-                    # a newer version of browsertime adds a `σ` character to output
+                    # Strip a character added by Browsertime that breaks output encoding.
                     line = line.replace(b"\xcf\x83", b"")
 
                     line = line.decode("utf-8")
@@ -1051,8 +986,8 @@ class Browsertime(Perftest):
                 output_timeout = int(test.get("output_timeout"))
                 proc_timeout = max(proc_timeout, output_timeout)
 
-            # Double the timeouts on live sites and when running with Fenix
-            if self.config["live_sites"] or self.config["app"] in ("fenix",):
+            # Double the timeouts on live sites.
+            if self.config["live_sites"]:
                 # Since output_timeout is None for benchmark tests we should
                 # not perform any operations on it.
                 if output_timeout is not None:
@@ -1072,8 +1007,6 @@ class Browsertime(Perftest):
 
                 if test.get("type") == "benchmark":
                     cmd.extend(["--browsertime.power_test", "true"])
-                else:
-                    cmd.extend(["--android.usbPowerTesting", "true"])
 
             mozprocess.run_and_wait(
                 cmd,

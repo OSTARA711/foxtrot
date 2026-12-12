@@ -1,7 +1,7 @@
 [DEFAULT]
 alert_on = "fcp, loadtime, ContentfulSpeedIndex, PerceptualSpeedIndex, SpeedIndex, FirstVisualChange, LastVisualChange, largestContentfulPaint"
 alert_threshold = "2.0"
-apps = "firefox, chrome, safari, custom-car"
+apps = "firefox, chrome, custom-car"
 browser_cycles = 25
 gecko_profile_interval = 1
 lower_is_better = true
@@ -21,62 +21,52 @@ support_class = "browsertime_pageload.py"
 
 [amazon]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-amazon.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-amazon.manifest"
 benchmark_page = false
 test_url = "https://www.amazon.com/s?k=laptop&ref=nb_sb_noss_1"
 secondary_url = "https://www.amazon.com/Acer-A515-46-R14K-Quad-Core-Processor-Backlit/dp/B08VKNVDDR/ref=sr_1_3?dchild=1&keywords=laptop&qid=1627047187&sr=8-3"
 
 [bing-search]
-playback_pageset_manifest = "mitm8-darwin-firefox-bing-search.manifest"
 test_url = "https://www.bing.com/search?q=barack+obama"
 
 [buzzfeed]
-playback_pageset_manifest = "mitm11-windows-firefox-buzzfeed.manifest"
-playback_pageset_manifest_backup = "mitm7-linux-firefox-buzzfeed.manifest"
+playback_pageset_manifest = "mitm7-linux-firefox-buzzfeed.manifest"
 benchmark_page = false
 secondary_url = "https://www.buzzfeed.com/quizzes"
 test_url = "https://www.buzzfeed.com/"
 
 [cnn]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-cnn.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-cnn.manifest"
 secondary_url = "https://www.cnn.com/weather"
 test_url = "https://www.cnn.com/2021/03/22/weather/climate-change-warm-waters-lake-michigan/index.html"
 
 [ebay]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-ebay.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-ebay.manifest"
 secondary_url = "https://www.ebay.com/deals"
 test_url = "https://www.ebay.com/"
 
 [espn]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-espn.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-espn.manifest"
 benchmark_page = false
 test_url = "https://www.espn.com/nba/story/_/page/allstarweekend25788027/the-comparison-lebron-james-michael-jordan-their-own-words"
 secondary_url = "https://www.espn.com/nba/draft/news"
 
 [expedia]
-playback_pageset_manifest = "mitm8-darwin-firefox-expedia.manifest"
 secondary_url = "https://groups.expedia.com/Group-Rate/?locale=en_US&ol=1"
 test_url = "https://expedia.com/Hotel-Search?destination=New+York%2C+New+York&latLong=40.756680%2C-73.986470&regionId=178293&startDate=&endDate=&rooms=1&_xpid=11905%7C1&adults=2"
 
 [facebook]
 # playback_version = "8.1.1"
 playback_pageset_manifest_backup = "mitm6-linux-firefox-facebook.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-facebook.manifest"
 secondary_url = "https://www.facebook.com/marketplace/?ref=bookmark"
 test_url = "https://www.facebook.com"
 
 [fandom]
 benchmark_page = false
 playback_pageset_manifest_backup = "mitm5-linux-firefox-fandom.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-fandom.manifest"
 test_url = "https://www.fandom.com/articles/fallout-76-will-live-and-die-on-the-creativity-of-its-playerbase"
 
 [google-docs]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-google-docs.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-google-docs.manifest"
 page_complete_wait_time = 8000
 secondary_url = "https://docs.google.com/document/d/1vUnn0ePU-ynArE1OdxyEHXR2G0sl74ja_st_4OOzlgE/preview"
 test_url = "https://docs.google.com/document/d/1US-07msg12slQtI_xchzYxcKlTs6Fp7WqIc6W5GK5M8/edit?usp=sharing"
@@ -88,7 +78,6 @@ test_url = "https://mail.google.com/"
 
 [google-search]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-google-search.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-google-search.manifest"
 test_url = "https://www.google.com/search?hl=en&q=barack+obama&cad=h"
 
 [google-slides]
@@ -99,14 +88,12 @@ test_url = "https://docs.google.com/presentation/d/1Ici0ceWwpFvmIb3EmKeWSq_vAQdm
 
 [imdb]
 playback_pageset_manifest_backup = "mitm8-linux-firefox-imdb.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-imdb.manifest"
 test_url = "https://www.imdb.com/title/tt0084967/?ref_=nv_sr_2"
 secondary_url = "https://www.imdb.com/title/tt0084967/episodes/?ref_=tt_ov_epl"
 
 [imgur]
 benchmark_page = false
 playback_pageset_manifest_backup = "mitm8-linux-firefox-imgur.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-imgur.manifest"
 preferences = ['media.autoplay.default=5',
                'media.autoplay.ask-permission=true',
                'media.autoplay.blocking_policy=1',
@@ -117,7 +104,6 @@ secondary_url = "https://imgur.com/gallery/firefox-logo-w8fgXyY"
 test_url = "https://imgur.com/gallery/mozilla-performance-testing-logo-sNUtC19"
 
 [instagram]
-playback_pageset_manifest = "mitm8-darwin-firefox-instagram.manifest"
 secondary_url = "https://www.instagram.com/nobelprize_org/"
 test_url = "https://www.instagram.com/"
 
@@ -164,7 +150,6 @@ test_url = "https://pinterest.com/"
 [reddit]
 benchmark_page = false
 playback_pageset_manifest_backup = "mitm8-linux-firefox-reddit.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-reddit.manifest"
 secondary_url = "https://www.reddit.com/r/technology/"
 test_url = "https://www.reddit.com/r/technology/comments/9sqwyh/we_posed_as_100_senators_to_run_ads_on_facebook/"
 
@@ -199,7 +184,6 @@ test_url = "https://marvel.fandom.com/wiki/Black_Panther"
 
 [wikipedia]
 playback_pageset_manifest_backup = "mitm7-linux-firefox-wikipedia.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-wikipedia.manifest"
 secondary_url = "https://en.wikipedia.org/wiki/Joe_Biden"
 test_url = "https://en.wikipedia.org/wiki/Barack_Obama"
 
@@ -210,6 +194,5 @@ test_url = "https://mail.yahoo.com/"
 
 [youtube]
 playback_pageset_manifest_backup = "mitm7-linux-firefox-youtube.manifest"
-playback_pageset_manifest = "mitm11-windows-firefox-youtube.manifest"
 secondary_url = "https://www.youtube.com/watch?v=JrdEMERq8MA"
 test_url = "https://www.youtube.com"

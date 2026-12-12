@@ -70,7 +70,6 @@ class GeckoProfile(RaptorProfiling):
 
         self.symbol_paths = {
             "FIREFOX": tempfile.mkdtemp(),
-            "WINDOWS": tempfile.mkdtemp(),
         }
 
         LOG.info(
@@ -129,7 +128,7 @@ class GeckoProfile(RaptorProfiling):
                 "prefetchMaxSymbolsPerLib": 3,
                 # Default symbol lookup directories
                 "defaultApp": "FIREFOX",
-                "defaultOs": "WINDOWS",
+                "defaultOs": "LINUX",
                 # Paths to .SYM files, expressed internally as a
                 # mapping of app or platform names to directories
                 # Note: App & OS names from requests are converted

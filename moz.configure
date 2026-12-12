@@ -6,6 +6,18 @@
 
 include("build/moz.configure/init.configure")
 
+
+@depends(host, target)
+def foxtrot_supported_platform(host, target):
+    supported_cpus = ("x86_64", "aarch64")
+    if host.kernel != "Linux" or host.cpu not in supported_cpus:
+        die("Foxtrot build hosts must be Linux x86_64 or aarch64")
+    if target.kernel != "Linux" or target.cpu not in supported_cpus:
+        die("Foxtrot targets must be Linux x86_64 or aarch64")
+
+
+set_config("FOXTROT_SUPPORTED_PLATFORM", foxtrot_supported_platform)
+
 # Note:
 # - Gecko-specific options and rules should go in toolkit/moz.configure.
 # - Firefox-specific options and rules should go in browser/moz.configure.

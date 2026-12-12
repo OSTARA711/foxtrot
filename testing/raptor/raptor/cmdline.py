@@ -6,35 +6,22 @@ import os
 
 from mozlog.commandline import add_logging_group
 
-(FIREFOX, CHROME, SAFARI, SAFARI_TP, CHROMIUM_RELEASE) = DESKTOP_APPS = [
+(FIREFOX, CHROME, CHROMIUM_RELEASE) = DESKTOP_APPS = [
     "firefox",
     "chrome",
-    "safari",
-    "safari-tp",
     "custom-car",
 ]
-(GECKOVIEW, REFBROW, FENIX) = FIREFOX_ANDROID_APPS = [
-    "geckoview",
-    "refbrow",
-    "fenix",
-]
-(CHROME_ANDROID, CHROMIUM_RELEASE_ANDROID) = CHROME_ANDROID_APPS = [
-    "chrome-m",
-    "cstm-car-m",
-]
-FIREFOX_APPS = FIREFOX_ANDROID_APPS + [FIREFOX]
+FIREFOX_APPS = [FIREFOX]
 
 CHROMIUM_DISTROS = [CHROME, CHROMIUM_RELEASE]
 APPS = {
     FIREFOX: {"long_name": "Firefox Desktop"},
     CHROME: {"long_name": "Google Chrome Desktop"},
-    SAFARI: {"long_name": "Safari Desktop"},
-    SAFARI_TP: {"long_name": "Safari Technology Preview Desktop"},
     CHROMIUM_RELEASE: {"long_name": "Custom Chromium-as-Release desktop"},
 }
 INTEGRATED_APPS = list(APPS.keys())
 
-GECKO_PROFILER_APPS = (FIREFOX, GECKOVIEW, REFBROW, FENIX)
+GECKO_PROFILER_APPS = (FIREFOX,)
 
 TRACE_APPS = (CHROME, CHROMIUM_RELEASE)
 
@@ -224,26 +211,11 @@ def create_parser(mach_interface=False):
         help="Run without multiple processes (e10s).",
     )
     add_arg(
-        "--device-name",
-        dest="device_name",
-        default=None,
-        type=str,
-        help="Device name of mobile device.",
-    )
-    add_arg(
         "--disable-fission",
         dest="fission",
         action="store_false",
         default=True,
         help="Disable Fission (site isolation) in Gecko.",
-    )
-    add_arg(
-        "--enable-fission-mobile",
-        dest="fission_mobile",
-        action="store_true",
-        default=False,
-        help="Temporary work-around to enable fission on mobile as it is enabled "
-        "by default for desktop now but not mobile.",
     )
     add_arg(
         "--setpref",
@@ -281,27 +253,6 @@ def create_parser(mach_interface=False):
             default=None,
             help="This contains the path to mozbuild.",
         )
-    add_arg(
-        "--no-install",
-        dest="no_install",
-        default=False,
-        action="store_true",
-        help="Flag which indicates if Raptor should not offer to install Android APK.",
-    )
-    add_arg(
-        "--installerpath",
-        dest="installerpath",
-        default=None,
-        type=str,
-        help="Location where Android browser APK was extracted to before installation.",
-    )
-    add_arg(
-        "--disable-perf-tuning",
-        dest="disable_perf_tuning",
-        default=False,
-        action="store_true",
-        help="Disable performance tuning on android.",
-    )
     add_arg(
         "--conditioned-profile",
         dest="conditioned_profile",
@@ -444,8 +395,7 @@ def create_parser(mach_interface=False):
         dest="benchmark_repository",
         default=None,
         type=str,
-        help="Repository that should be used for a particular benchmark test. "
-        "e.g. https://github.com/mozilla-mobile/firefox-android",
+        help="Repository that should be used for a particular benchmark test.",
     )
     add_arg(
         "--benchmark-revision",
@@ -473,7 +423,7 @@ def create_parser(mach_interface=False):
         action="store_true",
         dest="power_test",
         default=False,
-        help="Gather power usage measurements on this test (Android only).",
+        help="Gather power usage measurements for this test.",
     )
 
     add_logging_group(parser)

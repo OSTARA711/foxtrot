@@ -2,10 +2,10 @@ mozcrash ~= 2.0
 mozrunner ~= 8.3
 mozprofile ~= 3.0
 manifestparser >= 1.1
+../mozbase/mozscreenshot
 ../tools/wptserve
 ../tools/wpt_third_party/h2
 ../tools/wpt_third_party/pywebsocket3
-mozdevice >= 4.0.0
 mozpower >= 1.0.0
 mozversion >= 1.0
 ../condprofile

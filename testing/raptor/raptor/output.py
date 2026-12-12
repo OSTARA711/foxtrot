@@ -1864,9 +1864,7 @@ class BrowsertimeOutput(PerftestOutput):
             # Setting shouldAlert to False whenever self.app is any of the chrom* applications
             if self.app in (
                 "chrome",
-                "chrome-m",
                 "custom-car",
-                "cstm-car-m",
             ):
                 suite["shouldAlert"] = False
             # Check if the test has set optional properties
@@ -1909,9 +1907,7 @@ class BrowsertimeOutput(PerftestOutput):
                         subtest["shouldAlert"] = True
                         if self.app in (
                             "chrome",
-                            "chrome-m",
                             "custom-car",
-                            "cstm-car-m",
                         ):
                             subtest["shouldAlert"] = False
                     else:

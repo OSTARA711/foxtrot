@@ -58,10 +58,7 @@ def get_browser_test_list(browser_app, run_local):
 
 
 def validate_app_playback_settings(test_details):
-    # For Linux desktop playback tests, we need to augment the playback_settings
-    # to ensure that the right recording archive is used. Since Android tests
-    # are run on a Linux host, we should ensure that Android tests are not
-    # affected.
+    # Some desktop playback tests need a backup recording archive.
 
     # This is temporary until Linux machines are upgraded (Bug 1926419)
     apps = [app.strip() for app in test_details["apps"].split(",")]
@@ -97,8 +94,7 @@ def validate_test_toml(test_details):
 
     # if playback is specified, we need more playback settings
     if test_details.get("playback") is not None:
-        # Ensure correct values used for android playback
-        pbs = playback_settings
+        pbs = list(playback_settings)
         if validate_app_playback_settings(test_details):
             pbs += ["playback_pageset_manifest_backup"]
         for setting in pbs:

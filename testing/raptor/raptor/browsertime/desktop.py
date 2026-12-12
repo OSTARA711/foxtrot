@@ -33,9 +33,6 @@ class BrowsertimeDesktop(PerftestDesktop, Browsertime):
                 binary_path,
             ]
 
-        if self.config["app"] in ("safari-tp",):
-            return args_list + ["--browser", "safari", "--safari.useTechnologyPreview"]
-
         return args_list + [
             "--browser",
             self.config["app"],

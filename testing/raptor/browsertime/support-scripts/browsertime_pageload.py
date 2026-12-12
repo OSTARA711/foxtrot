@@ -8,7 +8,6 @@ from base_python_support import BasePythonSupport
 from logger.logger import RaptorLogger
 from results import (
     NON_FIREFOX_BROWSERS,
-    NON_FIREFOX_BROWSERS_MOBILE,
     MissingResultsError,
 )
 
@@ -79,11 +78,11 @@ class PageloadSupport(BasePythonSupport):
         for bt, raptor in conversion:
             if self.measure is not None and bt not in self.measure:
                 continue
-            # chrome and safari we just measure fcp and loadtime; skip fnbpaint and dcf
+            # Chrome only reports FCP and loadtime; skip fnbpaint and dcf.
             if (
                 self.app
                 and self.app.lower()
-                in NON_FIREFOX_BROWSERS + NON_FIREFOX_BROWSERS_MOBILE
+                in NON_FIREFOX_BROWSERS
                 and bt
                 in (
                     "fnbpaint",
@@ -145,12 +144,6 @@ class PageloadSupport(BasePythonSupport):
                         "visualMetrics"
                     ][metric]
 
-        power_vals = raw_result.get("android").get("power", {})
-        if power_vals:
-            bt_result["measurements"].setdefault("powerUsage", []).extend(
-                [round(vals["powerUsage"] * (1 * 10**-6), 2) for vals in power_vals]
-            )
-
     def _process_measurements(self, suite, test, measurement_name, replicates):
         subtest = {}
         subtest["name"] = measurement_name
@@ -185,9 +178,7 @@ class PageloadSupport(BasePythonSupport):
                 subtest["shouldAlert"] = True
                 if self.app in (
                     "chrome",
-                    "chrome-m",
                     "custom-car",
-                    "cstm-car-m",
                 ):
                     subtest["shouldAlert"] = False
             else:
