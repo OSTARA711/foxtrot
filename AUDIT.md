@@ -3,7 +3,7 @@
 **Repository:** `OSTARA711/foxtrot`  
 **Working branch:** `main`  
 **Baseline commit:** `d429867af0` — Remove mobile download promotions and obsolete build images  
-**Latest reviewed commit:** `6ab711feb9` — Remove remaining Android-only platform code  
+**Latest reviewed source commit:** `5fb4f3f9dc` — Remove GeckoView autoplay request support  
 **Audit status:** Source-level review of committed cleanup; full build and test validation pending
 
 ## 1. Purpose and scope
@@ -17,15 +17,33 @@ Foxtrot is intended as a Linux desktop browser and distribution, targeting:
 - x86_64 (`amd64`)
 - ARM64 (`aarch64`)
 
-The intended product excludes:
+The supported product target is exclusively Linux desktop:
 
-- Android and mobile browser products.
-- Windows and macOS product builds.
+- Debian- and Ubuntu-based Linux distributions.
+- x86_64 (`amd64`) and ARM64 (`aarch64`).
+- en-US localisation.
+
+The product excludes:
+
+- Android, GeckoView, Fenix, Focus and other mobile products.
+- Windows.
+- macOS and Darwin.
+- SunOS and Solaris.
+- All BSD variants, including FreeBSD, DragonFly BSD, OpenBSD and NetBSD.
+- Cygwin and other unnecessary tools or compatibility environments serving unsupported platforms.
 - Snap and Flatpak packaging or runtime support.
-- Non-English localisation and translation functionality; the product is en-US only.
+- Non-English localisation and translation functionality.
 - Integrated AI features and their associated model/runtime delivery.
 - Browser page translation and its associated models/runtime.
-- Pocket, sponsored Discovery Stream content, mobile download promotions, and unrelated mobile product integrations.
+- Pocket, sponsored Discovery Stream content, mobile download promotions and unrelated mobile product integrations.
+
+The objective is to remove unsupported-platform source files, dependencies,
+build configurations, integrations, tests, tooling and obsolete references
+where they are not required by the retained Linux desktop product.
+
+Shared code must still be audited by its actual consumers. A platform name
+in a filename, comment or conditional is not sufficient evidence that the
+code can safely be deleted.
 
 Shared Mozilla code should be retained where it is genuinely required by the Linux desktop browser. A reference to another platform is not, by itself, sufficient reason to delete shared code.
 
@@ -35,9 +53,16 @@ This audit now records the committed source cleanup, subsequent Android
 and Thunderbird work, and the first successful Linux desktop build and
 runtime validation.
 
-The latest locally reviewed commit is:
+The latest reviewed source commit is:
 
-`e68444c7d6` — Fix JavaScript syntax after platform cleanup
+`5fb4f3f9dcd308084726cc68323a19032c15cd29` — Remove GeckoView autoplay request support
+
+The latest audit-only update before this review was committed as
+`d2798df532` — AUDIT.md after successful build of Foxtrot on Debian 13 Trixie.
+
+The current source history contains 38 commits after `e68444c7d6`,
+ending at `5fb4f3f9dc`. Together with the intervening audit-only commit
+`d2798df532`, the reviewed history contains 39 commits in this range.
 
 The relevant committed changes include:
 
@@ -271,7 +296,8 @@ Shared accessibility APIs and non-Android platform implementations remain. This 
 - Made the Linux HAL branch independent of the removed Android alternative.
 - Retained shared HAL sources and fallback implementations.
 
-The `hal/android/` directory has not been established as deleted and remains a separate dependency-audit item.
+The Android HAL implementations were removed in commit
+`e52679d823`. Shared HAL interfaces and Linux implementations remain.
 
 ## 8. Widget and input platform cleanup
 
@@ -345,13 +371,23 @@ The agreed deletion sequence is:
 5. Delete `mobile/` in one dedicated, reviewable change.
 6. Validate clean Linux x86_64 and ARM64 desktop builds.
 
-The `mobile/` directory has not yet been established as deleted.
+The Android application and GeckoView product tree was removed in
+`e6f3196d5b` and `ea17a9285c`. The obsolete iOS application project was
+removed in `5065ad5e31`.
+
+This does not mean that the entire `mobile/` directory has disappeared.
+`mobile/shared/` still has GeckoView-related references and must be audited
+separately. Its remaining consumers must be identified before deleting
+shared files or removing their registrations.
 
 ### 10.2 `widget/android/`
 
 `widget/android/` is a dedicated Android widget implementation and is separate from `mobile/`. It contains Android widget, compositor, JNI, Java-binding, window, clipboard, VSync, and related implementation code.
 
-Its consumers and build selectors require a complete audit before deletion. It has not been established as deleted.
+The Android widget backend was removed in commit `fddea6b369`.
+This does not establish that every Android-named graphics, VSync or
+platform-support file has been removed. Remaining implementations must
+be checked against their actual consumers.
 
 ### 10.3 Accessibility Android implementation
 
@@ -617,176 +653,262 @@ unrelated test data.
 The latest commit `e68444c7d6` also contains JavaScript syntax fixes.
 The entire changed-file list must not be attributed to Thunderbird removal.
 
-### 10.11 Android Mochitest and mozharness audit
+### 10.11 Historical Android Mochitest and mozharness findings
 
-The Android test infrastructure has been examined separately from the
-removal of Taskcluster.
+This section records findings from the earlier Android test-infrastructure
+investigation. It is not a description of the current repository state.
+The later commits listed in Section 10.12 supersede several of its original
+conclusions.
 
-#### Mochitest command and options
+#### Historical Mochitest observations
 
-The Mach entry point has already been restricted to Firefox:
-
-- `testing/mochitest/mach_commands.py` uses
-  `SUPPORTED_APPS = ["firefox"]`.
-- Android and GeckoView JUnit command registration, dispatch and
-  device-verification paths were removed.
-- `testing/mochitest/mochitest_options.py` no longer exposes the
-  removed Android command-line and device-install options.
-- Android-specific `moznetwork` handling was removed from the options layer.
-
-Codex also identified a remaining Android application-validation
-bypass around `testing/mochitest/mochitest_options.py` lines 989–990.
-This is a residual candidate that must be checked against the current
-local source before it is removed. It should not be confused with the
-Android command-line and device options already removed.
-
-The shared Linux desktop Mochitest command, parser, runner and package
-infrastructure remain.
-
-#### Remaining Android-specific Mochitest code
-
-Codex identified the following remaining candidates:
+The earlier investigation identified Android-specific candidates in:
 
 - `testing/mochitest/api.js`
-  - Android-only `windowTracker`, `androidStartup()` and related
-    startup/shutdown branches remain.
-  - The file is staged through the Mochitest build configuration.
-  - Its remaining consumers should be checked before removal.
 - `testing/mochitest/runtests.py`
-  - Android chunk-runtime manifest handling remains.
-  - Android-specific `sessionHistoryInParent` default handling remains.
-  - Android emulator metadata is still added to test metadata.
 - `testing/mochitest/setup.js`
-  - Contains a legacy Android 4.0/Fennec `runSlower` workaround.
-  - Active callers should be checked before removing it.
 - `testing/mochitest/SimpleTest.js`
-  - `getAndroidSdk()` remains a candidate for removal after checking
-    its callers.
-  - `getTestFileURL()` is shared and must not be removed merely because
-    its comments mention Android.
-- Shared WebSocket and SSL tunnel listeners remain required by the
-  common runner. Android-related comments do not make those listeners
-  Android-only.
-- Android-specific test conditions and workarounds remain in shared
-  test infrastructure, including `test_SpecialPowersSandbox.js`,
-  `test_sanityEventUtils.html` and `mochitest.toml`. Their conditions
-  should be reviewed after the Android runners and metadata are retired.
-- `testing/mochitest/moz.build` retains an Android conditional around
-  extension staging. Codex found no tracked source XPI files under the
-  corresponding `testing/mochitest/extensions/` path. The conditional
-  should be assessed against the actual staged files and consumers
-  before removal.
+- `testing/mochitest/moz.build`
+- Android-specific Mochitest conditions, fixtures and manifests.
 
-The remaining references are not all equivalent. Shared runner behaviour,
-comments, test fixtures and genuinely Android-only branches must be
-distinguished.
+Those observations must not be treated as confirmation that the relevant
+code or conditions still exist at the current HEAD. Each candidate must
+be checked against the current source, build registrations and consumers
+before any further removal.
 
-#### Android Mochitest and reftest runners
+Shared runner behaviour, WebSocket and SSL tunnel listeners, common test
+utilities and desktop test infrastructure must be preserved where they
+remain necessary.
 
-Codex established that:
+#### Android runners, configurations and PGO
 
-- `testing/mozharness/mozharness/mozilla/testing/android.py` is still
-  imported by tracked tooling.
-- `testing/mozharness/configs/android/android_common.py` defines
-  Android Mochitest and GeckoView JUnit suites.
-- Android emulator and hardware unittest runners still select Android
-  test suites.
-- `tools/tryselect/test/test_mozharness_integration.py` still contains
-  an Android emulator mapping.
-- Android profile-generation configurations and Android PGO
-  configuration remain tracked candidates for removal.
-- `layout/tools/reftest/remotereftest.py` is tracked and shared;
-  it must not be confused with the absent Mochitest `runtestsremote.py`.
-- `testing/mochitest/runtestsremote.py` and `runjunit.py` are not
-  present as tracked files.
-- `testing/mochitest/manifests/emulator-jb.toml` contains only
-  commented-out entries.
+The following Android infrastructure was subsequently removed:
 
-The Android emulator and hardware runners and their configurations
-should be removed in coordinated changes, with their remaining tracked
-consumers and documentation addressed at the same time.
+- Android emulator and hardware test runners in commit `b6d7dfd4d8`.
+- Android PGO profile generation in commit `9d62092598`.
+- Android Mach and JUnit test infrastructure in commit `e51c4e426b`.
+- Android WebRTC example JUnit tests in commit `0aefb95d19`.
+- Android mozlint integration in commit `7427b844c2`.
+- Android mobile localisation infrastructure in commit `ccfbd846b3`.
+- Android support from GeckoDriver in commit `45419798bc`.
 
-#### Shared Android mozharness module — retain
+These items must not continue to be listed as outstanding removals.
 
-`testing/mozharness/mozharness/mozilla/testing/android.py` must not
-be deleted as an isolated Android cleanup.
+#### Current verification of historical mozharness dependencies
 
-Codex identified tracked imports from:
+A check against the current tracked repository at
+`5fb4f3f9dc` established the following:
 
-- `testing/mozharness/mozharness/mozilla/testing/raptor.py`
-- `testing/mozharness/scripts/web_platform_tests.py`
-- `testing/mozharness/scripts/android_emulator_pgo.py`
-- `testing/mozharness/scripts/android_emulator_unittest.py`
-- `testing/mozharness/scripts/android_hardware_unittest.py`
-- `testing/mozharness/scripts/android_wrench.py`
+- `testing/mozharness/mozharness/mozilla/testing/android.py` is absent.
+- `testing/mozharness/configs/android/android_common.py` is absent.
+- `testing/mozharness/configs/android/wrench.py` is absent.
+- `testing/mozharness/scripts/android_emulator_pgo.py` is absent.
+- `testing/mozharness/scripts/android_emulator_unittest.py` is absent.
+- `testing/mozharness/scripts/android_hardware_unittest.py` is absent.
+- `testing/mozharness/scripts/android_wrench.py` is absent.
+- `testing/mozharness/mozharness/mozilla/testing/raptor.py` remains tracked.
+- `testing/mozharness/scripts/web_platform_tests.py` remains tracked.
+- No `AndroidMixin`, `testing.android` import or equivalent shared Android
+  module reference was found by the focused search under `testing/mozharness`.
 
-Raptor and Web Platform Tests use the shared `AndroidMixin` in
-classes that also support non-Android operation. Removing the module
-without first refactoring those consumers would break retained tooling.
+The earlier claim that the retained Raptor and Web Platform Tests files
+still depend on the shared Android mozharness module is therefore
+superseded by the current source inspection.
 
-The Android-specific consumers can be retired separately. The shared
-module should only be reconsidered after its remaining non-Android
-dependencies have been removed or refactored.
+#### Wrench and shared test infrastructure
 
-#### Other Android mozharness dependencies
+Android Wrench support was removed through the WebRender cleanup recorded
+in Section 10.12. The former Android Wrench configuration and runner
+are absent from the current tracked tree.
 
-- `testing/mozharness/configs/android/wrench.py` remains consumed by
-  `gfx/wr/wrench/android.txt`; retain it until the Android Wrench
-  workflow and its instructions are retired together.
-- Android PGO configuration and its emulator runner require a paired
-  review.
-- Android profile-generation configurations have no tracked consumer
-  identified by Codex. This is evidence of no tracked consumer found,
-  not proof that no manual invocation exists.
-- Android emulator build documentation and runners are separate from
-  the Android emulator unittest runner and need their own review.
+The removal of Android-specific test infrastructure does not justify
+removing shared reftest, Mochitest, Web Platform Tests or Linux desktop
+performance-testing functionality.
 
-The absence of Taskcluster does not change these dependency findings.
-No Taskcluster restoration or scheduling investigation is required.
+Any remaining Android-specific test conditions, compatibility branches,
+comments or fixtures must be assessed against their current consumers.
+Historical findings alone are not sufficient evidence for deletion.
+
+The absence of Taskcluster is intentional. No Taskcluster restoration
+or scheduling investigation is required.
+
+### 10.12 Subsequent committed platform cleanup through `5fb4f3f9dc`
+
+The following work was committed after the earlier source-review baseline
+`e68444c7d6`. These entries record completed commits, not a claim that every
+platform reference in the repository has disappeared.
+
+#### Android test and profiling infrastructure
+
+- `b6d7dfd4d8` — Removed Android emulator and hardware test runners.
+- `9d62092598` — Removed Android PGO profile generation.
+- `e51c4e426b` — Removed Android Mach and JUnit test infrastructure.
+- `0aefb95d19` — Removed Android WebRTC example JUnit tests.
+- `7427b844c2` — Removed Android mozlint integration.
+- `ccfbd846b3` — Removed Android mobile localisation infrastructure.
+- `45419798bc` — Removed Android support from GeckoDriver.
+
+#### WebRender and Wrench
+
+- `7749324455` — Removed Android support from WebRender Wrench.
+- `fed99f5b08` — Removed Android-specific Wrench runtime code.
+- `6264b50161` — Removed Android-specific Wrench reftest annotations.
+- `df17396ed5` — Removed Android guards from WebRender examples.
+- `db859f1258` — Removed Android support from the WebRender glyph rasteriser.
+- `df7aa240e3` — Removed Android-specific WebRender support.
+
+These changes do not imply that the WebRender desktop implementation,
+Wrench desktop tooling or unrelated graphics infrastructure was removed.
+
+#### Native platform implementations and shared infrastructure
+
+- `e52679d823` — Removed Android HAL implementations.
+- `5776283e7d` — Removed obsolete Android media and platform services.
+- `3f0d61982d` — Removed obsolete Android WebRTC integration.
+- `b81c0a9f03` — Removed the Android dynamic-toolbar notification path.
+- `ed5498a25f` — Removed Android-specific Glean integration.
+- `898937589f` — Removed obsolete Android build configuration.
+- `edee2a256d` — Removed non-Linux IPC and memory backends.
+- `b29ff75366` — Removed Android process and network integrations.
+- `fddea6b369` — Removed the Android widget backend.
+- `c6da0e3037` — Removed Android ADB support from DevTools.
+- `ed5c28e922` — Corrected the Linux WebRTC video-capture build guard.
+- `14c872f0d0` — Updated the WebRTC third-party build configuration.
+
+The non-Linux IPC and memory cleanup must not be interpreted as removal
+of Linux IPC, shared memory or other Linux desktop backends.
+
+#### GeckoView and Android application integration
+
+- `14110d8317` — Relocated a DOM Glean metric and removed GeckoView password storage.
+- `706f122702` — Removed GeckoView storage exclusions from WebExtensions.
+- `a195730c01` — Removed Android application project selection through `mobile/android/moz.configure`.
+- `13739b79b1` — Removed iOS application project selection through `mobile/ios/moz.configure`.
+- `5065ad5e31` — Removed the obsolete iOS application project.
+- `028f8cbdfb` — Removed obsolete Android application build configurations.
+- `9e2c280bae` — Removed Fenix-specific Android integration.
+- `e6f3196d5b` and `ea17a9285c` — Removed the Android product and associated application/build infrastructure, including the GeckoView-based Android product tree.
+
+The removal of the Android application tree does not establish that
+`mobile/shared/` or every GeckoView-related branch in shared Gecko source
+has been removed. Those remaining references are still subject to audit.
+
+#### Raptor and Linux-only test support
+
+- `8bdf1d8d39` — Removed Android support from Raptor Browsertime.
+- `7ad3d3a42a` — Restricted Raptor platform support to Linux.
+
+These changes retain Linux desktop performance testing. They do not
+establish that every Android reference in shared mozharness or other
+testing infrastructure is obsolete.
+
+#### Shared GeckoView autoplay request support
+
+Commit `5fb4f3f9dc` removed the GeckoView autoplay request mechanism from
+shared desktop source.
+
+The change removed:
+
+- GeckoView autoplay permission-request implementation and request-status
+  headers.
+- GeckoView autoplay request IPC and helper code.
+- GeckoView-specific autoplay request fields and methods in
+  `BrowsingContext`.
+- The GeckoView autoplay request preferences.
+- The GeckoView autoplay request Mochitest and its fixtures.
+- Associated build registrations, test preferences and lint-rollout entries.
+- The Android-only video-control event dispatch method in
+  `HTMLMediaElement`.
+
+The Linux desktop top-level-video autoplay policy was retained.
+
+A remaining listener for `MozNoControlsBlockedVideo` was found in
+`toolkit/content/widgets/videocontrols.js`, inside
+`NoControlsMobileImplWidget`. The event dispatching implementation was
+removed with the autoplay cleanup. The remaining widget class and its
+consumers require a separate audit before removal.
+
+#### Remaining GeckoView window-type references
+
+A repository search after the autoplay cleanup found remaining
+`navigator:geckoview` references in shared and test code, including:
+
+- `mobile/shared/` actors, modules, chrome and extension components.
+- APZ Mochitest helpers.
+- Reftest support.
+- `toolkit/components/resistfingerprinting/UserCharacteristicsPageService.sys.mjs`.
+- `toolkit/modules/Troubleshoot.sys.mjs`.
+- `xpfe/appshell/nsIWindowMediator.idl` and `nsWindowMediator.cpp`.
+
+These references are not all equivalent. Shared desktop window mediation,
+Firefox troubleshooting, test infrastructure and platform-specific
+branches must be assessed separately. Retain desktop and Thunderbird-shared
+window functionality where required.
+
+#### Validation status of these commits
+
+The commits above establish that the source changes were committed and
+published. They do not establish that a new build or complete test suite
+was run after these changes.
+
+The previously recorded successful Linux x86_64 build predates this
+subsequent cleanup. A fresh build and relevant tests remain necessary
+before claiming that the current source tree is build-validated.
 
 ## 11. Remaining work
 
-The following work remains outstanding:
+The following work remains outstanding. Completed removals listed in
+Section 10.12 must not be repeated as pending tasks.
 
-1. Complete the repository-wide `mobile/` reference audit.
-2. Complete the separate `widget/android/` dependency audit.
-3. Review and remove the remaining Android dynamic-toolbar IPC and
-   cached-state paths while preserving shared desktop compositor and
-   viewport functionality.
-4. Remove remaining Android Java PiP and keyboard callbacks as part
-   of the mobile-product cleanup, then regenerate and verify generated
-   bindings where required.
-5. Continue auditing Android-specific compositor messages, screen-pixel
-   paths and cached state after removal of the UI compositor controller.
-6. Review remaining Android build configuration, test infrastructure
-   and platform-specific references.
-7. Audit `hal/android/` and its remaining consumers.
-8. Review remaining Android accessibility references after deletion
-   of `accessible/android/`.
-9. Continue the Android Mochitest cleanup described in Section 10.11,
-   including the remaining `api.js`, `runtests.py` and validation bypass.
-10. Remove Android-only emulator/hardware test runners and configurations
-    in coordinated changes, including their documentation and tracked
-    consumers.
-11. Review the Android PGO and Wrench workflows and their paired
-    configuration dependencies.
-12. Complete a repository-wide audit of remaining Android and mobile
-    references without deleting shared desktop code.
-13. Complete a clean Linux ARM64 build.
-14. Repackage and runtime-test the latest JavaScript syntax corrections,
-    including `ExtensionContent.sys.mjs`.
-15. Run relevant test suites and packaging checks.
-16. Complete final branding and distribution work.
-17. Review the complete cumulative source changes before declaring the
-    platform cleanup complete.
+1. Complete the audit of `mobile/shared/`, identifying every remaining
+   GeckoView actor, module, chrome document, extension integration,
+   build registration and consumer. Remove only components that are
+   demonstrably unnecessary to the Linux desktop browser.
+2. Continue removing GeckoView-specific branches from shared Gecko
+   source, including the remaining `navigator:geckoview` window-type
+   references. Preserve generic desktop window mediation and shared
+   functionality that still has Linux consumers.
+3. Audit `NoControlsMobileImplWidget` in
+   `toolkit/content/widgets/videocontrols.js`. Its
+   `MozNoControlsBlockedVideo` listener is orphaned after commit
+   `5fb4f3f9dc`; establish whether the complete widget class is
+   unused before removing it.
+4. Review remaining Android-specific graphics, VSync, media, JNI,
+   compositor and platform-support files against their actual
+   consumers. Do not remove Linux graphics, DRM, Widevine, GTK,
+   X11, Wayland or shared desktop functionality.
+5. Finish the Android test and tooling audit. In particular, recheck
+   remaining Mochitest code, Web Platform Tests, reftest support,
+   Android-specific configuration files and stale test references.
+   Android emulator/hardware runners, Android PGO generation and the
+   recorded Wrench Android support have already been removed.
+6. Continue the repository-wide unsupported-platform audit for
+   SunOS/Solaris, macOS/Darwin, Windows, all BSD variants and Cygwin.
+   Trace build selectors, dependencies, source implementations,
+   test infrastructure, documentation and tooling. Do not remove
+   generic POSIX or Linux functionality merely because it shares
+   platform abstractions.
+7. Confirm that the final supported build targets remain Linux
+   `amd64` and `arm64`, including correct host/target distinctions
+   in configure and packaging code.
+8. Complete a clean Linux ARM64 build.
+9. Rebuild and package the current source on Linux x86_64, then
+   repeat the relevant runtime checks. The earlier successful build
+   predates the commits in Section 10.12.
+10. Run relevant targeted tests and, when authorised, broader test
+    coverage. No complete test-suite result is currently claimed.
+11. Complete final branding and distribution work.
+12. Review the cumulative source changes, dependency graph and
+    remaining platform references before declaring the Linux-only
+    cleanup complete.
 
-Taskcluster removal is complete and intentional. It is not an outstanding
-task.
+Taskcluster removal is complete and intentional. It is not an
+outstanding task and does not require investigation.
 
-The Thunderbird-specific cleanup described in this audit has progressed
-through commit `81cc0029aa`. Remaining Thunderbird references should be
-reviewed individually; a repository-wide match is not automatically
-evidence of an obsolete Thunderbird dependency.
+The Thunderbird-specific application cleanup remains distinct from
+the broader platform-removal objective. Remaining Thunderbird
+references must be assessed individually, preserving shared
+functionality where it is still required.
 
 ## 12. Validation and security claims
 
