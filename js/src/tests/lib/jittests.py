@@ -373,12 +373,8 @@ class JitTest:
 
         return test
 
-    def command(self, prefix, libdir, moduledir, tempdir, remote_prefix=None):
-        path = self.path
-        if remote_prefix:
-            path = self.path.replace(TEST_DIR, remote_prefix)
-
-        scriptdir_var = os.path.dirname(path)
+    def command(self, prefix, libdir, moduledir, tempdir):
+        scriptdir_var = os.path.dirname(self.path)
         if not scriptdir_var.endswith("/"):
             scriptdir_var += "/"
 
@@ -388,11 +384,9 @@ class JitTest:
         # instances.
         self.selfhosted_xdr_path = os.path.join(tempdir, SHELL_XDR)
 
-        # Platforms where subprocess immediately invokes exec do not care
-        # whether we use double or single quotes. On windows and when using
-        # a remote device, however, we have to be careful to use the quote
-        # style that is the opposite of what the exec wrapper uses.
-        if remote_prefix:
+        # Windows needs the quote style that is the opposite of what its
+        # exec wrapper uses.
+        if os.name == "nt":
             quotechar = '"'
         else:
             quotechar = "'"
@@ -779,16 +773,13 @@ def process_test_results(results, num_tests, pb, options, slog):
     return print_test_summary(num_tests, failures, complete, slow_tests, doing, options)
 
 
-def run_tests(tests, num_tests, prefix, options, remote=False):
+def run_tests(tests, num_tests, prefix, options):
     slog = None
     if options.format == "automation":
         slog = TestLogger("jittests")
         slog.suite_start()
 
-    if remote:
-        ok = run_tests_remote(tests, num_tests, prefix, options, slog)
-    else:
-        ok = run_tests_local(tests, num_tests, prefix, options, slog)
+    ok = run_tests_local(tests, num_tests, prefix, options, slog)
 
     if slog:
         slog.suite_end()
@@ -829,23 +820,6 @@ def run_tests_local(tests, num_tests, prefix, options, slog):
         pb = create_progressbar(num_tests, options)
         gen = run_all_tests(tests, prefix, tempdir, pb, shim_options)
         ok = process_test_results(gen, num_tests, pb, options, slog)
-    return ok
-
-
-def run_tests_remote(tests, num_tests, prefix, options, slog):
-    # Setup device with everything needed to run our tests.
-    from mozdevice import ADBError, ADBTimeoutError
-
-    from .tasks_adb_remote import get_remote_results
-
-    # Run all tests.
-    pb = create_progressbar(num_tests, options)
-    try:
-        gen = get_remote_results(tests, prefix, pb, options)
-        ok = process_test_results(gen, num_tests, pb, options, slog)
-    except (ADBError, ADBTimeoutError):
-        print("TEST-UNEXPECTED-FAIL | jit_test.py" + " : Device error during test")
-        raise
     return ok
 
 

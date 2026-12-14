@@ -2,7 +2,6 @@ scripts
 =======
 
 .. toctree::
-    android_emulator_build.rst
     bouncer_submitter.rst
     configtest.rst
     desktop_l10n.rst

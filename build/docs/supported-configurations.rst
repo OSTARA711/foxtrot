@@ -8,8 +8,8 @@ These tiers represent the shared engineering priorities of the Mozilla project.
 
 The "build host" is the machine that is performing the build of Firefox, and
 the "build target" is the machine that will run the built Firefox application.
-For example, if you were building Firefox for Android on your Linux computer, then the
-Linux computer would be the "build host".
+For example, if you were cross-compiling for a different Linux architecture,
+the Linux computer would be the "build host".
 
 .. note::
 
@@ -97,7 +97,6 @@ regressions or other major problems **will be reverted immediately**.
 
 The **Tier-1 Firefox platforms** and their supported compilers are:
 
--  Android on Linux x86, x86-64, ARMv7 and ARMv8-A (clang)
 -  Linux/x86 and x86-64 (gcc and clang)
 -  macOS 10.15 and later on x86-64 and AArch64 (clang)
 -  Windows/x86, x86-64 and AArch64 (clang-cl)

@@ -94,15 +94,6 @@ If you want to create a single build with multiple locales, you will do
 
       ./mach package-multi-locale --locales de it zh-TW
 
-On Android, this produces a multi-locale GeckoView AAR and multi-locale APKs,
-including GeckoViewExample.  You can test different locales by changing your
-Android OS locale and restarting GeckoViewExample.  You'll need to install with
-the ``MOZ_CHROME_MULTILOCALE`` variable set, like:
-
-   .. code-block:: shell
-
-       env MOZ_CHROME_MULTILOCALE=en-US,de,it,zh-TW ./mach android install-geckoview_example
-
 Multi-locale builds without compiling
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

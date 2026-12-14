@@ -129,5 +129,4 @@ exclude = [
 "python/mozbuild/mozbuild/dotproperties.py" = ["F821"]
 "python/mozbuild/mozbuild/testing.py" = ["F821"]
 "python/mozbuild/mozbuild/util.py" = ["F821"]
-"testing/mozharness/mozharness/mozilla/testing/android.py" = ["F821"]
 "testing/mochitest/runtests.py" = ["F821"]

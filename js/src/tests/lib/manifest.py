@@ -3,12 +3,10 @@
 # This includes classes for representing and parsing JS manifests.
 
 import os
-import posixpath
 import re
 import sys
 from subprocess import PIPE, Popen
 
-from .remote import init_device
 from .tests import RefTestCase
 
 
@@ -92,76 +90,15 @@ class XULInfo:
 
 
 class XULInfoTester:
-    def __init__(self, xulinfo, options, js_args):
+    def __init__(self, xulinfo, js_bin, js_args):
         self.js_prologue = xulinfo.as_js()
-        self.js_bin = options.js_shell
+        self.js_bin = js_bin
         self.js_args = js_args
-        # options here are the command line options
-        self.options = options
         # Maps JS expr to evaluation result.
         self.cache = {}
 
-        if not self.options.remote:
-            return
-        self.device = init_device(options)
-        self.js_bin = posixpath.join(options.remote_test_root, "bin", "js")
-
     def test(self, cond, options=[]):
-        if self.options.remote:
-            return self._test_remote(cond, options=options)
         return self._test_local(cond, options=options)
-
-    def _test_remote(self, cond, options=[]):
-        from mozdevice import ADBDevice, ADBProcessError
-
-        ans = self.cache.get(cond, None)
-        if ans is not None:
-            return ans
-
-        env = {
-            "LD_LIBRARY_PATH": posixpath.join(self.options.remote_test_root, "bin"),
-        }
-
-        cmd = (
-            [self.js_bin]
-            + self.js_args
-            + options
-            + [
-                # run in safe configuration, since it is hard to debug
-                # crashes when running code here. In particular, msan will
-                # error out if the jit is active.
-                "--no-baseline",
-                "--no-blinterp",
-                "-e",
-                self.js_prologue,
-                "-e",
-                f"print(!!({cond}))",
-            ]
-        )
-        cmd = ADBDevice._escape_command_line(cmd)
-        try:
-            # Allow ADBError or ADBTimeoutError to terminate the test run,
-            # but handle ADBProcessError in order to support the use of
-            # non-zero exit codes in the JavaScript shell tests.
-            out = self.device.shell_output(
-                cmd, env=env, cwd=self.options.remote_test_root, timeout=None
-            )
-            err = ""
-        except ADBProcessError as e:
-            out = ""
-            err = str(e.adb_process.stdout)
-
-        if out == "true":
-            ans = True
-        elif out == "false":
-            ans = False
-        else:
-            raise Exception(
-                f"Failed to test XUL condition {cond!r};"
-                f" output was {out!r}, stderr was {err!r}"
-            )
-        self.cache[cond] = ans
-        return ans
 
     def _test_local(self, cond, options=[]):
         """Test a XUL predicate condition against this local info."""

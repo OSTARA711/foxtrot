@@ -58,11 +58,6 @@ import config77 from "./dom/fs/test/xpcshell/worker/.eslintrc.mjs";
 import config78 from "./dom/media/mediasource/test/.eslintrc.mjs";
 import config79 from "./dom/quota/test/modules/system/worker/.eslintrc.mjs";
 import config80 from "./js/src/builtin/.eslintrc.mjs";
-import config81 from "./mobile/android/.eslintrc.mjs";
-import config82 from "./mobile/android/android-components/components/feature/webcompat-reporter/src/main/assets/extensions/webcompat-reporter/.eslintrc.mjs";
-import config83 from "./mobile/android/examples/messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
-import config84 from "./mobile/android/examples/port_messaging_example/app/src/main/assets/messaging/.eslintrc.mjs";
-import config86 from "./mobile/android/geckoview/src/androidTest/assets/web_extensions/.eslintrc.mjs";
 import config91 from "./netwerk/test/perf/.eslintrc.mjs";
 import config92 from "./remote/marionette/.eslintrc.mjs";
 import config93 from "./remote/marionette/test/xpcshell/.eslintrc.mjs";
@@ -211,23 +206,6 @@ export default [
     config79
   ),
   ...convertConfigurationFile("js/src/builtin/", config80),
-  ...convertConfigurationFile("mobile/android/", config81),
-  ...convertConfigurationFile(
-    "mobile/android/android-components/components/feature/webcompat-reporter/src/main/assets/extensions/webcompat-reporter/",
-    config82
-  ),
-  ...convertConfigurationFile(
-    "mobile/android/examples/messaging_example/app/src/main/assets/messaging/",
-    config83
-  ),
-  ...convertConfigurationFile(
-    "mobile/android/examples/port_messaging_example/app/src/main/assets/messaging/",
-    config84
-  ),
-  ...convertConfigurationFile(
-    "mobile/android/geckoview/src/androidTest/assets/web_extensions/",
-    config86
-  ),
   ...convertConfigurationFile("netwerk/test/perf/", config91),
   ...convertConfigurationFile("remote/marionette/", config92),
   ...convertConfigurationFile("remote/marionette/test/xpcshell/", config93),

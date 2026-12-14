@@ -107,42 +107,6 @@ class TestTargetWindows(TargetTest):
         )
 
 
-class TestTargetAndroid(TargetTest):
-    HOST = "x86_64-pc-linux-gnu"
-
-    def test_target(self):
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android"]),
-            "x86_64-unknown-linux-android",
-        )
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android", "--target=i686"]),
-            "i686-unknown-linux-android",
-        )
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android", "--target=x86_64"]),
-            "x86_64-unknown-linux-android",
-        )
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android", "--target=aarch64"]),
-            "aarch64-unknown-linux-android",
-        )
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android", "--target=arm"]),
-            "arm-unknown-linux-androideabi",
-        )
-
-
-class TestTargetAndroidAppleSiliconHost(TargetTest):
-    HOST = "aarch64-apple-darwin"
-
-    def test_target(self):
-        self.assertEqual(
-            self.get_target(["--enable-project=mobile/android"]),
-            "aarch64-unknown-linux-android",
-        )
-
-
 class TestTargetOpenBSD(TargetTest):
     # config.guess returns amd64 on OpenBSD, which we need to pass through to
     # config.sub so that it canonicalizes to x86_64.

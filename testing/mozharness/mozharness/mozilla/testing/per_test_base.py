@@ -348,13 +348,6 @@ class SingleTestMixin:
         mozinfo.update({"fission": is_fission})
         headless = self.config.get("headless", False)
         mozinfo.update({"headless": headless})
-        if mozinfo.info["buildapp"] == "mobile/android":
-            # extra android mozinfo normally comes from device queries, but this
-            # code may run before the device is ready, so rely on configuration
-            mozinfo.update(
-                {"android_version": str(self.config.get("android_version", 24))}
-            )
-            mozinfo.update({"is_emulator": self.config.get("is_emulator", True)})
         mozinfo.update({"verify": True})
         self.info("Per-test run using mozinfo: %s" % str(mozinfo.info))
 

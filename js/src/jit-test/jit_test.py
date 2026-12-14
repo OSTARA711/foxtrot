@@ -6,7 +6,6 @@
 import math
 import os
 import platform
-import posixpath
 import shlex
 import subprocess
 import sys
@@ -296,47 +295,6 @@ def main(argv):
         help="Number of tests to run in parallel (default %(default)s).",
     )
     op.add_argument(
-        "--remote", action="store_true", help="Run tests on a remote device"
-    )
-    op.add_argument(
-        "--deviceIP",
-        action="store",
-        type=str,
-        dest="device_ip",
-        help="IP address of remote device to test",
-    )
-    op.add_argument(
-        "--devicePort",
-        action="store",
-        type=int,
-        dest="device_port",
-        default=20701,
-        help="port of remote device to test",
-    )
-    op.add_argument(
-        "--deviceSerial",
-        action="store",
-        type=str,
-        dest="device_serial",
-        default=None,
-        help="ADB device serial number of remote device to test",
-    )
-    op.add_argument(
-        "--remoteTestRoot",
-        dest="remote_test_root",
-        action="store",
-        type=str,
-        default="/data/local/tmp/test_root",
-        help="The remote directory to use as test root" " (e.g.  %(default)s)",
-    )
-    op.add_argument(
-        "--localLib",
-        dest="local_lib",
-        action="store",
-        type=str,
-        help="The location of libraries to push -- preferably" " stripped",
-    )
-    op.add_argument(
         "--repeat", type=int, default=1, help="Repeat tests the given number of times."
     )
     op.add_argument("--this-chunk", type=int, default=1, help="The test chunk to run.")
@@ -348,13 +306,6 @@ def main(argv):
         dest="ignore_timeouts",
         metavar="FILE",
         help="Ignore timeouts of tests listed in [FILE]",
-    )
-    op.add_argument(
-        "--retry-remote-timeouts",
-        dest="timeout_retry",
-        type=int,
-        default=1,
-        help="Number of time to retry timeout on remote devices",
     )
     op.add_argument(
         "--test-reflect-stringify",
@@ -461,7 +412,6 @@ def main(argv):
             test.test_reflect_stringify = options.test_reflect_stringify
 
     # If chunking is enabled, determine which tests are part of this chunk.
-    # This code was adapted from testing/mochitest/runtestsremote.py.
     if options.total_chunks > 1:
         total_tests = len(test_list)
         tests_per_chunk = math.ceil(total_tests / float(options.total_chunks))
@@ -516,9 +466,6 @@ def main(argv):
         [js_shell] + shlex.split(options.shell_args) + shlex.split(options.feature_args)
     )
     prologue = os.path.join(jittests.LIB_DIR, "prologue.js")
-    if options.remote:
-        prologue = posixpath.join(options.remote_test_root, "lib", "prologue.js")
-
     prefix += ["-p", prologue]
 
     if options.one:
@@ -579,11 +526,8 @@ def main(argv):
 
     try:
         ok = None
-        if options.remote:
-            ok = jittests.run_tests(job_list, job_count, prefix, options, remote=True)
-        else:
-            with change_env(test_environment):
-                ok = jittests.run_tests(job_list, job_count, prefix, options)
+        with change_env(test_environment):
+            ok = jittests.run_tests(job_list, job_count, prefix, options)
         if not ok:
             sys.exit(2)
     except OSError:

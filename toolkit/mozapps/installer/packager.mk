@@ -93,14 +93,6 @@ ifdef ENABLE_MOZSEARCH_PLUGIN
           zip -r5D '$(ABS_DIST)/$(PKG_PATH)$(MOZSEARCH_SCIP_INDEX_BASENAME).zip' \
           index.scip
 	rm $(topsrcdir)/.cargo/config.toml
-ifeq ($(MOZ_BUILD_APP),mobile/android)
-	@echo 'Generating mozsearch java/kotlin semanticdb tarball...'
-	$(RM) $(MOZSEARCH_JAVA_INDEX_BASENAME).zip
-	cd $(topsrcdir)/ && \
-          $(PYTHON3) $(topsrcdir)/mach android compile-all && \
-          cd $(topobjdir)/mozsearch_java_index && \
-          zip -r5D '$(ABS_DIST)/$(PKG_PATH)$(MOZSEARCH_JAVA_INDEX_BASENAME).zip' .
-endif # MOZ_BUILD_APP == mobile/android
 endif
 ifeq (Darwin, $(OS_ARCH))
 ifneq (,$(MOZ_ASAN)$(LIBFUZZER)$(MOZ_UBSAN))
@@ -143,10 +135,7 @@ ifdef MOZ_AUTOMATION
 	$(PYTHON3) $(MOZILLA_DIR)/toolkit/mozapps/installer/informulate.py \
 		$(MOZ_BUILDINFO_FILE) $(MOZ_BUILDHUB_JSON) $(MOZ_BUILDID_INFO_TXT_FILE) \
 		$(MOZ_PKG_PLATFORM) \
-		$(if $(or $(filter-out mobile/android,$(MOZ_BUILD_APP)),$(MOZ_ANDROID_WITH_FENNEC)), \
-		--package=$(DIST)/$(PACKAGE) --installer=$(INSTALLER_PACKAGE), \
-		--no-download \
-	  )
+		--package=$(DIST)/$(PACKAGE) --installer=$(INSTALLER_PACKAGE)
 endif
 	$(TOUCH) $@
 
@@ -211,14 +200,8 @@ source-upload:
 ALL_LOCALES = $(if $(filter en-US,$(LOCALES)),$(LOCALES),$(LOCALES) en-US)
 
 # Firefox uses @RESPATH@.
-# Fennec uses @BINPATH@ and doesn't have the @RESPATH@ variable defined.
-ifeq ($(MOZ_BUILD_APP),mobile/android)
-BASE_PATH:=@BINPATH@
-MULTILOCALE_DIR = $(DIST)/$(BINPATH)/res
-else
 BASE_PATH:=@RESPATH@
 MULTILOCALE_DIR = $(DIST)/$(RESPATH)/res
-endif
 
 # This version of the target uses MOZ_CHROME_MULTILOCALE to build multilocale.txt
 # and places it in dist/bin/res - it should be used when packaging a build.

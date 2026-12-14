@@ -15,7 +15,6 @@ typing_extensions==4.12.2
 -r requirements_pytest.txt
 -r wave/requirements.txt
 -r webtransport/requirements.txt
--r wpt/requirements_android.txt
 -r wpt/requirements_install.txt
 -r wpt/requirements_metadata.txt
 -r wpt/requirements.txt

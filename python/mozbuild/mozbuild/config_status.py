@@ -28,19 +28,6 @@ from mozbuild.util import FileAvoidWrite
 log_manager = LoggingManager()
 
 
-ANDROID_IDE_ADVERTISEMENT = """
-=============
-ADVERTISEMENT
-
-You are building GeckoView. After your build completes, you can open
-the top source directory in Android Studio directly and build using Gradle.
-See the documentation at
-
-https://firefox-source-docs.mozilla.org/mobile/android/index.html#build-using-android-studio
-=============
-""".strip()
-
-
 ## Parallel backend setup
 # Distributing each backend on different process is costly because we need to
 # copy the definitions across each process. These definitions are read-only, so

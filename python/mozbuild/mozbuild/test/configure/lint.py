@@ -25,7 +25,6 @@ class LintMeta(type):
             "browser",
             "js",
             "memory",
-            "mobile/android",
         ):
             attrs["test_%s" % project.replace("/", "_")] = create_test(
                 project, attrs["lint"]
