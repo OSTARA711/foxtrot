@@ -8,7 +8,6 @@
 #define mozilla_dom_BrowsingContext_h
 
 #include <tuple>
-#include "GVAutoplayRequestUtils.h"
 #include "mozilla/ErrorResult.h"
 #include "mozilla/HalScreenConfiguration.h"
 #include "mozilla/LinkedList.h"
@@ -198,11 +197,6 @@ struct EmbedderColorSchemes {
    * See also: nsWindowWatcher::ShouldOpenPopup.                              \
    */                                                                         \
   FIELD(IsPopupRequested, bool)                                               \
-  /* These field are used to store the states of autoplay media request on    \
-   * GeckoView only, and it would only be modified on the top level browsing  \
-   * context. */                                                              \
-  FIELD(GVAudibleAutoplayRequestStatus, GVAutoplayRequestStatus)              \
-  FIELD(GVInaudibleAutoplayRequestStatus, GVAutoplayRequestStatus)            \
   /* ScreenOrientation-related APIs */                                        \
   FIELD(CurrentOrientationAngle, float)                                       \
   FIELD(CurrentOrientationType, mozilla::dom::OrientationType)                \
@@ -788,7 +782,6 @@ class BrowsingContext : public nsILoadContext, public nsWrapperCache {
 
   void StartDelayedAutoplayMediaComponents();
 
-  [[nodiscard]] nsresult ResetGVAutoplayRequestStatus();
 
   /**
    * Information required to initialize a BrowsingContext in another process.
@@ -1219,8 +1212,6 @@ class BrowsingContext : public nsILoadContext, public nsWrapperCache {
 
   void DidSet(FieldIndex<IDX_IsPopupSpam>);
 
-  void DidSet(FieldIndex<IDX_GVAudibleAutoplayRequestStatus>);
-  void DidSet(FieldIndex<IDX_GVInaudibleAutoplayRequestStatus>);
 
   void DidSet(FieldIndex<IDX_Loading>);
 

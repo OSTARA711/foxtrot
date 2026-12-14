@@ -27,8 +27,6 @@ support-files = [
   "../../../test/vp9-short.webm",
   "../../../test/vp9.webm",
   "AutoplayTestUtils.js",
-  "file_autoplay_gv_play_request_frame.html",
-  "file_autoplay_gv_play_request_window.html",
   "file_autoplay_policy_activation_frame.html",
   "file_autoplay_policy_activation_window.html",
   "file_autoplay_policy_eventdown_activation.html",
@@ -40,9 +38,6 @@ support-files = [
 ["test_autoplay.html"]
 
 ["test_autoplay_contentEditable.html"]
-
-["test_autoplay_gv_play_request.html"]
-skip-if = ["os != 'android'"]
 
 ["test_autoplay_policy.html"]
 

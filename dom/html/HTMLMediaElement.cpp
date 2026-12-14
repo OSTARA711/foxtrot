@@ -23,7 +23,6 @@
 #include "DecoderTraits.h"
 #include "FrameStatistics.h"
 #include "GMPCrashHelper.h"
-#include "GVAutoplayPermissionRequest.h"
 #include "nsString.h"
 #ifdef MOZ_ANDROID_HLS_SUPPORT
 #  include "HLSDecoder.h"
@@ -135,7 +134,6 @@
 #include "nsThreadUtils.h"
 #include "nsURIHashKey.h"
 #include "nsURLHelper.h"
-#include "nsVideoFrame.h"
 #ifdef XP_WIN
 #  include "objbase.h"
 #endif
@@ -4511,11 +4509,6 @@ void HTMLMediaElement::Init() {
   // in JS)
   MediaShutdownManager::InitStatics();
 
-#if defined(MOZ_WIDGET_ANDROID)
-  GVAutoplayPermissionRequestor::AskForPermissionIfNeeded(
-      OwnerDoc()->GetInnerWindow());
-#endif
-
   OwnerDoc()->SetDocTreeHadMedia();
   mShutdownObserver->Subscribe(this);
   mInitialized = true;
@@ -4682,7 +4675,6 @@ void HTMLMediaElement::DispatchEventsWhenPlayWasNotAllowed() {
   if (StaticPrefs::media_autoplay_block_event_enabled()) {
     QueueEvent(u"blocked"_ns);
   }
-  DispatchBlockEventForVideoControl();
   if (!mHasEverBeenBlockedForAutoplay) {
     MaybeNotifyAutoplayBlocked();
     ReportToConsole(nsIScriptError::warningFlag, "BlockAutoplayError");
@@ -4699,19 +4691,6 @@ void HTMLMediaElement::MaybeNotifyAutoplayBlocked() {
   asyncDispatcher->PostDOMEvent();
 }
 
-void HTMLMediaElement::DispatchBlockEventForVideoControl() {
-#if defined(MOZ_WIDGET_ANDROID)
-  nsVideoFrame* videoFrame = do_QueryFrame(GetPrimaryFrame());
-  if (!videoFrame || !videoFrame->GetVideoControls()) {
-    return;
-  }
-
-  RefPtr<AsyncEventDispatcher> asyncDispatcher = new AsyncEventDispatcher(
-      videoFrame->GetVideoControls(), u"MozNoControlsBlockedVideo"_ns,
-      CanBubble::eYes);
-  asyncDispatcher->PostDOMEvent();
-#endif
-}
 
 void HTMLMediaElement::PlayInternal(bool aHandlingUserInput) {
   if (mPreloadAction == HTMLMediaElement::PRELOAD_NONE) {

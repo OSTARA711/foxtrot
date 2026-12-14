@@ -87,7 +87,6 @@
 #include "xpcprivate.h"
 
 #include "AutoplayPolicy.h"
-#include "GVAutoplayRequestStatusIPC.h"
 
 extern mozilla::LazyLogModule gAutoplayPermissionLog;
 extern mozilla::LazyLogModule gNavigationLog;
@@ -2684,16 +2683,6 @@ void BrowsingContext::StartDelayedAutoplayMediaComponents() {
   mDocShell->StartDelayedAutoplayMediaComponents();
 }
 
-nsresult BrowsingContext::ResetGVAutoplayRequestStatus() {
-  MOZ_ASSERT(IsTop(),
-             "Should only set GVAudibleAutoplayRequestStatus in the top-level "
-             "browsing context");
-
-  Transaction txn;
-  txn.SetGVAudibleAutoplayRequestStatus(GVAutoplayRequestStatus::eUNKNOWN);
-  txn.SetGVInaudibleAutoplayRequestStatus(GVAutoplayRequestStatus::eUNKNOWN);
-  return txn.Commit(this);
-}
 
 template <typename Callback>
 void BrowsingContext::WalkPresContexts(Callback&& aCallback) {
@@ -2726,17 +2715,6 @@ void BrowsingContext::DidSet(FieldIndex<IDX_SessionStoreEpoch>,
   sessionStoreChild->SetEpoch(GetSessionStoreEpoch());
 }
 
-void BrowsingContext::DidSet(FieldIndex<IDX_GVAudibleAutoplayRequestStatus>) {
-  MOZ_ASSERT(IsTop(),
-             "Should only set GVAudibleAutoplayRequestStatus in the top-level "
-             "browsing context");
-}
-
-void BrowsingContext::DidSet(FieldIndex<IDX_GVInaudibleAutoplayRequestStatus>) {
-  MOZ_ASSERT(IsTop(),
-             "Should only set GVAudibleAutoplayRequestStatus in the top-level "
-             "browsing context");
-}
 
 bool BrowsingContext::CanSet(FieldIndex<IDX_ExplicitActive>,
                              const ExplicitActiveStatus&,
