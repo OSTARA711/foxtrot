@@ -177,7 +177,7 @@ IPDL_SOURCES += [
     "PVerifySSLServerCert.ipdl",
 ]
 
-# Required by OSClientCerts, IPCClientCerts and CredentialManagerSecret.
+# Required by IPCClientCerts and CredentialManagerSecret.
 if CONFIG["OS_ARCH"] == "WINNT":
     OS_LIBS += [
         "advapi32",

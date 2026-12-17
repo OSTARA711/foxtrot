@@ -16882,14 +16882,6 @@
   value: true
   mirror: always
 
-# If true, attempt to load the osclientcerts PKCS#11 module at startup on a
-# background thread. This module allows Firefox to use client certificates
-# stored in OS certificate storage. Currently only available for Windows and
-# macOS.
-- name: security.osclientcerts.autoload
-  type: RelaxedAtomicBool
-  value: true
-  mirror: always
 
 - name: security.pki.cert_short_lifetime_in_days
   type: RelaxedAtomicUint32

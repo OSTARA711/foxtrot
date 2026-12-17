@@ -204,26 +204,6 @@ add_task(async function test_pkcs11() {
         "We cannot uninstall the NSS Builtin Roots Module"
       );
       await browser.test.assertRejects(
-        browser.pkcs11.installModule("osclientcerts", 0),
-        /No such PKCS#11 module osclientcerts/,
-        "installModule should not work on the built-in osclientcerts module"
-      );
-      await browser.test.assertRejects(
-        browser.pkcs11.uninstallModule("osclientcerts"),
-        /No such PKCS#11 module osclientcerts/,
-        "uninstallModule should not work on the built-in osclientcerts module"
-      );
-      await browser.test.assertRejects(
-        browser.pkcs11.isModuleInstalled("osclientcerts"),
-        /No such PKCS#11 module osclientcerts/,
-        "isModuleLoaded should not work on the built-in osclientcerts module"
-      );
-      await browser.test.assertRejects(
-        browser.pkcs11.getModuleSlots("osclientcerts"),
-        /No such PKCS#11 module osclientcerts/,
-        "getModuleSlots should not work on the built-in osclientcerts module"
-      );
-      await browser.test.assertRejects(
         browser.pkcs11.installModule("ipcclientcerts", 0),
         /No such PKCS#11 module ipcclientcerts/,
         "installModule should not work on the built-in ipcclientcerts module"
@@ -277,12 +257,6 @@ add_task(async function test_pkcs11() {
         Services.dirsvc.get("CurWorkD", Ci.nsIFile).path,
         ctypes.libraryName("nssckbi")
       ),
-      id: "pkcs11@tests.mozilla.org",
-    },
-    {
-      name: "osclientcerts",
-      description: "OS Client Cert Module",
-      path: PathUtils.join(libDir.path, ctypes.libraryName("osclientcerts")),
       id: "pkcs11@tests.mozilla.org",
     },
   ]);

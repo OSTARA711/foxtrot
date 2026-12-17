@@ -963,6 +963,7 @@ interface nsIAppStartup extends nsISupports, Enums<typeof nsIAppStartup_IDLShutd
   advanceShutdownPhase(aPhase: nsIAppStartup.IDLShutdownPhase): void;
   isInOrBeyondShutdownPhase(aPhase: nsIAppStartup.IDLShutdownPhase): boolean;
   readonly shuttingDown: boolean;
+  readonly attemptingQuit: boolean;
   readonly startingUp: boolean;
   readonly restarting: boolean;
   readonly wasRestarted: boolean;
@@ -2598,6 +2599,7 @@ interface nsIDOMWindowUtils extends nsISupports {
   sendNativeTouchpadPinch(aEventPhase: u32, aScale: float, aScreenX: i32, aScreenY: i32, aModifierFlags: i32): void;
   sendNativeTouchTap(aScreenX: i32, aScreenY: i32, aLongTap: boolean, aObserver?: nsIObserver): void;
   sendNativePenInput(aPointerId: u32, aPointerState: u32, aScreenX: i32, aScreenY: i32, aPressure: double, aRotation: u32, aTiltX: i32, aTiltY: i32, aButton: i32, aObserver?: nsIObserver, aElement?: Element): void;
+  clearNativeTouchSequence(aObserver?: nsIObserver): void;
   sendNativeTouchpadDoubleTap(aScreenX: i32, aScreenY: i32, aModifierFlags: i32): void;
   sendNativeTouchpadPan(aEventPhase: u32, aScreenX: i32, aScreenY: i32, aDeltaX: double, aDeltaY: double, aModifierFlags: i32, aObserver?: nsIObserver): void;
   readonly parsedStyleSheets: u32;
@@ -2745,7 +2747,7 @@ interface nsIDOMWindowUtils extends nsISupports {
   getDirectionFromText(aString: string): i32;
   ensureDirtyRootFrame(): void;
   wrCapture(): void;
-  wrStartCaptureSequence(aPath: string, aFlags: u32): void;
+  wrStartCaptureSequence(aFlags: u32): void;
   wrStopCaptureSequence(): void;
   setCompositionRecording(aValue: boolean): Promise<any>;
   startCompositionRecording(): Promise<any>;
@@ -3083,13 +3085,6 @@ interface nsIScriptError extends nsIConsoleMessage {
   initWithSanitizedSource(message: string, sourceName: string, lineNumber: u32, columnNumber: u32, flags: u32, category: string, innerWindowID: u64, fromChromeContext?: boolean): void;
   initWithSourceURI(message: string, sourceURI: nsIURI, lineNumber: u32, columnNumber: u32, flags: u32, category: string, innerWindowID: u64, fromChromeContext?: boolean): void;
   initSourceId(sourceId: u32): void;
-}
-
-// https://searchfox.org/mozilla-central/source/dom/bindings/test/mozITestInterfaceJS.idl
-
-interface mozITestInterfaceJS extends nsISupports {
-  testThrowNsresult(): void;
-  testThrowNsresultFromNative(): void;
 }
 
 // https://searchfox.org/mozilla-central/source/dom/interfaces/events/nsIDOMEventListener.idl
@@ -5289,37 +5284,6 @@ interface nsIStyleSheetService extends nsISupports {
   unregisterSheet(sheetURI: nsIURI, type: u32): void;
 }
 
-// https://searchfox.org/mozilla-central/source/layout/tools/layout-debug/src/nsILayoutDebuggingTools.idl
-
-}  // global
-
-declare enum nsILayoutDebuggingTools_DumpFrameFlags {
-  DUMP_FRAME_FLAGS_CSS_PIXELS = 1,
-  DUMP_FRAME_FLAGS_DETERMINISTIC = 2,
-}
-
-declare global {
-
-namespace nsILayoutDebuggingTools {
-  type DumpFrameFlags = nsILayoutDebuggingTools_DumpFrameFlags;
-}
-
-interface nsILayoutDebuggingTools extends nsISupports, Enums<typeof nsILayoutDebuggingTools_DumpFrameFlags> {
-  init(win: mozIDOMWindow): void;
-  forceRefresh(): void;
-  setReflowCounts(enabled: boolean): void;
-  setPagedMode(enabled: boolean): void;
-  dumpContent(anonymousSubtrees: boolean): void;
-  dumpFrames(flags: u8): void;
-  dumpTextRuns(): void;
-  dumpViews(): void;
-  dumpCounterManager(): void;
-  dumpStyleSheets(): void;
-  dumpMatchedRules(): void;
-  dumpComputedStyles(): void;
-  dumpReflowStats(): void;
-}
-
 // https://searchfox.org/mozilla-central/source/layout/xul/tree/nsITreeSelection.idl
 
 interface nsITreeSelection extends nsISupports {
@@ -6442,6 +6406,7 @@ interface nsILoadInfo extends nsISupports, Enums<typeof nsILoadInfo_StoragePermi
 
   readonly loadingPrincipal: nsIPrincipal;
   readonly triggeringPrincipal: nsIPrincipal;
+  setTriggeringPrincipalForTesting(aPrincipal: nsIPrincipal): void;
   triggeringRemoteType: string;
   principalToInherit: nsIPrincipal;
   readonly loadingDocument: Document;
@@ -7014,8 +6979,8 @@ interface nsIRandomGenerator extends nsISupports {
 // https://searchfox.org/mozilla-central/source/netwerk/base/nsIRedirectChannelRegistrar.idl
 
 interface nsIRedirectChannelRegistrar extends nsISupports {
-  registerChannel(channel: nsIChannel, id: u64): void;
-  linkChannels(id: u64, channel: nsIParentChannel): nsIChannel;
+  registerChannel(channel: nsIChannel, id: u64, aContentParentId: u64): void;
+  linkChannels(id: u64, aContentParentId: u64, channel: nsIParentChannel): nsIChannel;
   getRegisteredChannel(id: u64): nsIChannel;
   getParentChannel(id: u64): nsIParentChannel;
   deregisterChannels(id: u64): void;
@@ -7316,7 +7281,6 @@ interface nsISystemProxySettings extends nsISupports {
   readonly PACURI: string;
   getProxyForURI(testSpec: string, testScheme: string, testHost: string, testPort: i32): string;
   readonly systemWPADSetting: boolean;
-  setSystemProxyInfo(host: string, port: i32, pacFileUrl: string, exclusionList: string[]): void;
 }
 
 // https://searchfox.org/mozilla-central/source/netwerk/base/nsITLSServerSocket.idl
@@ -8382,7 +8346,20 @@ interface nsIHttpUpgradeListener extends nsISupports {
   onUpgradeFailed(aErrorCode: nsresult): void;
 }
 
-interface nsIHttpChannelInternal extends nsISupports {
+}  // global
+
+declare enum nsIHttpChannelInternal_ProxyDNSStrategy {
+  PROXY_DNS_STRATEGY_ORIGIN = 1,
+  PROXY_DNS_STRATEGY_PROXY = 2,
+}
+
+declare global {
+
+namespace nsIHttpChannelInternal {
+  type ProxyDNSStrategy = nsIHttpChannelInternal_ProxyDNSStrategy;
+}
+
+interface nsIHttpChannelInternal extends nsISupports, Enums<typeof nsIHttpChannelInternal_ProxyDNSStrategy> {
   readonly THIRD_PARTY_FORCE_ALLOW?: 1;
   readonly TLS_FLAG_CONFIGURE_AS_RETRY?: 65536;
   readonly REDIRECT_MODE_FOLLOW?: 0;
@@ -9543,10 +9520,6 @@ type nsIOpenSignedAppFileCallback = Callable<{
   openSignedAppFileFinished(rv: nsresult, aZipReader: nsIZipReader, aSignatureInfos: nsIAppSignatureInfo[]): void;
 }>
 
-type nsIAsyncBoolCallback = Callable<{
-  onResult(result: boolean): void;
-}>
-
 type nsICertVerificationCallback = Callable<{
   verifyCertFinished(aPRErrorCode: i32, aVerifiedChain: nsIX509Cert[], aHasEVPolicy: boolean): void;
 }>
@@ -9608,9 +9581,7 @@ interface nsIX509CertDB extends nsISupports, Enums<typeof nsIX509CertDB_VerifyUs
   addCertFromBase64(base64: string, trust: string): nsIX509Cert;
   getCerts(): nsIX509Cert[];
   asPKCS7Blob(certList: nsIX509Cert[]): string;
-  asyncHasThirdPartyRoots(callback: nsIAsyncBoolCallback): void;
   countTrustObjects(): u32;
-  getAndroidCertificateFromAlias(alias: string): nsIX509Cert;
 }
 
 // https://searchfox.org/mozilla-central/source/security/manager/ssl/nsIX509CertValidity.idl
@@ -10121,6 +10092,7 @@ interface nsIRelativeFilePref extends nsISupports {
 
 interface nsIPrefetchService extends nsISupports {
   prefetchURI(aURI: nsIURI, aReferrerInfo: nsIReferrerInfo, aSource: Node, aExplicit: boolean): void;
+  preloadURI(aURI: nsIURI, aReferrerInfo: nsIReferrerInfo, aSource: Node, aPolicyType: nsContentPolicyType): void;
   hasMoreElements(): boolean;
   cancelPrefetchPreloadURI(aURI: nsIURI, aSource: Node): void;
 }
@@ -10186,6 +10158,7 @@ interface nsIMarionette extends nsISupports {
 // https://searchfox.org/mozilla-central/source/remote/components/nsIRemoteAgent.idl
 
 interface nsIRemoteAgent extends nsISupports {
+  readonly debuggerAddress: string;
   readonly running: boolean;
 }
 
@@ -10225,11 +10198,26 @@ interface mozISandboxSettings extends nsISupports {
   readonly contentWin32kLockdownStateString: string;
 }
 
-// https://searchfox.org/mozilla-central/source/security/sandbox/common/test/mozISandboxTest.idl
+// https://searchfox.org/mozilla-central/source/security/sandbox/linux/interfaces/mozISandboxReporter.idl
 
-interface mozISandboxTest extends nsISupports {
-  startTests(aProcessesList: string[]): void;
-  finishTests(): void;
+interface mozISandboxReport extends nsISupports {
+  readonly msecAgo: u64;
+  readonly pid: i32;
+  readonly tid: i32;
+  readonly procType: string;
+  readonly syscall: u32;
+  readonly numArgs: u32;
+  getArg(aIndex: u32): string;
+}
+
+interface mozISandboxReportArray extends nsISupports {
+  readonly begin: u64;
+  readonly end: u64;
+  getElement(aIndex: u64): mozISandboxReport;
+}
+
+interface mozISandboxReporter extends nsISupports {
+  snapshot(): mozISandboxReportArray;
 }
 
 // https://searchfox.org/mozilla-central/source/toolkit/components/satchel/nsIFormFillController.idl
@@ -11324,6 +11312,7 @@ interface nsIContentAnalysis extends nsISupports {
   showBlockedRequestDialog(aRequest: nsIContentAnalysisRequest): void;
   makeResponseForTest(aAction: nsIContentAnalysisResponse.Action, aToken: string, aUserActionId: string): nsIContentAnalysisResponse;
   sendCancelToAgent(aUserActionId: string): void;
+  forceRecreateClientForTest(): void;
 }
 
 // https://searchfox.org/mozilla-central/source/toolkit/components/cookiebanners/nsIClickRule.idl
@@ -11911,6 +11900,7 @@ interface nsIApplicationUpdateService extends nsISupports {
   readonly DOWNLOAD_SUCCESS?: 1;
   readonly DOWNLOAD_FAILURE_CANNOT_RESUME_IN_BACKGROUND?: 2;
   readonly DOWNLOAD_FAILURE_GENERIC?: 3;
+  readonly DOWNLOAD_FAILURE_CANNOT_WRITE_STATE?: 4;
   readonly STATE_IDLE?: 1;
   readonly STATE_DOWNLOADING?: 2;
   readonly STATE_STAGING?: 4;
@@ -12044,6 +12034,7 @@ interface nsIURIContentListener extends nsISupports {
 interface nsIURILoader extends nsISupports {
   readonly IS_CONTENT_PREFERRED?: 1;
   readonly DONT_RETARGET?: 2;
+  readonly IS_OBJECT_EMBED?: 4;
 
   registerContentListener(aContentListener: nsIURIContentListener): void;
   unRegisterContentListener(aContentListener: nsIURIContentListener): void;
@@ -15534,7 +15525,6 @@ interface nsIXPCComponents_Interfaces {
   nsITextInputProcessorCallback: nsJSIID<nsITextInputProcessorCallback>;
   nsIScriptErrorNote: nsJSIID<nsIScriptErrorNote>;
   nsIScriptError: nsJSIID<nsIScriptError>;
-  mozITestInterfaceJS: nsJSIID<mozITestInterfaceJS>;
   nsIDOMGeoPosition: nsJSIID<nsIDOMGeoPosition>;
   nsIDOMGeoPositionCallback: nsJSIID<nsIDOMGeoPositionCallback>;
   nsIDOMGeoPositionCoords: nsJSIID<nsIDOMGeoPositionCoords>;
@@ -15729,7 +15719,6 @@ interface nsIXPCComponents_Interfaces {
   nsIPreloadedStyleSheet: nsJSIID<nsIPreloadedStyleSheet>;
   nsISVGPaintContext: nsJSIID<nsISVGPaintContext>;
   nsIStyleSheetService: nsJSIID<nsIStyleSheetService>;
-  nsILayoutDebuggingTools: nsJSIID<nsILayoutDebuggingTools, typeof nsILayoutDebuggingTools_DumpFrameFlags>;
   nsITreeSelection: nsJSIID<nsITreeSelection>;
   nsITreeView: nsJSIID<nsITreeView>;
   mozILocaleService: nsJSIID<mozILocaleService>;
@@ -15968,7 +15957,7 @@ interface nsIXPCComponents_Interfaces {
   nsIHttpAuthManager: nsJSIID<nsIHttpAuthManager>;
   nsIHttpChannel: nsJSIID<nsIHttpChannel>;
   nsIHttpUpgradeListener: nsJSIID<nsIHttpUpgradeListener>;
-  nsIHttpChannelInternal: nsJSIID<nsIHttpChannelInternal>;
+  nsIHttpChannelInternal: nsJSIID<nsIHttpChannelInternal, typeof nsIHttpChannelInternal_ProxyDNSStrategy>;
   nsIHttpHeaderVisitor: nsJSIID<nsIHttpHeaderVisitor>;
   nsIHttpProtocolHandler: nsJSIID<nsIHttpProtocolHandler>;
   nsINetworkErrorLogging: nsJSIID<nsINetworkErrorLogging>;
@@ -16058,7 +16047,6 @@ interface nsIXPCComponents_Interfaces {
   nsIX509Cert: nsJSIID<nsIX509Cert>;
   nsIAppSignatureInfo: nsJSIID<nsIAppSignatureInfo, typeof nsIAppSignatureInfo_SignatureAlgorithm>;
   nsIOpenSignedAppFileCallback: nsJSIID<nsIOpenSignedAppFileCallback>;
-  nsIAsyncBoolCallback: nsJSIID<nsIAsyncBoolCallback>;
   nsICertVerificationCallback: nsJSIID<nsICertVerificationCallback>;
   nsIX509CertDB: nsJSIID<nsIX509CertDB, typeof nsIX509CertDB_VerifyUsage>;
   nsIX509CertValidity: nsJSIID<nsIX509CertValidity>;
@@ -16104,7 +16092,9 @@ interface nsIXPCComponents_Interfaces {
   nsIApplicationReputationQuery: nsJSIID<nsIApplicationReputationQuery>;
   nsIApplicationReputationCallback: nsJSIID<nsIApplicationReputationCallback>;
   mozISandboxSettings: nsJSIID<mozISandboxSettings>;
-  mozISandboxTest: nsJSIID<mozISandboxTest>;
+  mozISandboxReport: nsJSIID<mozISandboxReport>;
+  mozISandboxReportArray: nsJSIID<mozISandboxReportArray>;
+  mozISandboxReporter: nsJSIID<mozISandboxReporter>;
   nsIFormFillController: nsJSIID<nsIFormFillController>;
   nsIFormFillCompleteObserver: nsJSIID<nsIFormFillCompleteObserver>;
   mozIAppServicesLogger: nsJSIID<mozIAppServicesLogger>;

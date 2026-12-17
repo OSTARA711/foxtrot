@@ -28,7 +28,6 @@ class PKCS11ModuleDB : public nsIPKCS11ModuleDB {
 
 const nsLiteralCString kIPCClientCertsModuleName("IPC Client Cert Module");
 const nsLiteralCString kNSSInternalModuleName("NSS Internal PKCS #11 Module");
-const nsLiteralCString kOSClientCertsModuleName("OS Client Cert Module");
 const nsLiteralCString kRootModuleName("Builtin Roots Module");
 
 void CollectThirdPartyPKCS11ModuleTelemetry();

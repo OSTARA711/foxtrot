@@ -16,9 +16,6 @@
 #include "nsCRT.h"
 #include "nsThreadUtils.h"
 
-#ifdef MOZ_WIDGET_ANDROID
-#  include "mozilla/java/EnterpriseRootsWrappers.h"
-#endif  // MOZ_WIDGET_ANDROID
 
 #ifdef XP_MACOSX
 #  include <Security/Security.h>
@@ -468,35 +465,6 @@ OSStatus GatherEnterpriseCertsMacOS(nsTArray<EnterpriseCert>& certs,
 }
 #endif  // XP_MACOSX
 
-#ifdef MOZ_WIDGET_ANDROID
-void GatherEnterpriseCertsAndroid(nsTArray<EnterpriseCert>& certs,
-                                  UniqueSECMODModule& rootsModule) {
-  if (!jni::IsAvailable()) {
-    MOZ_LOG(gPIPNSSLog, LogLevel::Debug, ("JNI not available"));
-    return;
-  }
-  jni::ObjectArray::LocalRef roots =
-      java::EnterpriseRoots::GatherEnterpriseRoots();
-  uint32_t numImported = 0;
-  for (size_t i = 0; i < roots->Length(); i++) {
-    jni::ByteArray::LocalRef root = roots->GetElement(i);
-    // Currently we treat all certificates gleaned from the Android
-    // CA store as roots.
-    EnterpriseCert enterpriseCert(
-        reinterpret_cast<uint8_t*>(root->GetElements().Elements()),
-        root->Length(), true);
-    if (enterpriseCert.GetIsRoot() ||
-        !enterpriseCert.IsKnownRoot(rootsModule)) {
-      certs.AppendElement(std::move(enterpriseCert));
-      numImported++;
-    } else {
-      MOZ_LOG(gPIPNSSLog, LogLevel::Debug,
-              ("skipping intermediate that is a known root cert"));
-    }
-  }
-  MOZ_LOG(gPIPNSSLog, LogLevel::Debug, ("imported %u certs", numImported));
-}
-#endif  // MOZ_WIDGET_ANDROID
 
 nsresult GatherEnterpriseCerts(nsTArray<EnterpriseCert>& certs) {
   MOZ_ASSERT(!NS_IsMainThread());
@@ -515,8 +483,5 @@ nsresult GatherEnterpriseCerts(nsTArray<EnterpriseCert>& certs) {
     return NS_ERROR_FAILURE;
   }
 #endif  // XP_MACOSX
-#ifdef MOZ_WIDGET_ANDROID
-  GatherEnterpriseCertsAndroid(certs, rootsModule);
-#endif  // MOZ_WIDGET_ANDROID
   return NS_OK;
 }

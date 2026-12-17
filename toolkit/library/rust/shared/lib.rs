@@ -55,7 +55,6 @@ extern crate xpcom;
 
 extern crate audio_thread_priority;
 
-#[cfg(not(target_os = "android"))]
 extern crate webext_storage;
 
 #[cfg(feature = "webrtc")]
@@ -88,21 +87,11 @@ extern crate localization_ffi;
 extern crate ipcclientcerts;
 extern crate trust_anchors;
 
-#[cfg(any(
-    target_os = "android",
-    target_os = "macos",
-    target_os = "ios",
-    all(target_os = "windows", not(target_arch = "aarch64"))
-))]
-extern crate osclientcerts;
-
-#[cfg(not(target_os = "android"))]
 extern crate gkrust_uniffi_components;
 
 #[cfg(feature = "uniffi_fixtures")]
 extern crate gkrust_uniffi_fixtures;
 
-#[cfg(not(target_os = "android"))]
 extern crate viaduct;
 
 extern crate gecko_logger;

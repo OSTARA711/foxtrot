@@ -516,13 +516,6 @@ LoadLoadableCertsTask::Run() {
     mNSSComponent->UpdateCertVerifierWithEnterpriseRoots();
   }
 
-  if (StaticPrefs::security_osclientcerts_autoload()) {
-    bool success = LoadOSClientCertsModule();
-    MOZ_LOG(gPIPNSSLog, LogLevel::Debug,
-            ("loading OS client certs module %s",
-             success ? "succeeded" : "failed"));
-  }
-
   {
     MonitorAutoLock rootsLoadedLock(mNSSComponent->mLoadableCertsLoadedMonitor);
     mNSSComponent->mLoadableCertsLoaded = true;
@@ -535,43 +528,6 @@ LoadLoadableCertsTask::Run() {
     mNSSComponent->mLoadableCertsLoadedMonitor.NotifyAll();
   }
   return NS_OK;
-}
-
-class BackgroundLoadOSClientCertsModuleTask final : public CryptoTask {
- public:
-  explicit BackgroundLoadOSClientCertsModuleTask() {}
-
- private:
-  virtual nsresult CalculateResult() override {
-    bool success = LoadOSClientCertsModule();
-    return success ? NS_OK : NS_ERROR_FAILURE;
-  }
-
-  virtual void CallCallback(nsresult rv) override {
-    MOZ_LOG(gPIPNSSLog, LogLevel::Debug,
-            ("loading OS client certs module %s",
-             NS_SUCCEEDED(rv) ? "succeeded" : "failed"));
-    nsCOMPtr<nsIObserverService> observerService =
-        mozilla::services::GetObserverService();
-    if (observerService) {
-      observerService->NotifyObservers(
-          nullptr, "psm:load-os-client-certs-module-task-ran", nullptr);
-    }
-  }
-};
-
-void AsyncLoadOrUnloadOSClientCertsModule(bool load) {
-  if (load) {
-    RefPtr<BackgroundLoadOSClientCertsModuleTask> task =
-        new BackgroundLoadOSClientCertsModuleTask();
-    Unused << task->Dispatch();
-  } else {
-    UniqueSECMODModule osClientCertsModule(
-        SECMOD_FindModule(kOSClientCertsModuleName.get()));
-    if (osClientCertsModule) {
-      SECMOD_UnloadUserModule(osClientCertsModule.get());
-    }
-  }
 }
 
 nsresult nsNSSComponent::BlockUntilLoadableCertsLoaded() {
@@ -1624,10 +1580,6 @@ void nsNSSComponent::PrepareForShutdown() {
     mDefaultCertVerifier = nullptr;
   }
 
-  // Unload osclientcerts so it drops any held resources and stops its
-  // background thread.
-  AsyncLoadOrUnloadOSClientCertsModule(false);
-
   // We don't actually shut down NSS - XPCOM does, after all threads have been
   // joined and the component manager has been shut down (and so there shouldn't
   // be any XPCOM objects holding NSS resources).
@@ -1713,10 +1665,6 @@ nsNSSComponent::Observe(nsISupports* aSubject, const char* aTopic,
     } else if (prefName.Equals("security.enterprise_roots.enabled")) {
       UnloadEnterpriseRoots();
       MaybeImportEnterpriseRoots();
-    } else if (prefName.Equals("security.osclientcerts.autoload")) {
-      bool loadOSClientCertsModule =
-          StaticPrefs::security_osclientcerts_autoload();
-      AsyncLoadOrUnloadOSClientCertsModule(loadOSClientCertsModule);
     } else if (prefName.EqualsLiteral("security.pki.mitm_canary_issuer")) {
       MutexAutoLock lock(mMutex);
       mMitmCanaryIssuer.Truncate();

@@ -2616,7 +2616,6 @@ dependencies = [
  "nsstring",
  "oblivious_http",
  "origin-trials-ffi",
- "osclientcerts",
  "oxilangtag",
  "oxilangtag-ffi",
  "prefs_parser",
@@ -4439,20 +4438,6 @@ name = "mozbuild"
 version = "0.1.0"
 
 [[package]]
-name = "mozdevice"
-version = "0.5.4"
-dependencies = [
- "log",
- "once_cell",
- "regex",
- "tempfile",
- "thiserror 1.999.999",
- "unix_path",
- "uuid",
- "walkdir",
-]
-
-[[package]]
 name = "mozglue-static"
 version = "0.1.0"
 dependencies = [
@@ -4856,19 +4841,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmhproxy"
-version = "0.1.0"
-dependencies = [
- "dirs",
- "mozbuild",
- "mozilla-central-workspace-hack",
- "serde",
- "serde_json",
- "tempfile",
- "url",
-]
-
-[[package]]
 name = "nom"
 version = "7.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5039,28 +5011,6 @@ name = "origin-trials-ffi"
 version = "0.1.0"
 dependencies = [
  "origin-trial-token",
-]
-
-[[package]]
-name = "osclientcerts"
-version = "0.1.4"
-dependencies = [
- "android_logger",
- "byteorder",
- "core-foundation 0.9.999",
- "cstr",
- "env_logger",
- "futures-executor",
- "lazy_static",
- "libloading",
- "log",
- "moz_task",
- "nserror",
- "pkcs11-bindings",
- "rsclientcerts",
- "sha2",
- "winapi",
- "xpcom",
 ]
 
 [[package]]
@@ -7262,21 +7212,6 @@ dependencies = [
  "uniffi_meta",
  "weedle2",
 ]
-
-[[package]]
-name = "unix_path"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af8e291873ae77c4c8d9c9b34d0bee68a35b048fb39c263a5155e0e353783eaf"
-dependencies = [
- "unix_str",
-]
-
-[[package]]
-name = "unix_str"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ace0b4755d0a2959962769239d56267f8a024fef2d9b32666b3dcd0946b0906"
 
 [[package]]
 name = "url"

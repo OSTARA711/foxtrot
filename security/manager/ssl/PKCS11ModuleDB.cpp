@@ -202,7 +202,6 @@ PKCS11ModuleDB::GetIsFIPSEnabled(bool* aIsFIPSEnabled) {
 const nsLiteralCString kBuiltInModuleNames[] = {
     kNSSInternalModuleName,
     kRootModuleName,
-    kOSClientCertsModuleName,
     kIPCClientCertsModuleName,
 };
 
