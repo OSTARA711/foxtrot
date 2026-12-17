@@ -5,7 +5,6 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AppInfo: "chrome://remote/content/shared/AppInfo.sys.mjs",
   EventEmitter: "resource://gre/modules/EventEmitter.sys.mjs",
   Log: "chrome://remote/content/shared/Log.sys.mjs",
   modal: "chrome://remote/content/shared/Prompt.sys.mjs",
@@ -98,21 +97,12 @@ export class PromptListener {
       return;
     }
 
-    let contentBrowser;
-    if (lazy.AppInfo.isAndroid) {
-      const tabBrowser = lazy.TabManager.getTabBrowser(event.target);
-      // Since on Android we always have only one tab we can just check
-      // the selected tab.
-      const tab = tabBrowser.selectedTab;
-      contentBrowser = lazy.TabManager.getBrowserForTab(tab);
-    } else {
-      contentBrowser = event.target;
-    }
+    const contentBrowser = event.target;
 
     const detail = {};
 
-    // At the moment the event details are present for GeckoView and on desktop
-    // only for Services.prompt.MODAL_TYPE_CONTENT prompts.
+    // Event details are available on desktop for
+    // Services.prompt.MODAL_TYPE_CONTENT prompts.
     if (event.detail) {
       const { areLeaving, promptType, value } = event.detail;
       // `areLeaving` returns undefined for alerts, for confirms and prompts
@@ -133,8 +123,7 @@ export class PromptListener {
   /**
    * Observes the following notifications:
    * `common-dialog-loaded` - when a modal dialog loaded on desktop,
-   * `domwindowopened` - when a new chrome window opened,
-   * `geckoview-prompt-show` - when a modal dialog opened on Android.
+   * `domwindowopened` - when a new chrome window opened.
    */
   observe(subject, topic) {
     lazy.logger.trace(`Received observer notification ${topic}`);
@@ -183,33 +172,6 @@ export class PromptListener {
         subject.addEventListener("DOMModalDialogClosed", this);
         break;
 
-      case "geckoview-prompt-show":
-        for (let win of Services.wm.getEnumerator(null)) {
-          const subjectObject = subject.wrappedJSObject;
-          const prompt = win
-            .prompts()
-            .find(item => item.getPromptId() == subjectObject.id);
-          if (prompt) {
-            const tabBrowser = lazy.TabManager.getTabBrowser(win);
-            // Since on Android we always have only one tab we can just check
-            // the selected tab.
-            const tab = tabBrowser.selectedTab;
-            const contentBrowser = lazy.TabManager.getBrowserForTab(tab);
-
-            // Do not send the event if the curBrowser is specified,
-            // and it's different from prompt browser.
-            if (curBrowser && contentBrowser !== curBrowser.contentBrowser) {
-              continue;
-            }
-
-            this.emit("opened", {
-              contentBrowser,
-              prompt: new lazy.modal.Dialog(prompt),
-            });
-            return;
-          }
-        }
-        break;
     }
   }
 
@@ -250,7 +212,6 @@ export class PromptListener {
   #register() {
     Services.obs.addObserver(this, "common-dialog-loaded");
     Services.obs.addObserver(this, "domwindowopened");
-    Services.obs.addObserver(this, "geckoview-prompt-show");
 
     // Register event listener and save already open prompts for all already open windows.
     for (const win of Services.wm.getEnumerator(null)) {
@@ -270,7 +231,6 @@ export class PromptListener {
     for (const observerName of [
       "common-dialog-loaded",
       "domwindowopened",
-      "geckoview-prompt-show",
     ]) {
       removeObserver(observerName);
     }
