@@ -109,15 +109,6 @@ If everything is setup correctly, running a performance test locally will be as 
 
     ./mach perftest <path/to/my/mochitest-test.html>
 
-Mochitest Android Tests
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Running Android tests through Mochitest is the same as desktop, except the ``--android`` option, and the ``--app`` option to specify the app need to provided.
-
-Either a local android build is expected, or a preinstalled application on the device being used. To ensure that the logs for performance metrics get through, **you need to run** ``SimpleTest.requestCompleteLog()`` at the start of your test. Otherwise, the performance metrics may be buffered and destroyed before the test completes.
-
-Only the GeckoView Test Runner, and GeckoView Example are currently supported in Mochitest (see `bug 1902535 <https://bugzilla.mozilla.org/show_bug.cgi?id=1902535>`_ for progress on using Fenix).
-
 Mochitest Tests in CI
 ^^^^^^^^^^^^^^^^^^^^^
 
@@ -125,27 +116,10 @@ To run your test in CI, you may need to modify the ``_TRY_MAPPING`` variable `fo
 
 The Mochitest test that is written can also be run as a unit test, however, if this is not desired, set the `disabled = reason` flag in the test TOML file to prevent it from running there. `See here for an example <https://searchfox.org/mozilla-central/rev/7d1b5c88343879056168aa710a9ee743392604c0/toolkit/components/ml/tests/browser/perftest.toml#7>`_.
 
-Mochitest Android Tests in CI
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-For Mochitest Android tests in CI, everything that applies to desktop tests also applies here. When writing a new task in the ``android.yml``, ensure that there are the following fetches applied to the task::
-
-  build:
-      - artifact: geckoview_example.apk
-        extract: false
-      - artifact: en-US/target.perftests.tests.tar.gz
-      - artifact: en-US/target.condprof.tests.tar.gz
-      - artifact: en-US/target.common.tests.tar.gz
-      - artifact: en-US/target.mochitest.tests.tar.gz
-  toolchain:
-      - linux64-hostutils
-
-Ensure that the ``runner.py`` script is also running from ``MOZ_FETCHES_DIR`` instead of the ``GECKO_PATH`` like other android MozPerftest tests. Everything else is the same as other android mozperftest tests. Note that ``--android-install-apk`` needs to be specified to point to the ``geckoview_example.apk`` that was obtained from the build task. Fenix is not currently supported in CI for Mochitest (see `bug 1902535 <https://bugzilla.mozilla.org/show_bug.cgi?id=1902535>`_).
-
 Custom Script
 -------------
 
-Custom Script tests use a custom/adhoc script to execute a test. Currently, only shell scripts are supported through the ScriptShellRunner. In the future, other types of scripts may be supported through the addition of new test layers. These types of scripts support both mobile and desktop testing within the ``custom-script`` flavor.
+Custom Script tests use a custom/adhoc script to execute a test. Currently, only shell scripts are supported through the ScriptShellRunner. In the future, other types of scripts may be supported through the addition of new test layers. These types of scripts support desktop testing within the ``custom-script`` flavor.
 
 Custom Shell Scripts
 ^^^^^^^^^^^^^^^^^^^^
@@ -158,7 +132,7 @@ A shell script test must contain the following fields as comments somewhere in t
 
 Optionally, it can also contain a line that starts with ``Options:`` to denote any default options. These options are similar to other test layers. For these custom script tests, a valid JSON string is expected in this field.
 
-These scripts have a `BROWSER_BINARY` defined for them which will point to the binary (or package name on mobile) that is being tested. By default, this is Firefox. If a different binary is required, ``--binary`` can be used to specify it, or ``--app`` if the application is known and can be found automatically (not guaranteed).
+These scripts have a `BROWSER_BINARY` defined for them which will point to the desktop binary that is being tested. By default, this is Firefox. If a different binary is required, ``--binary`` can be used to specify it, or ``--app`` if the application is known and can be found automatically (not guaranteed).
 
 Once everything is setup for your shell script test, you can run it with the following::
 
@@ -283,11 +257,7 @@ so users don't have to provide them in the command line::
     url = "'https://www.example.com'"
 
     common_options = [("processStartTime", "true"),
-                      ("firefox.disableBrowsertimeExtension", "true"),
-                      ("firefox.android.intentArgument", "'-a'"),
-                      ("firefox.android.intentArgument", "'android.intent.action.VIEW'"),
-                      ("firefox.android.intentArgument", "'-d'"),
-                      ("firefox.android.intentArgument", url)]
+                      ("firefox.disableBrowsertimeExtension", "true")]
 
 
     def before_runs(env, **kw):

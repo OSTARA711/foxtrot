@@ -8,16 +8,6 @@ from argparse import ArgumentParser, Namespace
 
 import mozlog
 
-here = os.path.abspath(os.path.dirname(__file__))
-try:
-    from mozbuild.base import MachCommandConditions as conditions
-    from mozbuild.base import MozbuildObject
-
-    build_obj = MozbuildObject.from_environment(cwd=here)
-except Exception:
-    build_obj = None
-    conditions = None
-
 from mozperftest.metrics import get_layers as metrics_layers  # noqa
 from mozperftest.system import get_layers as system_layers  # noqa
 from mozperftest.test import get_layers as test_layers  # noqa
@@ -25,7 +15,6 @@ from mozperftest.utils import convert_day  # noqa
 
 FLAVORS = (
     "desktop-browser",
-    "mobile-browser",
     "doc",
     "xpcshell",
     "webpagetest",
@@ -96,16 +85,7 @@ class Options:
         "--app": {
             "type": str,
             "default": "firefox",
-            "choices": [
-                "firefox",
-                "chrome-m",
-                "chrome",
-                "fennec",
-                "geckoview",
-                "fenix",
-                "refbrow",
-                "focus",
-            ],
+            "choices": ["firefox", "chrome"],
             "help": (
                 "Shorthand name of application that is being tested. "
                 "Used in perfherder data, and other layers such as the "
@@ -157,9 +137,6 @@ class PerftestArgumentParser(ArgumentParser):
         # XXX see if this list will vary depending on the flavor & app
         self.oldcwd = os.getcwd()
         self.app = app
-        if not self.app and build_obj:
-            if conditions.is_android(build_obj):
-                self.app = "android"
         if not self.app:
             self.app = "generic"
         for name, options in Options.args.items():
@@ -393,8 +370,8 @@ class ChangeDetectorOptions:
                 "default": [],
                 "dest": "task_names",
                 "help": "The full name of the test task to get data from e.g. "
-                "test-android-hw-a51-11-0-aarch64-shippable-qr/opt-"
-                "browsertime-tp6m-geckoview-sina-nofis.",
+                "test-linux/opt-"
+                "browsertime-tp6m-firefox.",
             },
         ],
         [
@@ -404,7 +381,7 @@ class ChangeDetectorOptions:
                 "default": None,
                 "dest": "test_name",
                 "help": "The name of the test task to get data from e.g. "
-                "browsertime-tp6m-geckoview-sina-nofis.",
+                "browsertime-tp6m-firefox.",
             },
         ],
         [
@@ -413,7 +390,7 @@ class ChangeDetectorOptions:
                 "type": str,
                 "default": None,
                 "help": "Platform to analyze e.g. "
-                "test-android-hw-a51-11-0-aarch64-shippable-qr/opt.",
+                "test-linux/opt.",
             },
         ],
         [
@@ -421,7 +398,7 @@ class ChangeDetectorOptions:
             {
                 "type": str,
                 "help": "The name of the test task to get data from in the "
-                "base revision e.g. browsertime-tp6m-geckoview-sina-nofis.",
+                "base revision e.g. browsertime-tp6m-firefox.",
             },
         ],
         [
@@ -429,7 +406,7 @@ class ChangeDetectorOptions:
             {
                 "type": str,
                 "help": "Platform to analyze in base revision e.g. "
-                "test-android-hw-a51-11-0-aarch64-shippable-qr/opt.",
+                "test-linux/opt.",
             },
         ],
         [

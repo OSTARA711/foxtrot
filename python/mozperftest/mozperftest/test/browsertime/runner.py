@@ -56,7 +56,7 @@ class BrowsertimeRunner(NodeRunner):
         "binary": {
             "type": str,
             "default": None,
-            "help": "Path to the desktop browser, or Android app name.",
+            "help": "Path to the desktop browser.",
         },
         "clobber": {
             "action": "store_true",
@@ -298,26 +298,25 @@ class BrowsertimeRunner(NodeRunner):
 
         extra_args.extend(["--viewPort", self.get_arg("viewport-size")])
 
-        if not matches(args, "--android"):
-            binary = self.get_arg("browsertime_binary")
-            if binary is not None:
-                extra_args.extend(("--firefox.binaryPath", binary))
-            else:
-                # If --firefox.binaryPath is not specified, default to the objdir binary
-                # Note: --firefox.release is not a real browsertime option, but it will
-                #       silently ignore it instead and default to a release installation.
-                if (
-                    not matches(
-                        args,
-                        "--firefox.binaryPath",
-                        "--firefox.release",
-                        "--firefox.nightly",
-                        "--firefox.beta",
-                        "--firefox.developer",
-                    )
-                    and extract_browser_name(args) != "chrome"
-                ):
-                    extra_args.extend(("--firefox.binaryPath", self.get_binary_path()))
+        binary = self.get_arg("browsertime_binary")
+        if binary is not None:
+            extra_args.extend(("--firefox.binaryPath", binary))
+        else:
+            # If --firefox.binaryPath is not specified, default to the objdir binary
+            # Note: --firefox.release is not a real browsertime option, but it will
+            #       silently ignore it instead and default to a release installation.
+            if (
+                not matches(
+                    args,
+                    "--firefox.binaryPath",
+                    "--firefox.release",
+                    "--firefox.nightly",
+                    "--firefox.beta",
+                    "--firefox.developer",
+                )
+                and extract_browser_name(args) != "chrome"
+            ):
+                extra_args.extend(("--firefox.binaryPath", self.get_binary_path()))
 
         geckodriver = self.get_arg("geckodriver")
         if geckodriver is not None:
@@ -330,20 +329,6 @@ class BrowsertimeRunner(NodeRunner):
             )
 
         return extra_args
-
-    def _android_args(self, metadata):
-        app_name = self.get_arg("android-app-name")
-
-        args_list = [
-            "--android",
-            "--firefox.android.package",
-            app_name,
-        ]
-        activity = self.get_arg("android-activity")
-        if activity is not None:
-            args_list += ["--firefox.android.activity", activity]
-
-        return args_list
 
     def _line_handler(self, line):
         line_matcher = re.compile(r"(\[\d{4}-\d{2}-\d{2}.*\])\s+([a-zA-Z]+):\s+(.*)")
@@ -448,9 +433,6 @@ class BrowsertimeRunner(NodeRunner):
 
                 self.info(f"Adding extra browsertime argument: --{name} {value}")
                 args += ["--" + name, value]
-
-        if self.get_arg("android"):
-            args.extend(self._android_args(metadata))
 
         # Remove any possible verbose option if we are on Try and using logins
         if is_login_site and ON_TRY:

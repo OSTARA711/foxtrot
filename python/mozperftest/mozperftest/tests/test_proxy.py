@@ -143,25 +143,6 @@ def test_playback_no_mode(killer):
 
 @mock.patch("mozperftest.system.proxy.OutputHandler", new=FakeOutputHandler)
 @mock.patch("mozperftest.system.proxy.ProcessHandler", new=ProcHandler)
-@mock.patch("mozperftest.system.proxy.ADBDevice", new=FakeDevice)
-@mock.patch("os.kill")
-def test_android_proxy(killer):
-    mach_cmd, metadata, env = running_env()
-    metadata.flavor = "mobile-browser"
-    system = env.layers[SYSTEM]
-    env.set_arg("android-app-name", "org.mozilla.geckoview_example")
-    env.set_arg("proxy-mode", "playback")
-    env.set_arg("proxy-file", example_dump)
-
-    with system as proxy, silence():
-        proxy(metadata)
-
-    browser_prefs = metadata.get_options("browser_prefs")
-    assert browser_prefs["network.proxy.http_port"] == 1234
-
-
-@mock.patch("mozperftest.system.proxy.OutputHandler", new=FakeOutputHandler)
-@mock.patch("mozperftest.system.proxy.ProcessHandler", new=ProcHandler)
 @mock.patch("os.kill")
 def test_replay(killer):
     mach_cmd, metadata, env = running_env()

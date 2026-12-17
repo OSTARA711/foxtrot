@@ -368,13 +368,15 @@ class AlertTestRunner(Layer):
 
             machine_platform = series_signature["machine_platform"]
 
-            platform = "desktop"
             if "android" in machine_platform:
-                platform = "android"
+                self.info(f"Skipping Android alert for {test}")
+                continue
+
+            platform = "desktop"
             if (test, platform) in framework_commands:
                 continue
 
-            if platform != "android" and (
+            if (
                 ("mac" in machine_platform and "darwin" not in sys.platform)
                 or ("win" in machine_platform and "win" not in sys.platform)
                 or ("linux" in machine_platform and "linux" not in sys.platform)
@@ -450,9 +452,6 @@ class AlertTestRunner(Layer):
         # Run the tests
         failed_commands = []
         for (test, platform), cmds in framework_commands.items():
-            if "android" in platform:
-                self.info("WARNING: The next test runs on android.")
-
             for cmd in cmds:
                 self.info(f"Running command for {test} on {platform} platform: {cmd}")
 

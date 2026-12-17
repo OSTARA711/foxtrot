@@ -9,7 +9,6 @@ import signal
 import tempfile
 import threading
 
-from mozdevice import ADBDevice
 from mozlog import get_proxy_logger
 from mozprocess import ProcessHandler
 
@@ -18,7 +17,6 @@ from mozperftest.utils import (
     ON_TRY,
     download_file,
     get_output_dir,
-    get_pretty_app_name,
     install_package,
 )
 
@@ -125,7 +123,7 @@ class ProxyRunner(Layer):
                     self.mach_cmd.virtualenv_manager, pathlib.Path(mozbase, i)
                 )
 
-        # set MOZ_HOST_BIN to find cerutil. Required to set certifcates on android
+        # Set MOZ_HOST_BIN so mozproxy can locate certutil.
         os.environ["MOZ_HOST_BIN"] = self.mach_cmd.bindir
 
     def run(self, metadata):
@@ -157,20 +155,13 @@ class ProxyRunner(Layer):
         if not ON_TRY:
             command.extend(["--local"])
 
-        if metadata.flavor == "mobile-browser":
-            command.extend(["--tool=%s" % "mitmproxy-android"])
-            command.extend(["--binary=android"])
-            command.extend(
-                [f"--app={get_pretty_app_name(self.get_arg('android-app-name'))}"]
-            )
-        else:
-            command.extend(["--tool=%s" % "mitmproxy"])
-            # XXX See bug 1712337, we need a single point where we can get the binary used from
-            # this is required to make it work localy
-            binary = self.get_arg("browsertime-binary")
-            if binary is None:
-                binary = self.mach_cmd.get_binary_path()
-            command.extend(["--binary=%s" % binary])
+        command.extend(["--tool=%s" % "mitmproxy"])
+        # XXX See bug 1712337, we need a single point where we can get the binary used from
+        # this is required to make it work localy
+        binary = self.get_arg("browsertime-binary")
+        if binary is None:
+            binary = self.mach_cmd.get_binary_path()
+        command.extend(["--binary=%s" % binary])
 
         if self.get_arg("mode") == "record":
             output = self.get_arg("output")
@@ -218,10 +209,6 @@ class ProxyRunner(Layer):
         browser_prefs = metadata.get_options("browser_prefs")
         browser_prefs.update(prefs)
 
-        if metadata.flavor == "mobile-browser":
-            self.info("Setting reverse port fw for android device")
-            device = ADBDevice()
-            device.create_socket_connection("reverse", "tcp:%s" % port, "tcp:%s" % port)
 
         return metadata
 

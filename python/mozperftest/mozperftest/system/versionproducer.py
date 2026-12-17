@@ -36,7 +36,5 @@ class VersionProducer(Layer):
             return metadata
 
         setup_obj = app_setup(app, self)
-        metadata.binary_version = setup_obj.get_binary_version(
-            binary, apk_path=self.get_arg("android-install-apk")
-        )
+        metadata.binary_version = setup_obj.get_binary_version(binary)
         return metadata

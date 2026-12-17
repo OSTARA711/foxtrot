@@ -29,7 +29,6 @@ def get_alert_layer(layers):
     (
         ("alert-summary-awsy.json", ["./mach", "awsy-test", "--base"]),
         ("alert-summary-talos.json", ["./mach", "talos-test", "-a", "canvas2dvideo"]),
-        ("alert-summary-raptor-android.json", ["./mach", "raptor", "-t", "reddit"]),
         ("alert-summary-raptor-desktop.json", ["./mach", "raptor", "-t", "yahoo-mail"]),
     ),
 )
@@ -154,34 +153,6 @@ def test_alert_basic_command_test_specification(alert_json, tests, expected_comm
                     "network.process.enabled=false",
                     "--project",
                     "autoland",
-                ]
-            ],
-            1,
-        ),
-        (
-            "alert-summary-raptor-android.json",
-            "task-info-raptor-android.json",
-            [
-                [
-                    "./mach",
-                    "raptor",
-                    "-t",
-                    "reddit",
-                    "--app",
-                    "fenix",
-                    "-a",
-                    "org.mozilla.fenix.IntentReceiverActivity",
-                    "--chimera",
-                    "--project",
-                    "autoland",
-                    "--device-name",
-                    "a51",
-                    "--disable-fission",
-                    "--conditioned-profile",
-                    "settled",
-                    "--browsertime-video",
-                    "--browsertime-visualmetrics",
-                    "--browsertime-no-ffwindowrecorder",
                 ]
             ],
             1,

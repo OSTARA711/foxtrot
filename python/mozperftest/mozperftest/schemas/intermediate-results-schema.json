@@ -107,7 +107,7 @@
         }
     ],
     "required": ["results", "name"],
-    "description": "Intermediate results for a single type of metric or suite (i.e. browsertime, and adb results shouldn't be mixed in the same entry)",
+    "description": "Intermediate results for a single type of metric or suite; unrelated result types should not be mixed in the same entry.",
     "title": "MozPerftest Intermediate Results Schema",
     "type": "object"
 }

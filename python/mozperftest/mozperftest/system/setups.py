@@ -10,9 +10,7 @@ import mozversion
 
 from mozperftest.utils import (
     CHROME_DESKTOP_APPS,
-    CHROME_MOBILE_APPS,
     FIREFOX_DESKTOP_APPS,
-    FIREFOX_MOBILE_APPS,
     ON_TRY,
 )
 
@@ -46,7 +44,7 @@ class BaseVersionProducer:
 
     def get_binary_version(self, binary, **kwargs):
         # Try to get the version info through mozversion, and if that
-        # fails then let the Desktop, or Mobile handle it
+        # fails then let the desktop implementation handle it
         application_info = mozversion.get_version(binary=binary)
         return application_info.get("application_version")
 
@@ -115,28 +113,6 @@ class DesktopVersionProducer(BaseVersionProducer):
         return version
 
 
-class MobileVersionProducer(BaseVersionProducer):
-    def get_binary_version(self, binary, apk_path=None, **kwargs):
-        try:
-            return super(MobileVersionProducer, self).get_binary_version(
-                apk_path or binary
-            )
-        except Exception:
-            pass
-
-        from mozdevice import ADBDeviceFactory
-
-        device = ADBDeviceFactory(verbose=True)
-        pkg_info = device.shell_output("dumpsys package %s" % binary)
-        version_matcher = re.compile(r".*versionName=([\d.]+)")
-        for line in pkg_info.split("\n"):
-            match = version_matcher.match(line)
-            if match:
-                return match.group(1)
-
-        return None
-
-
 class BaseSetup:
     version_producer = DesktopVersionProducer
 
@@ -187,25 +163,3 @@ class ChromeSetup(BaseSetup):
             cmd = "which"
             executable = "google-chrome"
         return subprocess.check_output([cmd, executable]).decode("utf-8").strip()
-
-
-@binary_setup
-class ChromeMobileSetup(BaseSetup):
-    apps = CHROME_MOBILE_APPS
-    version_producer = MobileVersionProducer
-
-    def setup_binary(self):
-        return "com.android.chrome"
-
-
-@binary_setup
-class FirefoxMobileSetup(BaseSetup):
-    apps = FIREFOX_MOBILE_APPS
-    version_producer = MobileVersionProducer
-
-    def setup_binary(self):
-        return {
-            "focus": "org.mozilla.focus",
-            "geckoview": "org.mozilla.geckoview_example",
-            "fenix": "org.mozilla.fenix",
-        }[self.application]

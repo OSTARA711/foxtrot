@@ -474,55 +474,6 @@ def test_perfherder_transforms():
     assert output["suites"][0]["value"] == 0
 
 
-def test_perfherder_logcat():
-    options = {
-        "perfherder": True,
-        "perfherder-prefix": "",
-        "perfherder-metrics": [metric_fields("TimeToDisplayed")],
-    }
-
-    metrics, metadata, env = setup_env(options)
-    metadata.clear_results()
-
-    def processor(groups):
-        """Parses the time from a displayed time string into milliseconds."""
-        return (float(groups[0]) * 1000) + float(groups[1])
-
-    re_w_group = r".*Displayed.*org\.mozilla\.fennec_aurora.*\+([\d]+)s([\d]+)ms.*"
-    metadata.add_result(
-        {
-            "results": str(HERE / "data" / "home_activity.txt"),
-            "transformer": "LogCatTimeTransformer",
-            "transformer-options": {
-                "first-timestamp": re_w_group,
-                "processor": processor,
-                "transform-subtest-name": "TimeToDisplayed",
-            },
-            "name": "LogCat",
-        }
-    )
-
-    with temp_file() as output:
-        env.set_arg("output", output)
-        with metrics as m:  # , silence():
-            m(metadata)
-        output_file = metadata.get_output()
-        with open(output_file) as f:
-            output = json.loads(f.read())
-
-    # Check some metadata
-    assert output["application"]["name"] == "firefox"
-    assert output["framework"]["name"] == "mozperftest"
-
-    # Check some numbers in our data
-    assert len(output["suites"]) == 1
-    assert len(output["suites"][0]["subtests"]) == 1
-    assert "value" not in output["suites"][0]
-    assert any(r > 0 for r in output["suites"][0]["subtests"][0]["replicates"])
-
-    # Check if only the TimeToDisplayd metric was obtained
-    for subtest in output["suites"][0]["subtests"]:
-        assert "TimeToDisplayed" in subtest["name"]
 
 
 def test_perfherder_validation_failure():
@@ -618,7 +569,7 @@ def test_perfherder_exlude_stats():
 
 def test_perfherder_app_name():
     options = {
-        "app": "fenix",
+        "app": "firefox",
         "perfherder": True,
         "perfherder-prefix": "",
         "perfherder-metrics": [metric_fields("firstPaint")],
@@ -635,13 +586,13 @@ def test_perfherder_app_name():
             output = json.loads(f.read())
 
     # Make sure that application setting is correct
-    assert output["application"]["name"] == "fenix"
+    assert output["application"]["name"] == "firefox"
     assert "version" not in output["application"]
 
 
 def test_perfherder_split_by():
     options = {
-        "app": "fenix",
+        "app": "firefox",
         "perfherder": True,
         "perfherder-prefix": "",
         "perfherder-metrics": [metric_fields("firstPaint")],
