@@ -25,13 +25,13 @@ pub use windows::{
 pub(crate) mod windows;
 
 /*****************************************************************************
- * Android, macOS & Linux                                                    *
+ * macOS & Linux                                                    *
  *****************************************************************************/
 
-#[cfg(any(target_os = "android", target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use unix::{
     AncillaryData, IPCConnector, IPCConnectorKey, RawAncillaryData, INVALID_ANCILLARY_DATA,
 };
 
-#[cfg(any(target_os = "android", target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) mod unix;

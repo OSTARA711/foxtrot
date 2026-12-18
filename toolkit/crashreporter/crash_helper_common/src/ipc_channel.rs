@@ -31,11 +31,11 @@ pub use windows::{IPCChannel, IPCClientChannel};
 pub(crate) mod windows;
 
 /*****************************************************************************
- * Android, macOS & Linux                                                    *
+ * macOS & Linux                                                    *
 *****************************************************************************/
 
-#[cfg(any(target_os = "android", target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use unix::{IPCChannel, IPCClientChannel};
 
-#[cfg(any(target_os = "android", target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) mod unix;

@@ -4,7 +4,7 @@
 
 use std::process;
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 use crate::platform::linux::unix_socketpair;
 #[cfg(target_os = "macos")]
 use crate::platform::macos::unix_socketpair;

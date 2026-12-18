@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 use minidump_writer::minidump_writer::{AuxvType, DirectAuxvDumpInfo};
 use num_derive::{FromPrimitive, ToPrimitive};
 use num_traits::FromPrimitive;
@@ -58,9 +58,9 @@ pub enum Kind {
     WindowsErrorReportingReply = 7,
     /// Register and unregister additional information for the auxiliary
     /// vector of a process.
-    #[cfg(any(target_os = "android", target_os = "linux"))]
+    #[cfg(target_os = "linux")]
     RegisterAuxvInfo = 8,
-    #[cfg(any(target_os = "android", target_os = "linux"))]
+    #[cfg(target_os = "linux")]
     UnregisterAuxvInfo = 9,
     /// Register a new child process and carry over the IPC channel it will use
     /// to talk to the crash helper. This is sent from the main process to the
@@ -473,13 +473,13 @@ impl Message for WindowsErrorReportingMinidumpReply {
 
 /* Message used to send information about a process' auxiliary vector. */
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 pub struct RegisterAuxvInfo {
     pub pid: Pid,
     pub auxv_info: DirectAuxvDumpInfo,
 }
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 impl RegisterAuxvInfo {
     pub fn new(pid: Pid, auxv_info: DirectAuxvDumpInfo) -> RegisterAuxvInfo {
         RegisterAuxvInfo { pid, auxv_info }
@@ -492,7 +492,7 @@ impl RegisterAuxvInfo {
     }
 }
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 impl Message for RegisterAuxvInfo {
     fn kind() -> Kind {
         Kind::RegisterAuxvInfo
@@ -563,12 +563,12 @@ impl Message for RegisterAuxvInfo {
 /* Message used to inform the crash helper that a process' auxiliary vector
  * information is not needed anymore. */
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 pub struct UnregisterAuxvInfo {
     pub pid: Pid,
 }
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 impl UnregisterAuxvInfo {
     pub fn new(pid: Pid) -> UnregisterAuxvInfo {
         UnregisterAuxvInfo { pid }
@@ -579,7 +579,7 @@ impl UnregisterAuxvInfo {
     }
 }
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 impl Message for UnregisterAuxvInfo {
     fn kind() -> Kind {
         Kind::UnregisterAuxvInfo
