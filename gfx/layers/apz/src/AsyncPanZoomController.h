@@ -562,12 +562,6 @@ class AsyncPanZoomController {
   // Return the directions in which this APZC is able to scroll.
   SideBits ScrollableDirections() const;
 
-  // Return true if there is room to scroll along with moving the dynamic
-  // toolbar.
-  //
-  // NOTE: This function should be used only for the root content APZC.
-  bool CanVerticalScrollWithDynamicToolbar() const;
-
   // Return true if there is room to scroll downwards.
   bool CanScrollDownwards() const;
 

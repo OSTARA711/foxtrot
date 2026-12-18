@@ -109,20 +109,6 @@ class MobileViewportManager final : public nsIDOMEventListener,
   void ShrinkToDisplaySizeIfNeeded();
 
   /*
-   * Similar to UpdateVisualViewportSize but this should be called only when we
-   * need to update visual viewport size in response to dynamic toolbar
-   * transitions.
-   * This function doesn't cause any reflows, just fires a visual viewport
-   * resize event.
-   */
-  void UpdateVisualViewportSizeByDynamicToolbar(
-      mozilla::ScreenIntCoord aToolbarHeight);
-
-  nsSize GetVisualViewportSizeUpdatedByDynamicToolbar() const {
-    return mVisualViewportSizeUpdatedByDynamicToolbar;
-  }
-
-  /*
    * This refreshes the visual viewport size based on the most recently
    * available information. It is intended to be called in particular after
    * the root scrollframe does a reflow, which may make scrollbars appear or
@@ -136,7 +122,6 @@ class MobileViewportManager final : public nsIDOMEventListener,
    */
   mozilla::CSSSize GetIntrinsicCompositionSize() const;
 
-  mozilla::ParentLayerSize GetCompositionSizeWithoutDynamicToolbar() const;
 
   void UpdateKeyboardHeight(mozilla::ScreenIntCoord aKeyboardHeight);
 
@@ -232,15 +217,6 @@ class MobileViewportManager final : public nsIDOMEventListener,
   mozilla::CSSSize mMobileViewportSize;
   mozilla::Maybe<float> mRestoreResolution;
   mozilla::Maybe<mozilla::ScreenIntSize> mRestoreDisplaySize;
-  /*
-   * The visual viewport size updated by the dynamic toolbar transitions. This
-   * is typically used for the VisualViewport width/height APIs.
-   * NOTE: If you want to use this value, you should make sure to flush
-   * position:fixed elements layout and update
-   * FrameMetrics.mFixedLayerMargins to conform with this value.
-   */
-  nsSize mVisualViewportSizeUpdatedByDynamicToolbar;
-
   /*
    * The software keyboard height.
    */

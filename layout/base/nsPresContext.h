@@ -412,12 +412,6 @@ class nsPresContext : public nsISupports, public mozilla::SupportsWeakPtr {
   nsSize GetSizeForViewportUnits() const { return mSizeForViewportUnits; }
 
   /**
-   * Set the maximum height of the dynamic toolbar in nscoord units.
-   */
-  MOZ_CAN_RUN_SCRIPT
-  void SetDynamicToolbarMaxHeight(mozilla::ScreenIntCoord aHeight);
-
-  /**
    * Returns true if we are using the dynamic toolbar.
    */
   bool HasDynamicToolbar() const { return GetDynamicToolbarMaxHeight() > 0; }

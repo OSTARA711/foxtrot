@@ -449,15 +449,10 @@ class AxisY : public Axis {
   ScreenPoint MakePoint(ScreenCoord aCoord) const override;
   const char* Name() const override;
   bool CanScrollTo(Side aSide) const;
-  bool CanVerticalScrollWithDynamicToolbar() const;
   SideBits ScrollableDirections() const;
-  SideBits ScrollableDirectionsWithDynamicToolbar(
-      const ScreenMargin& aFixedLayerMargins) const;
 
  private:
   OverscrollBehavior GetOverscrollBehavior() const override;
-  ParentLayerCoord GetCompositionLengthWithoutDynamicToolbar() const;
-  bool HasDynamicToolbar() const;
 };
 
 }  // namespace layers

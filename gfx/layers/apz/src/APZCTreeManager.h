@@ -471,7 +471,7 @@ class APZCTreeManager : public IAPZCTreeManager, public APZInputBridge {
       const AsyncPanZoomController* aAncestor);
 
   /**
-   * Set fixed layer margins for dynamic toolbar.
+   * Set fixed layer margins for root-content fixed-position elements.
    */
   void SetFixedLayerMargins(ScreenIntCoord aTop, ScreenIntCoord aBottom);
 
@@ -625,8 +625,8 @@ class APZCTreeManager : public IAPZCTreeManager, public APZInputBridge {
 
   ScreenMargin GetCompositorFixedLayerMargins() const;
 
-  void AdjustEventPointForDynamicToolbar(ScreenIntPoint& aEventPoint,
-                                         const HitTestResult& aHit);
+  void AdjustEventPointForFixedMargins(ScreenIntPoint& aEventPoint,
+                                       const HitTestResult& aHit);
 
   APZScrollGeneration NewAPZScrollGeneration() {
     // In the production code this function gets only called from the sampler
@@ -861,7 +861,7 @@ class APZCTreeManager : public IAPZCTreeManager, public APZInputBridge {
    */
   RefPtr<InputQueue> mInputQueue;
 
-  /** A lock that protects mApzcMap, mScrollThumbInfo, mRootScrollbarInfo,
+  /** A lock that protects mApzcMap, mScrollThumbInfo,
    * mFixedPositionInfo, and mStickyPositionInfo.
    */
   mutable mozilla::Mutex mMapLock;
@@ -964,31 +964,6 @@ class APZCTreeManager : public IAPZCTreeManager, public APZInputBridge {
    * mScrollThumbInfo.
    */
   std::vector<ScrollThumbInfo> mScrollThumbInfo MOZ_GUARDED_BY(mMapLock);
-
-  /**
-   * A helper structure to store all the information needed to compute the
-   * async transform for a scrollthumb on the sampler thread.
-   */
-  struct RootScrollbarInfo {
-    uint64_t mScrollbarAnimationId;
-    ScrollDirection mScrollDirection;
-
-    RootScrollbarInfo(const uint64_t& aScrollbarAnimationId,
-                      const ScrollDirection aScrollDirection)
-        : mScrollbarAnimationId(aScrollbarAnimationId),
-          mScrollDirection(aScrollDirection) {}
-  };
-  /**
-   * This vector gets populated during a layers update. It holds a package of
-   * information needed to compute and set the async transforms on root
-   * scrollbars. This information is extracted from the HitTestingTreeNodes
-   * because accessing the HitTestingTreeNodes requires holding the tree lock
-   * which we cannot do on the WebRender sampler thread. mRootScrollbarInfo,
-   * however, can be accessed while just holding the mMapLock which is safe to
-   * do on the sampler thread.
-   * mMapLock must be acquired while accessing or modifying mRootScrollbarInfo.
-   */
-  std::vector<RootScrollbarInfo> mRootScrollbarInfo MOZ_GUARDED_BY(mMapLock);
 
   /**
    * A helper structure to store all the information needed to compute the
@@ -1095,15 +1070,13 @@ class APZCTreeManager : public IAPZCTreeManager, public APZInputBridge {
   /* Stores the current mouse position in screen coordinates.
    */
   mutable DataMutex<ScreenPoint> mCurrentMousePosition;
-  /* Extra margins that should be applied to content that fixed wrt. the
-   * RCD-RSF, to account for the dynamic toolbar.
+  /* Extra margins applied to content fixed with respect to the RCD-RSF.
    * Acquire mMapLock before accessing this.
    */
   ScreenMargin mCompositorFixedLayerMargins MOZ_GUARDED_BY(mMapLock);
-  /* Similar to above |mCompositorFixedLayerMargins|. But this value is the
-   * margins on the main-thread at the last time position:fixed elements were
-   * updated during the dynamic toolbar transitions.
-   * Acquire mMapLock before accessing this.
+  /* Similar to |mCompositorFixedLayerMargins|, but this value is the
+   * margins on the main thread when position:fixed elements were last
+   * updated. Acquire mMapLock before accessing this.
    */
   ScreenMargin mGeckoFixedLayerMargins MOZ_GUARDED_BY(mMapLock);
   /* For logging the APZC tree for debugging (enabled by the apz.printtree

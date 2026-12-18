@@ -1135,12 +1135,6 @@ interface nsIDOMWindowUtils : nsISupports {
                                                 in float aWidth,
                                                 in float aHeight);
 
-  /**
-   * Sets the maximum height of the dynamic toolbar in Screen pixel units.
-   */
-  [can_run_script]
-  void setDynamicToolbarMaxHeight(in uint32_t aHeightInScreen);
-
   const long FLUSH_NONE = -1;
   const long FLUSH_STYLE = 0;
   const long FLUSH_LAYOUT = 1;

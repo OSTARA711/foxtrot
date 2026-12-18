@@ -300,7 +300,6 @@ struct ParamTraits<mozilla::layers::FrameMetrics>
     WriteParam(aWriter, aParam.mVisualDestination);
     WriteParam(aWriter, aParam.mVisualScrollUpdateType);
     WriteParam(aWriter, aParam.mFixedLayerMargins);
-    WriteParam(aWriter, aParam.mCompositionSizeWithoutDynamicToolbar);
     WriteParam(aWriter, aParam.mIsRootContent);
     WriteParam(aWriter, aParam.mIsScrollInfoLayer);
     WriteParam(aWriter, aParam.mHasNonZeroDisplayPortMargins);
@@ -329,7 +328,6 @@ struct ParamTraits<mozilla::layers::FrameMetrics>
         ReadParam(aReader, &aResult->mVisualDestination) &&
         ReadParam(aReader, &aResult->mVisualScrollUpdateType) &&
         ReadParam(aReader, &aResult->mFixedLayerMargins) &&
-        ReadParam(aReader, &aResult->mCompositionSizeWithoutDynamicToolbar) &&
         ReadBoolForBitfield(aReader, aResult, &paramType::SetIsRootContent) &&
         ReadBoolForBitfield(aReader, aResult,
                             &paramType::SetIsScrollInfoLayer) &&

@@ -188,26 +188,6 @@ RefPtr<AsyncPanZoomController> OverscrollHandoffChain::FindFirstScrollable(
   return nullptr;
 }
 
-std::tuple<bool, const AsyncPanZoomController*>
-OverscrollHandoffChain::ScrollingDownWillMoveDynamicToolbar(
-    const AsyncPanZoomController* aApzc) const {
-  MOZ_ASSERT(aApzc && !aApzc->IsRootContent(),
-             "Should be used for non-root APZC");
-
-  for (uint32_t i = IndexOf(aApzc); i < Length(); i++) {
-    if (mChain[i]->IsRootContent()) {
-      bool scrollable = mChain[i]->CanVerticalScrollWithDynamicToolbar();
-      return {scrollable, scrollable ? mChain[i].get() : nullptr};
-    }
-
-    if (mChain[i]->CanScrollDownwards()) {
-      return {false, nullptr};
-    }
-  }
-
-  return {false, nullptr};
-}
-
 bool OverscrollHandoffChain::ScrollingUpWillTriggerPullToRefresh(
     const AsyncPanZoomController* aApzc) const {
   MOZ_ASSERT(aApzc && !aApzc->IsRootContent(),

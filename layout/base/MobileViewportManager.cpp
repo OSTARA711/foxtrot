@@ -499,9 +499,6 @@ ScreenIntSize MobileViewportManager::GetCompositionSize(
     return ScreenIntSize();
   }
 
-  // FIXME: Bug 1586986 - To update VisualViewport in response to the dynamic
-  // toolbar transition we probably need to include the dynamic toolbar
-  // _current_ height.
   ScreenIntSize compositionSize(aDisplaySize);
   ScreenMargin scrollbars =
       mContext->ScrollbarAreaToExcludeFromCompositionBounds()
@@ -532,33 +529,11 @@ void MobileViewportManager::UpdateVisualViewportSize(
   CSSSize compSize = compositionSize / aZoom;
   MVM_LOG("%p: Setting VVPS %s\n", this, ToString(compSize).c_str());
   mContext->SetVisualViewportSize(compSize);
-
-  UpdateVisualViewportSizeByDynamicToolbar(mContext->GetDynamicToolbarOffset());
 }
 
 CSSToScreenScale MobileViewportManager::GetZoom() const {
   LayoutDeviceToLayerScale res(mContext->GetResolution());
   return ResolutionToZoom(res);
-}
-
-void MobileViewportManager::UpdateVisualViewportSizeByDynamicToolbar(
-    ScreenIntCoord aToolbarHeight) {
-  if (!mContext) {
-    return;
-  }
-
-  ScreenIntSize displaySize = GetDisplaySizeForVisualViewport();
-  displaySize.height += aToolbarHeight;
-  nsSize compSize = CSSSize::ToAppUnits(
-      ScreenSize(GetCompositionSize(displaySize)) / GetZoom());
-
-  if (mVisualViewportSizeUpdatedByDynamicToolbar == compSize) {
-    return;
-  }
-
-  mVisualViewportSizeUpdatedByDynamicToolbar = compSize;
-
-  mContext->PostVisualViewportResizeEventByDynamicToolbar();
 }
 
 void MobileViewportManager::
@@ -756,13 +731,6 @@ CSSSize MobileViewportManager::GetIntrinsicCompositionSize() const {
                             compositionSize, mMobileViewportSize);
 
   return ScreenSize(compositionSize) / intrinsicScale;
-}
-
-ParentLayerSize MobileViewportManager::GetCompositionSizeWithoutDynamicToolbar()
-    const {
-  return ViewAs<ParentLayerPixel>(
-      ScreenSize(GetCompositionSize(GetDisplaySizeForVisualViewport())),
-      PixelCastJustification::ScreenIsParentLayerForRoot);
 }
 
 void MobileViewportManager::UpdateKeyboardHeight(

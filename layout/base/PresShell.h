@@ -1520,10 +1520,6 @@ class PresShell final : public nsStubDocumentObserver,
 
     return mPresContext->GetDynamicToolbarState();
   }
-  // Returns the visual viewport size during the dynamic toolbar is being
-  // shown/hidden.
-  nsSize GetVisualViewportSizeUpdatedByDynamicToolbar() const;
-
   // Trigger refreshing the MobileViewportManager's size metrics.
   void RefreshViewportSize();
 

@@ -2966,28 +2966,6 @@ void nsPresContext::SetInitialVisibleArea(const nsRect& aRect) {
   SetVisibleArea(aRect);
 }
 
-void nsPresContext::SetDynamicToolbarMaxHeight(ScreenIntCoord aHeight) {
-  MOZ_ASSERT(IsRootContentDocumentCrossProcess());
-
-  if (mDynamicToolbarMaxHeight == aHeight) {
-    return;
-  }
-  mDynamicToolbarMaxHeight = aHeight;
-  mDynamicToolbarHeight = aHeight;
-
-  AdjustSizeForViewportUnits();
-
-  if (RefPtr<mozilla::PresShell> presShell = mPresShell) {
-    // Changing the max height of the dynamic toolbar changes the ICB size, we
-    // need to kick a reflow with the current window dimensions since the max
-    // height change doesn't change the window dimensions but
-    // PresShell::ResizeReflow ends up subtracting the new dynamic toolbar
-    // height from the window dimensions and kick a reflow with the proper ICB
-    // size.
-    presShell->ForceResizeReflowWithCurrentDimensions();
-  }
-}
-
 void nsPresContext::AdjustSizeForViewportUnits() {
   if (!HasDynamicToolbar()) {
     return;

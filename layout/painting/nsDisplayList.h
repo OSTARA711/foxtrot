@@ -5459,7 +5459,7 @@ class nsDisplayOwnLayer : public nsDisplayWrapList {
   bool IsZoomingLayer() const;
   bool IsFixedPositionLayer() const;
   bool IsStickyPositionLayer() const;
-  bool HasDynamicToolbar() const;
+  bool HasFixedMarginAdjustment() const;
   virtual bool ShouldGetFixedAnimationId() { return false; }
 
   bool CreatesStackingContextHelper() override { return true; }
@@ -5483,9 +5483,6 @@ class nsDisplayOwnLayer : public nsDisplayWrapList {
   // be used for display items that establish a Gecko reference frame
   // as well (or leaf items like scrollbar thumb nodes where it does not
   // matter).
-  // FIXME: This is currently also used for adjusting position:fixed items
-  // for dynamic toolbar movement. This may be a problem as position:fixed
-  // items do not establish Gecko reference frames.
   uint64_t mWrAnimationId;
 };
 
@@ -5621,8 +5618,8 @@ class nsDisplayStickyPosition final : public nsDisplayOwnLayer {
   bool mShouldFlatten;
 
   // Used for APZ to animate the sticky element in the compositor
-  // for purposes such as dynamic toolbar movement and (in the future)
-  // overscroll-related adjustment. Unlike nsDisplayOwnLayer::mWrAnimationId,
+  // for compositor-side sticky-position adjustments. Unlike
+  // nsDisplayOwnLayer::mWrAnimationId,
   // this does not create a WebRender ReferenceFrame, which is important
   // because sticky elements do not establish Gecko reference frames either.
   uint64_t mWrStickyAnimationId;

@@ -12346,22 +12346,6 @@ nsSize PresShell::GetLayoutViewportSize() const {
   return result;
 }
 
-nsSize PresShell::GetVisualViewportSizeUpdatedByDynamicToolbar() const {
-  NS_ASSERTION(mVisualViewportSizeSet,
-               "asking for visual viewport size when its not set?");
-  if (!mMobileViewportManager) {
-    return mVisualViewportSize;
-  }
-
-  MOZ_ASSERT(GetDynamicToolbarState() == DynamicToolbarState::InTransition ||
-             GetDynamicToolbarState() == DynamicToolbarState::Collapsed);
-
-  nsSize sizeUpdatedByDynamicToolbar =
-      mMobileViewportManager->GetVisualViewportSizeUpdatedByDynamicToolbar();
-  return sizeUpdatedByDynamicToolbar == nsSize() ? mVisualViewportSize
-                                                 : sizeUpdatedByDynamicToolbar;
-}
-
 void PresShell::RecomputeFontSizeInflationEnabled() {
   mFontSizeInflationEnabled = DetermineFontSizeInflationState();
 }

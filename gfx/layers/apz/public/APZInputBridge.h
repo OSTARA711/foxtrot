@@ -45,9 +45,8 @@ struct APZHandledResult {
   ScrollDirections mOverscrollDirections = ScrollDirections();
 
   APZHandledResult() = default;
-  // A constructor for cases where we have the target of the input block this
-  // event is part of, the target might be adjusted to be the root in the
-  // ScrollingDownWillMoveDynamicToolbar case.
+  // A constructor for cases where we have the target of the input block
+  // this event is part of.
   //
   // NOTE: There's a case where |aTarget| is the APZC for the root content but
   // |aPlace| has to be `HandledByContent`, for example, the root content has

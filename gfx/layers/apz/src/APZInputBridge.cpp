@@ -118,51 +118,12 @@ void APZHandledResult::UpdateForTouchEvent(
         aBlock.GetOverscrollHandoffChain()->ScrollingUpWillTriggerPullToRefresh(
             aTarget);
     if (mayTriggerPullToRefresh) {
-      // Similar to what is done for the dynamic toolbar, we need to ensure
-      // that if the input has the dispatch to content flag, we need to change
-      // the handled result to Nothing(), so that GeckoView can wait for the
-      // result.
       aHandledResult = bool(aDispatchToContent)
                            ? Nothing()
                            : Some(APZHandledResult{APZHandledPlace::Unhandled,
                                                    aTarget, true});
     }
 
-    auto [mayMoveDynamicToolbar, rootApzc] =
-        aBlock.GetOverscrollHandoffChain()->ScrollingDownWillMoveDynamicToolbar(
-            aTarget);
-    if (mayMoveDynamicToolbar) {
-      MOZ_ASSERT(rootApzc && rootApzc->IsRootContent());
-      // The event is actually consumed by a non-root APZC but scroll
-      // positions in all relevant APZCs are at the bottom edge, so if there's
-      // still contents covered by the dynamic toolbar we need to move the
-      // dynamic toolbar to make the covered contents visible, thus we need
-      // to tell it to GeckoView so we handle it as if it's consumed in the
-      // root APZC.
-      // IMPORTANT NOTE: If the incoming TargetConfirmationFlags has
-      // mDispatchToContent, we need to change it to Nothing() so that
-      // GeckoView can properly wait for results from the content on the
-      // main-thread.
-      aHandledResult =
-          bool(aDispatchToContent)
-              ? Nothing()
-              : Some(APZHandledResult{aConsumableFlags.IsConsumable()
-                                          ? APZHandledPlace::HandledByRoot
-                                          : APZHandledPlace::Unhandled,
-                                      rootApzc});
-      if (aHandledResult && aHandledResult->IsHandledByRoot() &&
-          !mayTriggerPullToRefresh) {
-        MOZ_ASSERT(
-            !(aTarget->ScrollableDirections() & SideBits::eBottom),
-            "If we allowed moving the dynamic toolbar for the sub scroll "
-            "container, the sub scroll container should NOT be scrollable to "
-            "bottom");
-
-        // In cases we didn't allow pull-to-refresh (!mayTriggerPullToRefresh),
-        // it means the root scroll container is NOT overscrollable at top.
-        aHandledResult->mOverscrollDirections -= ScrollDirection::eVertical;
-      }
-    }
   }
 }
 

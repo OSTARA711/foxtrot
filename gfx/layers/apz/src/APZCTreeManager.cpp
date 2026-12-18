@@ -150,7 +150,6 @@ struct APZCTreeManager::TreeBuildingState {
   // on the tree-walking state. They are populated while walking the tree in
   // a layers update, and then moved into APZCTreeManager.
   std::vector<FixedPositionInfo> mFixedPositionInfo;
-  std::vector<RootScrollbarInfo> mRootScrollbarInfo;
   std::vector<StickyPositionInfo> mStickyPositionInfo;
 
   // As we recurse down through reflayers in the tree, this picks up the
@@ -549,17 +548,12 @@ std::vector<LayersId> APZCTreeManager::UpdateHitTestingTree(
           if (node->GetScrollbarAnimationId()) {
             if (node->IsScrollThumbNode()) {
               state.mScrollThumbs.push_back(node);
-            } else if (node->IsScrollbarContainerNode()) {
-              // Only scrollbar containers for the root have an animation id.
-              state.mRootScrollbarInfo.emplace_back(
-                  *(node->GetScrollbarAnimationId()),
-                  node->GetScrollbarDirection());
             }
           }
 
           if (node->GetFixedPositionAnimationId().isSome()) {
             // Only top-level fixed nodes should be adjusted
-            // for dynamic toolbar movement.
+            // for fixed layer margins.
             if (fixedSubtreeDepth == 0) {
               state.mFixedPositionInfo.emplace_back(node);
             }
@@ -738,7 +732,6 @@ std::vector<LayersId> APZCTreeManager::UpdateHitTestingTree(
           target->IsAncestorOf(thumb));
     }
 
-    mRootScrollbarInfo = std::move(state.mRootScrollbarInfo);
     mFixedPositionInfo = std::move(state.mFixedPositionInfo);
     mStickyPositionInfo = std::move(state.mStickyPositionInfo);
   }
@@ -913,22 +906,6 @@ void APZCTreeManager::SampleForWebRender(const Maybe<VsyncId>& aVsyncId,
             });
     transforms.AppendElement(
         wr::ToWrTransformProperty(info.mThumbAnimationId, transform));
-  }
-
-  // Move the root scrollbar in response to the dynamic toolbar transition.
-  for (const RootScrollbarInfo& info : mRootScrollbarInfo) {
-    // We only care about the horizontal scrollbar.
-    if (info.mScrollDirection == ScrollDirection::eHorizontal) {
-      ScreenPoint translation =
-          ComputeFixedMarginsOffset(lock, SideBits::eBottom, ScreenMargin());
-
-      LayerToParentLayerMatrix4x4 transform =
-          LayerToParentLayerMatrix4x4::Translation(ViewAs<ParentLayerPixel>(
-              translation, PixelCastJustification::ScreenIsParentLayerForRoot));
-
-      transforms.AppendElement(
-          wr::ToWrTransformProperty(info.mScrollbarAnimationId, transform));
-    }
   }
 
   for (const FixedPositionInfo& info : mFixedPositionInfo) {
@@ -2183,7 +2160,7 @@ void APZCTreeManager::ProcessTouchInput(InputHandlingState& aState,
           return;
         }
         touchData.mScreenPoint = *untransformedScreenPoint;
-        AdjustEventPointForDynamicToolbar(touchData.mScreenPoint,
+        AdjustEventPointForFixedMargins(touchData.mScreenPoint,
                                           mTouchBlockHitResult);
       }
     }
@@ -2200,7 +2177,7 @@ void APZCTreeManager::ProcessTouchInput(InputHandlingState& aState,
   }
 }
 
-void APZCTreeManager::AdjustEventPointForDynamicToolbar(
+void APZCTreeManager::AdjustEventPointForFixedMargins(
     ScreenIntPoint& aEventPoint, const HitTestResult& aHit) {
   if (aHit.mFixedPosSides != SideBits::eNone) {
     MutexAutoLock lock(mMapLock);
@@ -3552,7 +3529,7 @@ Maybe<ScreenIntPoint> APZCTreeManager::ConvertToGecko(
   Maybe<ScreenIntPoint> geckoPoint =
       UntransformBy(transformScreenToGecko, aPoint);
   if (geckoPoint) {
-    AdjustEventPointForDynamicToolbar(*geckoPoint, hit);
+    AdjustEventPointForFixedMargins(*geckoPoint, hit);
   }
   return geckoPoint;
 }
@@ -3636,7 +3613,7 @@ SideBits APZCTreeManager::SidesStuckToRootContent(
     return result;
   }
 
-  // We support the dynamic toolbar at top and bottom.
+  // Fixed-margin adjustment supports the top and bottom sides.
   if ((aStickyInfo.mFixedPosSides & SideBits::eTopBottom) == SideBits::eNone) {
     return result;
   }

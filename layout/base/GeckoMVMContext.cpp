@@ -161,17 +161,6 @@ void GeckoMVMContext::SetVisualViewportSize(const CSSSize& aSize) {
       nsPresContext::CSSPixelsToAppUnits(aSize.height));
 }
 
-void GeckoMVMContext::PostVisualViewportResizeEventByDynamicToolbar() {
-  MOZ_ASSERT(mDocument);
-
-  // We only fire visual viewport events and don't want to cause any explicit
-  // reflows here since in general we don't use the up-to-date visual viewport
-  // size for layout.
-  if (auto* window = nsGlobalWindowInner::Cast(mDocument->GetInnerWindow())) {
-    window->VisualViewport()->PostResizeEvent();
-  }
-}
-
 void GeckoMVMContext::UpdateDisplayPortMargins() {
   MOZ_ASSERT(mPresShell);
   if (ScrollContainerFrame* root = mPresShell->GetRootScrollContainerFrame()) {
@@ -208,14 +197,6 @@ void GeckoMVMContext::Reflow(const CSSSize& aNewSize) {
                                      CSSPixel::ToAppUnits(aNewSize.height))) {
     doc->FlushPendingNotifications(FlushType::InterruptibleLayout);
   }
-}
-
-ScreenIntCoord GeckoMVMContext::GetDynamicToolbarOffset() {
-  const nsPresContext* presContext = mPresShell->GetPresContext();
-  return presContext->HasDynamicToolbar()
-             ? presContext->GetDynamicToolbarMaxHeight() -
-                   presContext->GetDynamicToolbarHeight()
-             : ScreenIntCoord(0);
 }
 
 dom::InteractiveWidget GeckoMVMContext::GetInteractiveWidgetMode() const {

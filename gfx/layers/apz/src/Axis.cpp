@@ -694,49 +694,8 @@ SideBits AxisY::ScrollableDirections() const {
   return directions;
 }
 
-bool AxisY::HasDynamicToolbar() const {
-  return GetCompositionLengthWithoutDynamicToolbar() != ParentLayerCoord(0);
-}
-
-SideBits AxisY::ScrollableDirectionsWithDynamicToolbar(
-    const ScreenMargin& aFixedLayerMargins) const {
-  MOZ_ASSERT(mAsyncPanZoomController->IsRootContent());
-
-  SideBits directions = ScrollableDirections();
-
-  if (HasDynamicToolbar()) {
-    ParentLayerCoord toolbarHeight =
-        GetCompositionLength() - GetCompositionLengthWithoutDynamicToolbar();
-
-    ParentLayerMargin fixedLayerMargins = ViewAs<ParentLayerPixel>(
-        aFixedLayerMargins, PixelCastJustification::ScreenIsParentLayerForRoot);
-
-    if (!mAsyncPanZoomController->IsZero(fixedLayerMargins.bottom)) {
-      directions |= SideBits::eTop;
-    }
-    if (mAsyncPanZoomController->FuzzyGreater(
-            fixedLayerMargins.bottom + toolbarHeight, 0)) {
-      directions |= SideBits::eBottom;
-    }
-  }
-
-  return directions;
-}
-
-bool AxisY::CanVerticalScrollWithDynamicToolbar() const {
-  return !HasDynamicToolbar()
-             ? CanScroll()
-             : mAsyncPanZoomController->FuzzyGreater(
-                   GetPageLength(),
-                   GetCompositionLengthWithoutDynamicToolbar());
-}
-
 OverscrollBehavior AxisY::GetOverscrollBehavior() const {
   return GetScrollMetadata().GetOverscrollBehavior().mBehaviorY;
-}
-
-ParentLayerCoord AxisY::GetCompositionLengthWithoutDynamicToolbar() const {
-  return GetFrameMetrics().GetCompositionSizeWithoutDynamicToolbar().Height();
 }
 
 }  // namespace layers

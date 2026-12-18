@@ -5201,13 +5201,8 @@ bool nsDisplayOwnLayer::IsStickyPositionLayer() const {
   return GetType() == DisplayItemType::TYPE_STICKY_POSITION;
 }
 
-bool nsDisplayOwnLayer::HasDynamicToolbar() const {
-  if (!mFrame->PresContext()->IsRootContentDocumentCrossProcess()) {
-    return false;
-  }
-  return mFrame->PresContext()->HasDynamicToolbar() ||
-         // For tests on Android, this pref is set to simulate the dynamic
-         // toolbar
+bool nsDisplayOwnLayer::HasFixedMarginAdjustment() const {
+  return mFrame->PresContext()->IsRootContentDocumentCrossProcess() &&
          StaticPrefs::apz_fixed_margin_override_enabled();
 }
 
@@ -5219,7 +5214,7 @@ bool nsDisplayOwnLayer::CreateWebRenderCommands(
   const bool needsProp = aManager->LayerManager()->AsyncPanZoomEnabled() &&
                          (IsScrollThumbLayer() || IsZoomingLayer() ||
                           ShouldGetFixedAnimationId() ||
-                          (IsRootScrollbarContainer() && HasDynamicToolbar()));
+                          (IsRootScrollbarContainer() && HasFixedMarginAdjustment()));
 
   if (needsProp) {
     // APZ is enabled and this is a scroll thumb or zooming layer, so we need
@@ -5246,7 +5241,7 @@ bool nsDisplayOwnLayer::CreateWebRenderCommands(
     params.prim_flags |= wr::PrimitiveFlags::IS_SCROLLBAR_CONTAINER;
   }
   if (IsZoomingLayer() || ShouldGetFixedAnimationId() ||
-      (rootScrollbarContainer && HasDynamicToolbar())) {
+      (rootScrollbarContainer && HasFixedMarginAdjustment())) {
     params.is_2d_scale_translation = true;
     params.should_snap = true;
   }
@@ -5286,7 +5281,7 @@ bool nsDisplayOwnLayer::UpdateScrollData(WebRenderScrollData* aData,
 
   aLayerData->SetScrollbarData(mScrollbarData);
 
-  if (IsRootScrollbarContainer() && HasDynamicToolbar()) {
+  if (IsRootScrollbarContainer() && HasFixedMarginAdjustment()) {
     aLayerData->SetScrollbarAnimationId(mWrAnimationId);
     return true;
   }
@@ -5853,8 +5848,8 @@ void nsDisplayStickyPosition::CalculateLayerScrollRanges(
 
 bool nsDisplayStickyPosition::UpdateScrollData(
     WebRenderScrollData* aData, WebRenderLayerScrollData* aLayerData) {
-  bool hasDynamicToolbar = HasDynamicToolbar();
-  if (aLayerData && hasDynamicToolbar) {
+  bool hasFixedMarginAdjustment = HasFixedMarginAdjustment();
+  if (aLayerData && hasFixedMarginAdjustment) {
     StickyScrollContainer* stickyScrollContainer = GetStickyScrollContainer();
     if (stickyScrollContainer) {
       float auPerDevPixel = mFrame->PresContext()->AppUnitsPerDevPixel();
@@ -5883,16 +5878,15 @@ bool nsDisplayStickyPosition::UpdateScrollData(
       aLayerData->SetStickyPositionAnimationId(mWrStickyAnimationId);
     }
   }
-  // Return true if either there is a dynamic toolbar affecting this sticky
-  // item or the OwnLayer base implementation returns true for some other
-  // reason.
-  bool ret = hasDynamicToolbar;
+  // Return true if fixed-margin adjustment affects this sticky item or
+  // the OwnLayer base implementation returns true for some other reason.
+  bool ret = hasFixedMarginAdjustment;
   ret |= nsDisplayOwnLayer::UpdateScrollData(aData, aLayerData);
   return ret;
 }
 
 bool nsDisplayStickyPosition::ShouldGetStickyAnimationId() const {
-  return HasDynamicToolbar();  // also implies being in the cross-process RCD
+  return HasFixedMarginAdjustment();
 }
 
 nsDisplayScrollInfoLayer::nsDisplayScrollInfoLayer(

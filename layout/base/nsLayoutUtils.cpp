@@ -8934,11 +8934,6 @@ ScrollMetadata nsLayoutUtils::ComputeScrollMetadata(
       presContext->IsRootContentDocumentCrossProcess();
   if (isRootContentDocRootScrollFrame) {
     UpdateCompositionBoundsForRCDRSF(frameBounds, presContext);
-    if (RefPtr<MobileViewportManager> MVM =
-            presContext->PresShell()->GetMobileViewportManager()) {
-      metrics.SetCompositionSizeWithoutDynamicToolbar(
-          MVM->GetCompositionSizeWithoutDynamicToolbar());
-    }
   }
 
   metrics.SetCompositionBoundsWidthIgnoringScrollbars(frameBounds.width);

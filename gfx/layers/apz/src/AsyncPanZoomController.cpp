@@ -982,12 +982,9 @@ PointerEventsConsumableFlags AsyncPanZoomController::ArePointerEventsConsumable(
   bool pannableX = aBlock->GetOverscrollHandoffChain()->CanScrollInDirection(
       this, ScrollDirection::eHorizontal);
   bool touchActionAllowsX = aBlock->TouchActionAllowsPanningX();
-  bool pannableY = (aBlock->GetOverscrollHandoffChain()->CanScrollInDirection(
-                        this, ScrollDirection::eVertical) ||
-                    // In the case of the root APZC with any dynamic toolbar, it
-                    // shoule be pannable if there is room moving the dynamic
-                    // toolbar.
-                    (IsRootContent() && CanVerticalScrollWithDynamicToolbar()));
+  bool pannableY =
+      aBlock->GetOverscrollHandoffChain()->CanScrollInDirection(
+          this, ScrollDirection::eVertical);
   bool touchActionAllowsY = aBlock->TouchActionAllowsPanningY();
 
   bool pannable;
@@ -2458,13 +2455,6 @@ bool AsyncPanZoomController::CanScroll(ScrollDirection aDirection) const {
   return false;
 }
 
-bool AsyncPanZoomController::CanVerticalScrollWithDynamicToolbar() const {
-  MOZ_ASSERT(IsRootContent());
-
-  RecursiveMutexAutoLock lock(mRecursiveMutex);
-  return mY.CanVerticalScrollWithDynamicToolbar();
-}
-
 bool AsyncPanZoomController::CanOverscrollUpwards() const {
   RecursiveMutexAutoLock lock(mRecursiveMutex);
   return !mY.CanScrollTo(eSideTop) && mY.OverscrollBehaviorAllowsHandoff();
@@ -2481,17 +2471,6 @@ SideBits AsyncPanZoomController::ScrollableDirections() const {
     // which will be acquired in the `GetCompositorFixedLayerMargins` below.
     RecursiveMutexAutoLock lock(mRecursiveMutex);
     result = mX.ScrollableDirections() | mY.ScrollableDirections();
-  }
-
-  if (IsRootContent()) {
-    if (APZCTreeManager* treeManagerLocal = GetApzcTreeManager()) {
-      ScreenMargin fixedLayerMargins =
-          treeManagerLocal->GetCompositorFixedLayerMargins();
-      {
-        RecursiveMutexAutoLock lock(mRecursiveMutex);
-        result |= mY.ScrollableDirectionsWithDynamicToolbar(fixedLayerMargins);
-      }
-    }
   }
 
   return result;
@@ -5759,13 +5738,6 @@ void AsyncPanZoomController::NotifyLayersUpdated(
     Metrics().SetCompositionBoundsWidthIgnoringScrollbars(
         aLayerMetrics.GetCompositionBoundsWidthIgnoringScrollbars());
 
-    if (Metrics().IsRootContent() &&
-        Metrics().GetCompositionSizeWithoutDynamicToolbar() !=
-            aLayerMetrics.GetCompositionSizeWithoutDynamicToolbar()) {
-      Metrics().SetCompositionSizeWithoutDynamicToolbar(
-          aLayerMetrics.GetCompositionSizeWithoutDynamicToolbar());
-      needToReclampScroll = true;
-    }
     Metrics().SetBoundingCompositionSize(
         aLayerMetrics.GetBoundingCompositionSize());
     Metrics().SetPresShellResolution(aLayerMetrics.GetPresShellResolution());
