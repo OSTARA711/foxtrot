@@ -262,20 +262,12 @@ fn get_errno() -> c_int {
     unsafe {
         *libc::__errno_location()
     }
-    #[cfg(target_os = "android")]
-    unsafe {
-        *libc::__errno()
-    }
 }
 
 fn clear_errno() {
     #[cfg(target_os = "linux")]
     unsafe {
         *libc::__errno_location() = 0;
-    }
-    #[cfg(target_os = "android")]
-    unsafe {
-        *libc::__errno() = 0;
     }
 }
 
@@ -290,8 +282,6 @@ enum PTraceOperation {
 type PTraceOperationNative = libc::c_uint;
 #[cfg(all(target_os = "linux", target_env = "musl"))]
 type PTraceOperationNative = libc::c_int;
-#[cfg(target_os = "android")]
-type PTraceOperationNative = c_int;
 
 impl From<PTraceOperation> for PTraceOperationNative {
     fn from(val: PTraceOperation) -> Self {

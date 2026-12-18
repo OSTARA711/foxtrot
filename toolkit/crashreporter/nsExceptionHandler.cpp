@@ -81,11 +81,7 @@
 #  include "mac_utils.h"
 #elif defined(XP_LINUX)
 #  include "nsIINIParser.h"
-#  if defined(MOZ_WIDGET_ANDROID)
-#    include "common/linux/eintr_wrapper.h"
-#  else
-#    include <sys/prctl.h>  // For prctl() and PR_SET_PTRACER
-#  endif                    // defined(MOZ_WIDGET_ANDROID)
+#  include <sys/prctl.h>  // For prctl() and PR_SET_PTRACER
 #  include "common/linux/linux_libc_support.h"
 #  include "third_party/lss/linux_syscall_support.h"
 #  include "breakpad-client/linux/crash_generation/client_info.h"
@@ -128,9 +124,6 @@
 #if defined(XP_MACOSX)
 CFStringRef reporterClientAppID = CFSTR("org.mozilla.crashreporter");
 #endif
-#if defined(MOZ_WIDGET_ANDROID)
-#  include "common/linux/file_id.h"
-#endif
 
 using google_breakpad::ClientInfo;
 using google_breakpad::CrashGenerationServer;
@@ -138,12 +131,6 @@ using google_breakpad::CrashGenerationServer;
 using google_breakpad::MinidumpDescriptor;
 #elif defined(XP_WIN)
 using google_breakpad::ExceptionHandler;
-#endif
-#if defined(MOZ_WIDGET_ANDROID)
-using google_breakpad::auto_wasteful_vector;
-using google_breakpad::FileID;
-using google_breakpad::kDefaultBuildIdSize;
-using google_breakpad::PageAllocator;
 #endif
 using namespace mozilla;
 
@@ -249,17 +236,6 @@ static time_t lastCrashTime = 0;
 // The pathname of a file to store the crash time in
 static XP_CHAR lastCrashTimeFilename[XP_PATH_MAX] = {0};
 
-#if defined(MOZ_WIDGET_ANDROID)
-// on Android 4.2 and above there is a user serial number associated
-// with the current process that gets lost when we fork so we need to
-// explicitly pass it to am
-static char* androidUserSerial = nullptr;
-
-// Before Android 8 we needed to use "startservice" to start the crash reporting
-// service. After Android 8 we need to use "start-foreground-service"
-static const char* androidStartServiceCommand = nullptr;
-#endif
-
 // this holds additional data sent via the API
 static Mutex* notesFieldLock;
 static nsCString* notesField = nullptr;
@@ -290,9 +266,6 @@ MOZ_RUNINIT static nsCString childCrashNotifyPipe;
 #elif defined(XP_LINUX)
 static int serverSocketFd = -1;
 static int clientSocketFd = -1;
-#  if defined(MOZ_WIDGET_ANDROID)
-static int crashHelperClientFd = -1;
-#  endif  // defined(MOZ_WIDGET_ANDROID)
 #endif
 
 static void OOPInit();
@@ -1190,8 +1163,6 @@ static void AnnotateMemoryStatus(AnnotationTable&) {
 
 #endif  // XP_WIN || XP_MACOSX || XP_LINUX || else
 
-#if !defined(MOZ_WIDGET_ANDROID)
-
 /**
  * Launches the program specified in aProgramPath with aMinidumpPath as its
  * sole argument.
@@ -1258,60 +1229,6 @@ static bool LaunchProgram(const XP_CHAR* aProgramPath,
   return true;
 }
 
-#else
-
-/**
- * Launch the crash reporter activity on Android
- *
- * @param aProgramPath The path of the program to be launched
- * @param aMinidumpPath The path to the crash minidump file
- */
-
-static bool LaunchCrashHandlerService(const XP_CHAR* aProgramPath,
-                                      const XP_CHAR* aMinidumpPath) {
-  static XP_CHAR extrasPath[XP_PATH_MAX];
-  size_t size = XP_PATH_MAX;
-
-  XP_CHAR* p = Concat(extrasPath, aMinidumpPath, &size);
-  p = Concat(p - 3, "extra", &size);
-
-  pid_t pid = sys_fork();
-
-  if (pid == -1)
-    return false;
-  else if (pid == 0) {
-    // Invoke the crash handler service using am
-    if (androidUserSerial) {
-      Unused << execlp(
-          "/system/bin/am", "/system/bin/am", androidStartServiceCommand,
-          "--user", androidUserSerial, "-a", "org.mozilla.gecko.ACTION_CRASHED",
-          "-n", aProgramPath, "--es", "minidumpPath", aMinidumpPath, "--es",
-          "extrasPath", extrasPath, "--ez", "fatal", "true", "--es",
-          "processVisibility", "MAIN", "--es", "processType", "main", (char*)0);
-    } else {
-      Unused << execlp(
-          "/system/bin/am", "/system/bin/am", androidStartServiceCommand, "-a",
-          "org.mozilla.gecko.ACTION_CRASHED", "-n", aProgramPath, "--es",
-          "minidumpPath", aMinidumpPath, "--es", "extrasPath", extrasPath,
-          "--ez", "fatal", "true", "--es", "processVisibility", "MAIN", "--es",
-          "processType", "main", (char*)0);
-    }
-    _exit(1);
-
-  } else {
-    // We need to wait on the 'am start' command above to finish, otherwise
-    // everything will be killed by the ActivityManager as soon as the signal
-    // handler exits
-    int status;
-    Unused << HANDLE_EINTR(sys_waitpid(pid, &status, __WALL));
-  }
-
-  return true;
-}
-
-#endif
-
-static void WriteAnnotations(AnnotationWriter& aWriter,
                              const AnnotationTable& aAnnotations) {
   for (auto key : MakeEnumeratedRange(Annotation::Count)) {
     const nsCString& value = aAnnotations[key];
@@ -1577,12 +1494,7 @@ bool MinidumpCallback(
     // We launch the crash reporter client/dialog only if we've been explicitly
     // asked to report crashes and if we weren't already trying to unset the
     // exception handler (which is indicated by isSafeToDump being false).
-#if defined(MOZ_WIDGET_ANDROID)  // Android
-    returnValue =
-        LaunchCrashHandlerService(crashReporterPath.c_str(), minidumpPath);
-#else  // Windows, Mac, Linux, etc...
     returnValue = LaunchProgram(crashReporterPath.c_str(), minidumpPath);
-#endif
   }
 
 #ifdef XP_WIN
@@ -1592,7 +1504,7 @@ bool MinidumpCallback(
   return returnValue;
 }
 
-#if defined(XP_MACOSX) || defined(__ANDROID__) || defined(XP_LINUX)
+#if defined(XP_MACOSX) || defined(XP_LINUX)
 static size_t EnsureTrailingSlash(XP_CHAR* aBuf, size_t aBufLen) {
   size_t len = XP_STRLEN(aBuf);
   if ((len + 1) < aBufLen && len > 0 &&
@@ -1640,19 +1552,6 @@ static size_t BuildTempPath(char* aBuf, size_t aBufLen) {
     return 0;
   }
 
-  return EnsureTrailingSlash(aBuf, aBufLen);
-}
-
-#elif defined(__ANDROID__)
-
-static size_t BuildTempPath(char* aBuf, size_t aBufLen) {
-  // GeckoAppShell sets this in the environment
-  const char* tempenv = PR_GetEnv("TMPDIR");
-  if (!tempenv) {
-    return false;
-  }
-  size_t size = aBufLen;
-  Concat(aBuf, tempenv, &size);
   return EnsureTrailingSlash(aBuf, aBufLen);
 }
 
@@ -1824,8 +1723,6 @@ static bool ShouldReport() {
 
 static void TerminateHandler() { MOZ_CRASH("Unhandled exception"); }
 
-#if !defined(MOZ_WIDGET_ANDROID)
-
 // Locate the specified executable and store its path as a native string in
 // the |aPath| so we can later invoke it from within the exception handler.
 static nsresult LocateExecutable(nsIFile* aXREDirectory, const nsAString& aName,
@@ -1847,8 +1744,6 @@ static nsresult LocateExecutable(nsIFile* aXREDirectory, const nsAString& aName,
   aPath = exePath->NativePath();
   return NS_OK;
 }
-
-#endif  // !defined(MOZ_WIDGET_ANDROID)
 
 static void InitializeAppNotes() {
   notesFieldLock = new Mutex("notesFieldLock");
@@ -1924,7 +1819,6 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory, bool force /*=false*/) {
   InitializeAppNotes();
   RegisterAnnotations();
 
-#if !defined(MOZ_WIDGET_ANDROID)
   // Locate the crash reporter executable
   PathString crashReporterPath_temp;
   nsresult rv = LocateExecutable(aXREDirectory, CRASH_REPORTER_FILENAME,
@@ -1942,30 +1836,6 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory, bool force /*=false*/) {
 
   crashReporterPath = crashReporterPath_temp.get();
   crashHelperPath = crashHelperPath_temp.get();
-#else
-  // On Android, we launch a service defined via MOZ_ANDROID_CRASH_HANDLER
-  const char* androidCrashHandler = PR_GetEnv("MOZ_ANDROID_CRASH_HANDLER");
-  if (androidCrashHandler) {
-    crashReporterPath = xpstring(androidCrashHandler);
-  } else {
-    NS_WARNING("No Android crash handler set");
-  }
-
-  const char* deviceAndroidVersion =
-      PR_GetEnv("MOZ_ANDROID_DEVICE_SDK_VERSION");
-  if (deviceAndroidVersion != nullptr) {
-    const int deviceSdkVersion = atol(deviceAndroidVersion);
-    if (deviceSdkVersion >= 26) {
-      androidStartServiceCommand = (char*)"start-foreground-service";
-    } else {
-      androidStartServiceCommand = (char*)"startservice";
-    }
-  }
-
-  const char* crashHelperPathEnv = PR_GetEnv("MOZ_ANDROID_PACKAGE_NAME");
-  MOZ_ASSERT(crashHelperPathEnv, "The application package name is required");
-  crashHelperPath = crashHelperPathEnv;
-#endif  // !defined(MOZ_WIDGET_ANDROID)
 
   // get temp path to use for minidump path
   PathString tempPath;
@@ -1980,10 +1850,6 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory, bool force /*=false*/) {
   // handling.
   ::LoadLibraryW(L"psapi.dll");
 #endif  // XP_WIN
-
-#ifdef MOZ_WIDGET_ANDROID
-  androidUserSerial = getenv("MOZ_ANDROID_USER_SERIAL_NUMBER");
-#endif
 
   // Initialize the flag and mutex used to avoid dump processing
   // once browser termination has begun.
@@ -3290,7 +3156,6 @@ static void OOPInit() {
 #elif defined(XP_LINUX)
   const std::string dumpPath =
       gExceptionHandler->minidump_descriptor().directory();
-#  if !defined(MOZ_WIDGET_ANDROID)
   if (!CrashGenerationServer::CreateReportChannel(&serverSocketFd,
                                                   &clientSocketFd)) {
     MOZ_CRASH("can't create crash reporter socketpair()");
@@ -3299,10 +3164,6 @@ static void OOPInit() {
   crashHelperClient = crash_helper_launch(crashHelperPath.c_str(),
                                           serverSocketFd, dumpPath.c_str());
   close(serverSocketFd);
-#  else
-  crashHelperClient = crash_helper_connect(crashHelperClientFd);
-  set_crash_report_path(crashHelperClient, dumpPath.c_str());
-#  endif  // !defined(MOZ_WIDGET_ANDROID)
 #elif defined(XP_MACOSX)
   childCrashNotifyPipe = nsCString("gecko-crash-server-pipe.");
   childCrashNotifyPipe.AppendInt(static_cast<int>(getpid()));
@@ -3323,13 +3184,6 @@ static void OOPDeinit() {
 }
 
 // Parent-side API for children
-#if defined(MOZ_WIDGET_ANDROID)
-void SetCrashHelperPipes(FileHandle breakpadFd, FileHandle crashHelperFd) {
-  clientSocketFd = breakpadFd;
-  crashHelperClientFd = crashHelperFd;
-}
-#endif  // defined(MOZ_WIDGET_ANDROID)
-
 CrashPipeType GetChildNotificationPipe() {
   if (!GetEnabled()) {
     return nullptr;

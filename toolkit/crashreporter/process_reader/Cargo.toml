@@ -12,7 +12,7 @@ goblin = { version = "0.9", features = ["elf32", "elf64", "pe32", "pe64"] }
 memoffset = "0.9"
 thiserror = "2"
 
-[target."cfg(any(target_os = \"linux\", target_os = \"android\"))".dependencies]
+[target."cfg(target_os = \"linux\")".dependencies]
 libc = "0.2"
 scroll = "0.12"
 

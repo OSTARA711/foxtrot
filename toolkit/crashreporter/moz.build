@@ -71,10 +71,7 @@ if CONFIG["MOZ_CRASHREPORTER"]:
         if CONFIG["MOZ_OXIDIZED_BREAKPAD"]:
             DIRS += ["rust_minidump_writer_linux"]
 
-    if CONFIG["OS_TARGET"] != "Android":
-        DIRS += ["client/app"]
-    else:
-        DIRS += ["minidump-analyzer/android"]
+    DIRS += ["client/app"]
 
     DIRS += [
         "breakpad_wrapper",
@@ -99,17 +96,6 @@ if CONFIG["MOZ_CRASHREPORTER"]:
         "CrashReports.sys.mjs",
         "CrashSubmit.sys.mjs",
     ]
-
-    if CONFIG["OS_TARGET"] == "Android":
-        DEFINES["ANDROID_NDK_MAJOR_VERSION"] = CONFIG["ANDROID_NDK_MAJOR_VERSION"]
-        DEFINES["ANDROID_NDK_MINOR_VERSION"] = CONFIG["ANDROID_NDK_MINOR_VERSION"]
-        DEFINES["ANDROID_PACKAGE_NAME"] = '"%s"' % CONFIG["ANDROID_PACKAGE_NAME"]
-        LOCAL_INCLUDES += [
-            "/toolkit/crashreporter/google-breakpad/src/common/android/include",
-        ]
-        UNIFIED_SOURCES += [
-            "bionic_missing_funcs.cpp",
-        ]
 
     DEFINES["UNICODE"] = True
     DEFINES["_UNICODE"] = True

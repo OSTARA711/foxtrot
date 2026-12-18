@@ -10,7 +10,7 @@ use std::{
     sync::Mutex,
 };
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 use std::arch::global_asm;
 
 #[repr(C)]
@@ -84,7 +84,7 @@ pub type AnnotationMutex = Mutex<AnnotationTable>;
 #[cfg(target_os = "windows")]
 #[link_section = "mozannot"]
 static MOZANNOTATIONS: AnnotationMutex = Mutex::new(AnnotationTable::new());
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 static MOZANNOTATIONS: AnnotationMutex = Mutex::new(AnnotationTable::new());
 #[cfg(target_os = "macos")]
 #[link_section = "__DATA,mozannotation"]
@@ -95,7 +95,7 @@ unsafe fn mozannotation_get() -> *const AnnotationMutex {
     &MOZANNOTATIONS as _
 }
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 extern "C" {
     pub static MOZANNOTATION_NOTE_REFERENCE: &'static u32;
     pub static __ehdr_start: [u8; 0];
@@ -109,9 +109,9 @@ pub const ANNOTATION_SECTION: &[u8; 16] = b"mozannotation\0\0\0";
 
 // TODO: Use the following constants in the assembly below when constant
 // expressions are stabilized: https://github.com/rust-lang/rust/issues/93332
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 const _ANNOTATION_NOTE_ALIGNMENT: u32 = 4;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 pub const ANNOTATION_NOTE_NAME: &str = "mozannotation";
 pub const ANNOTATION_TYPE: u32 = u32::from_le_bytes(*b"MOZA");
 
@@ -137,7 +137,7 @@ pub const ANNOTATION_TYPE: u32 = u32::from_le_bytes(*b"MOZA");
 // use this offset to adjust for the shift of the `desc` field.
 #[cfg(all(
     target_pointer_width = "64",
-    any(target_os = "linux", target_os = "android")
+    target_os = "linux"
 ))]
 global_asm!(
     // The section holding the note will be called '.note.moz.annotation'. We
@@ -173,7 +173,7 @@ global_asm!(
 
 #[cfg(all(
     target_pointer_width = "32",
-    any(target_os = "linux", target_os = "android")
+    target_os = "linux"
 ))]
 global_asm!(
     "  .section .note.moz.annotation,\"a\",%note",
@@ -197,7 +197,7 @@ global_asm!(
 );
 
 #[cfg(all(
-    any(target_os = "linux", target_os = "android"),
+    target_os = "linux",
     not(target_arch = "arm")
 ))]
 global_asm!(
@@ -225,7 +225,7 @@ global_asm!(
 // duplicate code above we could replace this with a single conditional line once
 // once https://github.com/rust-lang/rust/issues/15701 is fixed.
 
-#[cfg(all(any(target_os = "linux", target_os = "android"), target_arch = "arm"))]
+#[cfg(all(target_os = "linux", target_arch = "arm"))]
 global_asm!(
     "  .section .rodata,\"a\",%progbits",
     "  .balign 8",
@@ -239,7 +239,7 @@ global_asm!(
 /// This structure mirrors the contents of the note declared above in the
 /// assembly blocks. It is used to copy the contents of the note out of the
 /// target process.
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 #[allow(dead_code)]
 #[repr(C, packed(4))]
 pub struct MozAnnotationNote {

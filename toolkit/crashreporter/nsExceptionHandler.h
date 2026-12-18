@@ -266,9 +266,6 @@ using CrashPipeType = mozilla::UniqueFileHandle;
 #endif
 
 // Parent-side API for children
-#if defined(MOZ_WIDGET_ANDROID)
-void SetCrashHelperPipes(FileHandle breakpadFd, FileHandle crashHelperFd);
-#endif
 CrashPipeType GetChildNotificationPipe();
 mozilla::UniqueFileHandle RegisterChildIPCChannel();
 

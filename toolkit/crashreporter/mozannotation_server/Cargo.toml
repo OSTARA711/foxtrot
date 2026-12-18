@@ -12,5 +12,5 @@ mozannotation_client = { path = "../mozannotation_client/" }
 process_reader = { path = "../process_reader/" }
 thiserror = "2"
 
-[target."cfg(any(target_os = \"linux\", target_os = \"android\"))".dependencies]
+[target."cfg(target_os = \"linux\")".dependencies]
 memoffset = "0.9"

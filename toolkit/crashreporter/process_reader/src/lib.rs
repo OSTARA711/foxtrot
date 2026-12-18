@@ -12,7 +12,7 @@ mod platform;
 #[cfg(target_os = "windows")]
 pub type ProcessHandle = windows_sys::Win32::Foundation::HANDLE;
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 pub type ProcessHandle = libc::pid_t;
 
 #[cfg(target_os = "macos")]

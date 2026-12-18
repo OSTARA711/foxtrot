@@ -8,10 +8,8 @@ use crash_helper_common::{
     AncillaryData, BreakpadString, IPCClientChannel, IPCConnector, IntoRawAncillaryData,
     ProcessHandle, RawAncillaryData, INVALID_ANCILLARY_DATA,
 };
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 use minidump_writer::minidump_writer::{AuxvType, DirectAuxvDumpInfo};
-#[cfg(target_os = "android")]
-use std::os::fd::RawFd;
 use std::{
     ffi::{c_char, CString, OsString},
     hint::spin_loop,
@@ -65,14 +63,14 @@ impl CrashHelperClient {
         Ok(client_endpoint.into_ancillary())
     }
 
-    #[cfg(any(target_os = "android", target_os = "linux"))]
+    #[cfg(target_os = "linux")]
     fn register_auxv_info(&mut self, pid: Pid, auxv_info: DirectAuxvDumpInfo) -> Result<()> {
         let message = messages::RegisterAuxvInfo::new(pid, auxv_info);
         self.connector.send_message(message)?;
         Ok(())
     }
 
-    #[cfg(any(target_os = "android", target_os = "linux"))]
+    #[cfg(target_os = "linux")]
     fn unregister_auxv_info(&mut self, pid: Pid) -> Result<()> {
         let message = messages::UnregisterAuxvInfo::new(pid);
         self.connector.send_message(message)?;
@@ -113,7 +111,6 @@ impl CrashHelperClient {
 /// strings where appropriate. The `breakpad_raw_data` argument must either
 /// point to a string or must contain a valid file descriptor create via
 /// `CrashGenerationServer::CreateReportChannel()` depending on the platform.
-#[cfg(not(target_os = "android"))]
 #[no_mangle]
 pub unsafe extern "C" fn crash_helper_launch(
     helper_name: *const BreakpadChar,
@@ -135,37 +132,12 @@ pub unsafe extern "C" fn crash_helper_launch(
     }
 }
 
-/// Connect to an already launching crash helper process. This is only available
-/// on Android where the crash helper is a service. Returns a pointer to the
-/// client connection or `null` upon failure.
-///
-/// # Safety
-///
-/// The `minidump_path` argument must point to a valid nul-terminated C string.
-/// The `breakpad_raw_data` and `client_socket` arguments must be valid file
-/// descriptors used to connect with Breakpad's crash generator and the crash
-/// helper respectively..
-#[cfg(target_os = "android")]
-#[no_mangle]
-pub unsafe extern "C" fn crash_helper_connect(client_socket: RawFd) -> *mut CrashHelperClient {
-    if let Ok(crash_helper) = CrashHelperClient::new(client_socket) {
-        let crash_helper_box = Box::new(crash_helper);
-
-        // The object will be owned by the C++ code from now on, until it is
-        // passed back in `crash_helper_shutdown`.
-        Box::into_raw(crash_helper_box)
-    } else {
-        null_mut()
-    }
-}
-
 /// Shutdown the crash helper and dispose of the client object.
 ///
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions.
+/// object returned by the [`crash_helper_launch()`] functions.
 #[no_mangle]
 pub unsafe extern "C" fn crash_helper_shutdown(client: *mut CrashHelperClient) {
     // The CrashHelperClient object will be automatically destroyed when the
@@ -184,8 +156,7 @@ pub struct CrashReport {
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions.
+/// object returned by the [`crash_helper_launch()`] functions.
 #[no_mangle]
 pub unsafe extern "C" fn set_crash_report_path(
     client: *mut CrashHelperClient,
@@ -206,8 +177,7 @@ pub unsafe extern "C" fn set_crash_report_path(
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions.
+/// object returned by the [`crash_helper_launch()`] functions.
 #[no_mangle]
 pub unsafe extern "C" fn register_child_ipc_channel(
     client: *mut CrashHelperClient,
@@ -228,8 +198,7 @@ pub unsafe extern "C" fn register_child_ipc_channel(
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions.
+/// object returned by the [`crash_helper_launch()`] functions.
 #[no_mangle]
 pub unsafe extern "C" fn transfer_crash_report(
     client: *mut CrashHelperClient,
@@ -250,7 +219,7 @@ pub unsafe extern "C" fn transfer_crash_report(
 /// # Safety
 ///
 /// The `crash_report` argument must be a pointer returned by the
-/// [`transfer_crash_report()`] or [`crash_helper_connect()`] functions.
+/// [`transfer_crash_report()`] function.
 #[no_mangle]
 pub unsafe extern "C" fn release_crash_report(crash_report: *mut CrashReport) {
     let crash_report = Box::from_raw(crash_report);
@@ -319,10 +288,9 @@ fn collect_exception_records(
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions. The `auxv_info` pointer must be
+/// object returned by the [`crash_helper_launch()`] functions. The `auxv_info` pointer must be
 /// non-null and point to a properly populated `DirectAuxvDumpInfo` structure.
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 #[no_mangle]
 pub unsafe extern "C" fn register_child_auxv_info(
     client: *mut CrashHelperClient,
@@ -346,9 +314,8 @@ pub unsafe extern "C" fn register_child_auxv_info(
 /// # Safety
 ///
 /// The `client` parameter must be a valid pointer to the crash helper client
-/// object returned by the [`crash_helper_launch()`] or
-/// [`crash_helper_connect()`] functions.
-#[cfg(any(target_os = "android", target_os = "linux"))]
+/// object returned by the [`crash_helper_launch()`] functions.
+#[cfg(target_os = "linux")]
 #[no_mangle]
 pub unsafe extern "C" fn unregister_child_auxv_info(
     client: *mut CrashHelperClient,

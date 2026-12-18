@@ -246,12 +246,6 @@ ARCHIVE_FILES = {
         {
             "source": buildconfig.topsrcdir,
             "base": "testing",
-            "pattern": "remotecppunittests.py",
-            "dest": "cppunittest",
-        },
-        {
-            "source": buildconfig.topsrcdir,
-            "base": "testing",
             "pattern": "cppunittest.toml",
             "dest": "cppunittest",
         },

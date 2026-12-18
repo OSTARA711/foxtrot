@@ -22,21 +22,21 @@ pub enum ProcessReaderError {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     #[error("Section was not found")]
     SectionNotFound,
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("Could not attach to the target process")]
     AttachError(#[from] PtraceError),
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("Note not found")]
     NoteNotFound,
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("waitpid() failed when attaching to the process")]
     WaitPidError,
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("Could not parse a line in /proc/<pid>/maps")]
     ProcMapsParseError,
     #[error("Module not found")]
     ModuleNotFound,
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("IO error for file {0}")]
     IOError(#[from] std::io::Error),
     #[cfg(target_os = "macos")]
@@ -52,7 +52,7 @@ pub enum ReadError {
     #[cfg(target_os = "macos")]
     #[error("mach call failed")]
     MachError,
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     #[error("ptrace-specific error")]
     PtraceError(#[from] PtraceError),
     #[cfg(target_os = "windows")]
@@ -60,7 +60,7 @@ pub enum ReadError {
     ReadProcessMemoryError,
 }
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 #[derive(Debug, Error)]
 pub enum PtraceError {
     #[error("Could not read from the target process address space")]

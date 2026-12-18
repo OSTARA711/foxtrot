@@ -17,7 +17,7 @@ use crash_helper_common::{
     messages::{self, Message},
     AncillaryData, BreakpadChar, BreakpadData, BreakpadString, IPCConnector, Pid,
 };
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 use minidump_writer::minidump_writer::DirectAuxvDumpInfo;
 use mozannotation_server::{AnnotationData, CAnnotation};
 use num_traits::FromPrimitive;
@@ -63,7 +63,7 @@ static CRASH_REPORTS: Lazy<Mutex<HashMap<Pid, Vec<CrashReport>>>> = Lazy::new(De
 
 // Table holding the information about the auxiliary vector of potentially
 // every process registered with the crash helper.
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 static AUXV_INFO_MAP: Lazy<Mutex<HashMap<Pid, DirectAuxvDumpInfo>>> = Lazy::new(Default::default);
 
 /******************************************************************************
@@ -96,7 +96,7 @@ impl CrashGenerator {
             breakpad_data,
             minidump_path.clone(),
             finalize_breakpad_minidump,
-            #[cfg(any(target_os = "android", target_os = "linux"))]
+            #[cfg(target_os = "linux")]
             get_auxv_info,
         )?;
 
@@ -129,7 +129,7 @@ impl CrashGenerator {
             messages::Kind::GenerateMinidump => {
                 todo!("Implement all messages");
             }
-            #[cfg(any(target_os = "android", target_os = "linux"))]
+            #[cfg(target_os = "linux")]
             messages::Kind::RegisterAuxvInfo => {
                 let message = messages::RegisterAuxvInfo::decode(data, ancillary_data)?;
                 let map = &mut AUXV_INFO_MAP.lock().unwrap();
@@ -137,7 +137,7 @@ impl CrashGenerator {
 
                 Ok(MessageResult::None)
             }
-            #[cfg(any(target_os = "android", target_os = "linux"))]
+            #[cfg(target_os = "linux")]
             messages::Kind::UnregisterAuxvInfo => {
                 let message = messages::UnregisterAuxvInfo::decode(data, ancillary_data)?;
                 let map = &mut AUXV_INFO_MAP.lock().unwrap();
@@ -338,7 +338,7 @@ fn finalize_crash_report(
         .or_insert_with(|| vec![CrashReport::new(path, &error)]);
 }
 
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 extern "C" fn get_auxv_info(pid: Pid, auxv_info_ptr: *mut DirectAuxvDumpInfo) -> bool {
     let map = &mut AUXV_INFO_MAP.lock().unwrap();
 
@@ -360,7 +360,7 @@ fn retrieve_annotations(
         process_id.handle,
         CrashAnnotation::Count as usize,
     );
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     let res =
         mozannotation_server::retrieve_annotations(process_id.pid, CrashAnnotation::Count as usize);
     #[cfg(target_os = "macos")]

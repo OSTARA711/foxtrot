@@ -5,7 +5,7 @@
 pub mod errors;
 
 use crate::errors::*;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 use memoffset::offset_of;
 use process_reader::error::ProcessReaderError;
 use process_reader::ProcessReader;
@@ -13,7 +13,7 @@ use process_reader::ProcessReader;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use mozannotation_client::ANNOTATION_SECTION;
 use mozannotation_client::{Annotation, AnnotationContents, AnnotationMutex};
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 use mozannotation_client::{MozAnnotationNote, ANNOTATION_NOTE_NAME, ANNOTATION_TYPE};
 use std::cmp::min;
 use std::ffi::CString;
@@ -70,7 +70,7 @@ pub fn retrieve_annotations(
 }
 
 fn find_annotations(reader: &ProcessReader) -> Result<usize, AnnotationsRetrievalError> {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[cfg(target_os = "linux")]
     {
         let libxul_address = reader.find_module("libxul.so")?;
         let note_address = reader.find_program_note(

@@ -200,18 +200,9 @@ bool WriteExtraFile(const nsAString& id, const AnnotationTable& annotations) {
   return false;
 }
 
-#if defined(MOZ_WIDGET_ANDROID)
-void SetNotificationPipeForChild(FileHandle breakpadFd,
-                                 FileHandle crashHelperFd) {}
-#endif  // defined(MOZ_WIDGET_ANDROID)
-
 CrashPipeType GetChildNotificationPipe() { return nullptr; }
 
 UniqueFileHandle RegisterChildIPCChannel() { return UniqueFileHandle(); }
-
-#if defined(MOZ_WIDGET_ANDROID)
-void SetCrashHelperPipes(FileHandle breakpadFd, FileHandle crashHelperFd) {}
-#endif  // defined(MOZ_WIDGET_ANDROID)
 
 bool GetLastRunCrashID(nsAString& id) { return false; }
 
@@ -250,11 +241,5 @@ bool CreateMinidumpsAndPair(ProcessHandle aTargetPid,
 
 bool UnsetRemoteExceptionHandler(bool wasSet) { return false; }
 
-#if defined(MOZ_WIDGET_ANDROID)
-void SetNotificationPipeForChild(FileHandle childCrashFd) {}
-
-void AddLibraryMapping(const char* library_name, uintptr_t start_address,
-                       size_t mapping_length, size_t file_offset) {}
-#endif
 
 }  // namespace CrashReporter

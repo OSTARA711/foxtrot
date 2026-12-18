@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 extern crate rust_minidump_writer_linux;
 
 mod breakpad_crash_generator;
@@ -11,10 +11,7 @@ mod ipc_server;
 mod logging;
 mod phc;
 
-#[cfg(not(target_os = "android"))]
 use crash_helper_common::Pid;
-#[cfg(target_os = "android")]
-use crash_helper_common::RawAncillaryData;
 use crash_helper_common::{BreakpadData, BreakpadRawData, IPCConnector, IPCListener};
 use std::{
     ffi::{c_char, CStr, OsString},
@@ -36,7 +33,6 @@ use ipc_server::{IPCServer, IPCServerState};
 /// nul-terminated C strings. `breakpad_data` must be a valid file descriptor
 /// (Linux) or point to a nul-terminated C string using either byte (macOS)
 /// or wide characters (Windows).
-#[cfg(not(target_os = "android"))]
 #[no_mangle]
 pub unsafe extern "C" fn crash_generator_logic_desktop(
     client_pid: Pid,
@@ -78,56 +74,6 @@ pub unsafe extern "C" fn crash_generator_logic_desktop(
     main_loop(ipc_server, crash_generator)
 }
 
-/// Runs the crash generator process logic, this includes the IPC used by
-/// processes to signal that they crashed, the IPC used to retrieve crash
-/// reports from the crash helper process and the logic used to generate the
-/// actual minidumps. The logic will run in a separate thread and this
-/// function will return immediately after launching it.
-///
-/// # Safety
-///
-/// `minidump_data` must point to valid, nul-terminated C strings. `server_pipe`
-/// must be a valid file descriptor and `breakpad_data` must also be a valid
-/// file descriptor compatible with Breakpad's crash generation server.
-#[cfg(target_os = "android")]
-#[no_mangle]
-pub unsafe extern "C" fn crash_generator_logic_android(
-    breakpad_data: BreakpadRawData,
-    minidump_path: *const c_char,
-    pipe: RawAncillaryData,
-) {
-    logging::init();
-
-    let breakpad_data = BreakpadData::new(breakpad_data);
-    let minidump_path = unsafe { CStr::from_ptr(minidump_path) }
-        .to_owned()
-        .into_string()
-        .unwrap();
-    let minidump_path = OsString::from(minidump_path);
-
-    // On Android the main thread is used to respond to the intents so we
-    // can't block it. Run the crash generation loop in a separate thread.
-    let _ = std::thread::spawn(move || {
-        let crash_generator = unwrap_with_message(
-            CrashGenerator::new(breakpad_data, minidump_path),
-            "Could not create the crash generator",
-        );
-
-        let listener = IPCListener::new(0).unwrap();
-        // SAFETY: The `pipe` file descriptor passed in from the caller is
-        // guaranteed to be valid.
-        let connector = unwrap_with_message(
-            unsafe { IPCConnector::from_raw_ancillary(pipe) },
-            "Could not use the pipe",
-        );
-        let ipc_server = unwrap_with_message(
-            IPCServer::new(listener, connector),
-            "Could not create the IPC server",
-        );
-        main_loop(ipc_server, crash_generator)
-    });
-}
-
 fn main_loop(mut ipc_server: IPCServer, mut crash_generator: CrashGenerator) -> i32 {
     loop {
         match ipc_server.run(&mut crash_generator) {
@@ -153,7 +99,6 @@ fn main_loop(mut ipc_server: IPCServer, mut crash_generator: CrashGenerator) -> 
 //
 // Note that if this fails for some reason, the crash helper will still launch,
 // but not as a daemon. Not ideal but still better to have a fallback.
-#[cfg(not(target_os = "android"))]
 fn daemonize() {
     #[cfg(not(target_os = "windows"))]
     {
